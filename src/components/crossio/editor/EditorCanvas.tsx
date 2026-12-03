@@ -22,6 +22,8 @@ interface Props {
   scene: string;
   label: string;
   isTr?: boolean;
+  multiSelect?: boolean;
+  onFitChange?: (value: number) => void;
 }
 
 export function EditorCanvas({
@@ -42,6 +44,8 @@ export function EditorCanvas({
   scene,
   label,
   isTr = true,
+  multiSelect = false,
+  onFitChange,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -51,10 +55,12 @@ export function EditorCanvas({
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setFit(Math.max(0.25, Math.min(entry.contentRect.width - 48, entry.contentRect.height - 48) / 256)));
+    const observer = new ResizeObserver(([entry]) => setFit(Math.min(4, Math.max(0.25, Math.min(entry.contentRect.width - 48, entry.contentRect.height - 48) / 256))));
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => { onFitChange?.(fit); }, [fit, onFitChange]);
 
   const point = (e: React.PointerEvent) => {
     const matrix = svg.current?.getScreenCTM();
@@ -66,7 +72,7 @@ export function EditorCanvas({
     if (e.button !== 0) return;
     e.stopPropagation();
 
-    const isShift = e.shiftKey || e.metaKey || e.ctrlKey;
+    const isShift = multiSelect || e.shiftKey || e.metaKey || e.ctrlKey;
     let nextIds: string[];
 
     if (isShift) {
@@ -106,7 +112,10 @@ export function EditorCanvas({
     svg.current?.setPointerCapture(e.pointerId);
   };
 
-  const stop = () => { drag.current = null; };
+  const stop = () => {
+    if (drag.current) onMove([], true);
+    drag.current = null;
+  };
   const scale = zoom === "fit" ? fit : zoom;
 
   // Selected layers calculation for collective bounding box
@@ -131,8 +140,10 @@ export function EditorCanvas({
   const popoverY = isPopoverBelow && hasSelection ? (128 + maxY) * scale + 14 : rawPopoverY;
 
   const allLocked = selectedLayers.length > 0 && selectedLayers.every(l => l.locked);
-  const canGroup = selectedLayers.length >= 2;
-  const canUngroup = selectedLayers.some(l => l.groupId);
+  const canEditAll = selectedLayers.every(layer => !layer.locked);
+  const canArrange = selectedLayers.length === 1 && canEditAll;
+  const canGroup = selectedLayers.length >= 2 && canEditAll;
+  const canUngroup = canEditAll && selectedLayers.some(l => l.groupId);
 
   return (
     <ContextMenu.Root>
@@ -158,7 +169,7 @@ export function EditorCanvas({
               onPointerUp={e => {
                 const current = drag.current;
                 if (current) {
-                  const p = point(e as any);
+                  const p = point(e);
                   const dx = p.x - current.startX;
                   const dy = p.y - current.startY;
                   const round = (n: number) => snap ? Math.round(n) : Math.round(n * 100) / 100;
@@ -213,17 +224,6 @@ export function EditorCanvas({
                     strokeWidth={1.5 / scale}
                     strokeDasharray={`${4 / scale} ${2 / scale}`}
                   />
-                  {/* 4 Corner Handles */}
-                  {[[minX, minY], [maxX, minY], [minX, maxY], [maxX, maxY]].map(([cx, cy], idx) => (
-                    <circle
-                      key={idx}
-                      cx={cx} cy={cy}
-                      r={4.5 / scale}
-                      fill="white"
-                      stroke="hsl(var(--primary))"
-                      strokeWidth={1.5 / scale}
-                    />
-                  ))}
                 </g>
               )}
             </svg>
@@ -241,7 +241,7 @@ export function EditorCanvas({
                 <button type="button" className="canva-popover-btn" title={allLocked ? (isTr ? "Kilidi Aç" : "Unlock") : (isTr ? "Kilitle" : "Lock")} onClick={onToggleLock}>
                   {allLocked ? <LockKeyhole size={14} /> : <UnlockKeyhole size={14} />}
                 </button>
-                <button type="button" className="canva-popover-btn" title={isTr ? "Çoğalt (Ctrl+D)" : "Duplicate (Ctrl+D)"} onClick={() => onDuplicate()}>
+                <button type="button" disabled={allLocked || project.layers.length >= 100} className="canva-popover-btn" title={isTr ? "Çoğalt (Ctrl+D)" : "Duplicate (Ctrl+D)"} onClick={() => onDuplicate()}>
                   <Copy size={14} />
                 </button>
                 {canGroup && (
@@ -256,7 +256,7 @@ export function EditorCanvas({
                     <span>{isTr ? "Grubu Çöz" : "Ungroup"}</span>
                   </button>
                 )}
-                <button type="button" className="canva-popover-btn canva-popover-danger" title={isTr ? "Sil (Delete)" : "Delete"} onClick={onDelete}>
+                <button type="button" disabled={allLocked} className="canva-popover-btn canva-popover-danger" title={isTr ? "Sil (Delete)" : "Delete"} onClick={onDelete}>
                   <Trash2 size={14} />
                 </button>
                 <span className="canva-popover-divider" />
@@ -277,31 +277,31 @@ export function EditorCanvas({
                       collisionPadding={16}
                       avoidCollisions={true}
                     >
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onDuplicate()}>
+                      <DropdownMenu.Item disabled={allLocked || project.layers.length >= 100} className="canva-menu-item" onSelect={() => onDuplicate()}>
                         <Copy size={14} />
                         <span>{isTr ? "Çoğalt" : "Duplicate"}</span>
                         <small>Ctrl+D</small>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onCenterAlign()}>
+                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onCenterAlign()}>
                         <Crosshair size={14} />
                         <span>{isTr ? "Merkeze Hizala" : "Center on Canvas"}</span>
                       </DropdownMenu.Item>
 
                       <DropdownMenu.Separator className="canva-menu-separator" />
 
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onMoveTo("front")}>
+                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
                         <ChevronsUp size={14} />
                         <span>{isTr ? "En öne getir" : "Bring to Front"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onReorder(1)}>
+                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(1)}>
                         <ArrowUp size={14} />
                         <span>{isTr ? "Bir öne getir" : "Bring Forward"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onReorder(-1)}>
+                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(-1)}>
                         <ArrowDown size={14} />
                         <span>{isTr ? "Bir arkaya gönder" : "Send Backward"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item className="canva-menu-item" onSelect={() => onMoveTo("back")}>
+                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
                         <ChevronsDown size={14} />
                         <span>{isTr ? "En arkaya gönder" : "Send to Back"}</span>
                       </DropdownMenu.Item>
@@ -330,7 +330,7 @@ export function EditorCanvas({
 
                       <DropdownMenu.Separator className="canva-menu-separator" />
 
-                      <DropdownMenu.Item className="canva-menu-item canva-menu-danger" onSelect={() => onDelete()}>
+                      <DropdownMenu.Item disabled={allLocked} className="canva-menu-item canva-menu-danger" onSelect={() => onDelete()}>
                         <Trash2 size={14} />
                         <span>{isTr ? "Sil" : "Delete"}</span>
                         <small>Del</small>
@@ -353,31 +353,31 @@ export function EditorCanvas({
         >
           {hasSelection ? (
             <>
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onDuplicate()}>
+              <ContextMenu.Item disabled={allLocked || project.layers.length >= 100} className="canva-menu-item" onSelect={() => onDuplicate()}>
                 <Copy size={14} />
                 <span>{isTr ? "Çoğalt" : "Duplicate"}</span>
                 <small>Ctrl+D</small>
               </ContextMenu.Item>
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onCenterAlign()}>
+              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onCenterAlign()}>
                 <Crosshair size={14} />
                 <span>{isTr ? "Merkeze Hizala" : "Center on Canvas"}</span>
               </ContextMenu.Item>
 
               <ContextMenu.Separator className="canva-menu-separator" />
 
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onMoveTo("front")}>
+              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
                 <ChevronsUp size={14} />
                 <span>{isTr ? "En öne getir" : "Bring to Front"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onReorder(1)}>
+              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(1)}>
                 <ArrowUp size={14} />
                 <span>{isTr ? "Bir öne getir" : "Bring Forward"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onReorder(-1)}>
+              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(-1)}>
                 <ArrowDown size={14} />
                 <span>{isTr ? "Bir arkaya gönder" : "Send Backward"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item className="canva-menu-item" onSelect={() => onMoveTo("back")}>
+              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
                 <ChevronsDown size={14} />
                 <span>{isTr ? "En arkaya gönder" : "Send to Back"}</span>
               </ContextMenu.Item>
@@ -406,7 +406,7 @@ export function EditorCanvas({
 
               <ContextMenu.Separator className="canva-menu-separator" />
 
-              <ContextMenu.Item className="canva-menu-item canva-menu-danger" onSelect={() => onDelete()}>
+              <ContextMenu.Item disabled={allLocked} className="canva-menu-item canva-menu-danger" onSelect={() => onDelete()}>
                 <Trash2 size={14} />
                 <span>{isTr ? "Sil" : "Delete"}</span>
                 <small>Del</small>

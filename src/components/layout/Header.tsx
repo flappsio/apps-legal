@@ -1,7 +1,7 @@
 import { Header as SiteHeader, type HeaderLink } from "@/components/ui/header-3";
 import { useTheme } from "@/context/ThemeContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { Crosshair, Sliders, BookOpen, HelpCircle, Sparkles, ShieldCheck, FileText, Info, LifeBuoy } from "lucide-react";
+import { Crosshair, Sliders, BookOpen, HelpCircle, Sparkles, ShieldCheck, FileText, Info, LifeBuoy, History } from "lucide-react";
 
 export function Header() {
   const { theme, isMinimal } = useTheme();
@@ -18,6 +18,7 @@ export function Header() {
   const resourceLinks: HeaderLink[] = [
     { title: t("common.guides"), description: isTr ? "İpuçları ve kullanım rehberleri." : "Tips and practical walkthroughs.", href: "/crossio/guides", icon: BookOpen },
     { title: t("common.faq"), description: isTr ? "Merak ettiklerine hızlı yanıtlar." : "Quick answers to common questions.", href: "/crossio/faq", icon: HelpCircle },
+    { title: isTr ? "Sürüm Notları" : "Changelog", description: isTr ? "Tüm güncellemeler ve sürüm geçmişi." : "All updates and release notes.", href: "/crossio/changelog", icon: History },
     { title: isTr ? "Destek" : "Support", description: isTr ? "Yardıma mı ihtiyacın var? Bize ulaş." : "Need a hand? Get in touch.", href: "/crossio/support", icon: LifeBuoy },
   ];
   const legalLinks: HeaderLink[] = [

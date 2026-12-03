@@ -59,6 +59,11 @@ const pages = {
     description: "Learn how Crossio provides a passive, customizable visual crosshair overlay for Android.",
     name: "About Crossio",
   },
+    "/crossio/changelog": {
+    title: "Crossio Changelog & Release Notes | flappsio",
+    description: "Explore the complete version history, new features, and patch notes for Crossio Android crosshair overlay.",
+    name: "Crossio changelog",
+  },
     "/crossio/support": {
     title: "Crossio Support | flappsio",
     description: "Find Crossio support, setup guidance, and links to privacy and terms documentation.",

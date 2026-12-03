@@ -89,6 +89,11 @@ export const Footer: React.FC = () => {
                   {t("footer.aboutCrossio")}
                 </Link>
               </li>
+              <li>
+                <Link to="/crossio/changelog" className="hover:text-primary transition-colors">
+                  {t("common.changelog", { defaultValue: "Sürüm Notları (Changelog)" })}
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -18,6 +18,7 @@ import { CrosshairAboutPage } from "@/pages/crossio/CrosshairAboutPage";
 import { CrosshairSupportPage } from "@/pages/crossio/CrosshairSupportPage";
 import { CrosshairOverlayAndroidPage } from "@/pages/crossio/CrosshairOverlayAndroidPage";
 import { CrosshairCustomPngPage } from "@/pages/crossio/CrosshairCustomPngPage";
+import { CrosshairChangelogPage } from "@/pages/crossio/CrosshairChangelogPage";
 import ModelPreviewPage from "@/pages/ModelPreviewPage";
 
 const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPage"));
@@ -34,6 +35,7 @@ export const App: React.FC = () => {
     "/guides",
     "/about",
     "/support",
+    "/changelog",
     "/license",
     "/mit-license",
     "/privacy-policy",
@@ -52,8 +54,11 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <a href="#main-content" className="skip-link">
+        Ana içeriğe geç / Skip to content
+      </a>
       {!isEditor && <Header />}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/crossio" element={<CrosshairLandingPage />} />
@@ -66,6 +71,9 @@ export const App: React.FC = () => {
           <Route path="/crossio/support" element={<CrosshairSupportPage />} />
           <Route path="/crossio/crosshair-overlay-android" element={<CrosshairOverlayAndroidPage />} />
           <Route path="/crossio/custom-png-crosshair" element={<CrosshairCustomPngPage />} />
+          <Route path="/crossio/changelog" element={<CrosshairChangelogPage />} />
+          <Route path="/changelog" element={<LegacyRedirect to="/crossio/changelog" />} />
+          <Route path="/changelog.html" element={<LegacyRedirect to="/crossio/changelog" />} />
           <Route path="/crossio/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/crossio/privacy-policy.html" element={<LegacyRedirect to="/crossio/privacy-policy" />} />
           <Route path="/crossio/terms-of-use" element={<TermsOfUsePage />} />
