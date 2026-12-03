@@ -2,8 +2,8 @@ import React, { Suspense, lazy, useRef } from "react";
 import { usePageMotion } from "@/hooks/usePageMotion";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
-import { CrosshairPreviewer } from "@/components/crossio/CrosshairPreviewer";
 import { CrosshairHero } from "@/components/crossio/CrosshairHero";
+import { CrosshairReviewsSection } from "@/components/crossio/CrosshairReviewsSection";
 
 // Load secondary sections after the introduction and live preview.
 const CrosshairPlayStoreShowcase = lazy(() =>
@@ -80,7 +80,7 @@ export const CrosshairLandingPage: React.FC = () => {
       />
 
       <CrosshairHero />
-      <CrosshairPreviewer />
+      <CrosshairReviewsSection />
 
       <Suspense fallback={<SectionSkeleton />}>
         <CrosshairSections />

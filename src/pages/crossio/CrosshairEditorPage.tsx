@@ -558,12 +558,36 @@ export default function CrosshairEditorPage() {
       {!project.layers.some(layer => layer.visible) && <p className="editor-hint">{tx("PNG indirmek için görünür bir şekil ekleyin.", "Add a visible shape to download a PNG.")}</p>}
       <button className="editor-export-action" disabled={exporting} onClick={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Save size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</button>
       <p className="editor-hint">{tx("Daha sonra devam etmek veya başka cihaza taşımak için proje dosyasını saklayın.", "Keep the project file to continue later or move to another device.")}</p>
-      <button type="button" className="editor-app-link" disabled>
-        <Smartphone size={16} aria-hidden="true" />
-        {tx("Android uygulamasında aç", "Open in Android app")}
-        <span className="editor-app-status">{tx("Yakında", "Coming soon")}</span>
-      </button>
-      <a className="editor-store-link" href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair" target="_blank" rel="noopener noreferrer">{tx("Uygulama yüklü değil mi? Google Play’den edin", "Need the app? Get it on Google Play")}</a>
+      <div className="editor-app-bridge">
+        <img
+          src="/assets/images/crossio-play-qr.svg"
+          alt={tx("Crossio Google Play QR kodu", "Crossio Google Play QR code")}
+          width={88}
+          height={88}
+          className="editor-app-qr"
+        />
+        <div className="editor-app-bridge-copy">
+          <strong>
+            <Smartphone size={15} aria-hidden="true" />
+            {tx("Android telefonunda kullan", "Use on your Android phone")}
+          </strong>
+          <p className="editor-hint">
+            {tx(
+              "1. Şeffaf PNG indir · 2. QR kodla Crossio’yu kur · 3. Galeri’den İçe Aktar.",
+              "1. Download transparent PNG · 2. Scan to install Crossio · 3. Import from Gallery."
+            )}
+          </p>
+          <a
+            className="editor-store-btn"
+            href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("play_store_click", { placement: "editor_export_modal", language: isTr ? "tr" : "en" })}
+          >
+            {tx("Google Play’den İndir", "Get it on Google Play")}
+          </a>
+        </div>
+      </div>
     </EditorDialog>}
     {showShortcuts && <EditorDialog title={tx("Daha hızlı düzenle", "Edit faster")} close={() => setShowShortcuts(false)}>
       <dl className="editor-shortcut-list">{[

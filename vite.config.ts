@@ -25,6 +25,8 @@ export default defineConfig(({ isSsrBuild }) => ({
           : {
               vendor: ["react", "react-dom", "react-router-dom"],
               icons: ["lucide-react"],
+              motion: ["gsap"],
+              i18n: ["i18next", "react-i18next"],
             },
       },
     },

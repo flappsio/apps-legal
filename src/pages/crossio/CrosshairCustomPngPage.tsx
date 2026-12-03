@@ -97,7 +97,15 @@ export const CrosshairCustomPngPage: React.FC = () => {
                 <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
                   FPS oyunlarında en iyi crosshair rengi
                 </Link>{" "}
-                kılavuzunu okuyabilirsiniz.
+                kılavuzunu, oyun bazlı öneriler için{" "}
+                <Link to="/crossio/guides/best-mobile-fps-crosshair-settings" className="text-primary underline underline-offset-4">
+                  PUBG Mobile, CODM ve Standoff 2 crosshair ayarlarını
+                </Link>{" "}
+                ve{" "}
+                <Link to="/crossio/guides/animated-outline-crosshair-android" className="text-primary underline underline-offset-4">
+                  dış çizgili ve animasyonlu nişangah rehberini
+                </Link>{" "}
+                okuyabilirsiniz.
               </>
             ) : (
               <>
@@ -109,11 +117,19 @@ export const CrosshairCustomPngPage: React.FC = () => {
                 <Link to="/crossio/guides/crosshair-size-guide" className="text-primary underline underline-offset-4">
                   mobile crosshair size guide
                 </Link>
-                , and pick high-contrast tones with the{" "}
+                , pick high-contrast tones with the{" "}
                 <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
                   best crosshair color for mobile FPS
+                </Link>
+                , or explore{" "}
+                <Link to="/crossio/guides/best-mobile-fps-crosshair-settings" className="text-primary underline underline-offset-4">
+                  PUBG Mobile, CODM &amp; Standoff 2 crosshair settings
                 </Link>{" "}
-                guide.
+                and{" "}
+                <Link to="/crossio/guides/animated-outline-crosshair-android" className="text-primary underline underline-offset-4">
+                  animated outline crosshairs
+                </Link>
+                .
               </>
             )}
           </p>

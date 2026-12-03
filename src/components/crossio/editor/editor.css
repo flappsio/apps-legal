@@ -567,10 +567,58 @@
 .editor-file-menu [data-disabled], .canva-menu-item[data-disabled] { opacity: .4; pointer-events: none; }
 .editor-export-size { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 24px 0 16px; }
 .editor-export-action { width: 100%; margin-top: 10px; min-height: 44px !important; }
-.editor-app-link { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--editor-line); border-radius: 10px; margin-top: 22px; }
-.editor-app-link:disabled { cursor: default; }
-.editor-app-status { font-size: 0.75rem; font-weight: 600; }
-.editor-store-link { display: block; text-align: center; margin-top: 12px; font-size: 12px; color: var(--editor-text-muted); text-decoration: underline; }
+.editor-app-bridge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--editor-line);
+  border-radius: 12px;
+  margin-top: 18px;
+  background: var(--editor-bg);
+}
+.editor-app-qr {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  background: #fff;
+  padding: 4px;
+}
+.editor-app-bridge-copy {
+  min-width: 0;
+  flex: 1;
+}
+.editor-app-bridge-copy > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--editor-text);
+}
+.editor-app-bridge-copy .editor-hint {
+  margin: 5px 0 10px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.editor-store-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--editor-btn);
+  color: var(--editor-text);
+  border: 1px solid var(--editor-line);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.editor-store-btn:hover {
+  background: var(--editor-btn-hover);
+}
 .editor-shortcut-list > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--editor-line); font-size: 12px; }
 .editor-shortcut-list kbd { white-space: nowrap; font-size: 11px; color: var(--editor-text-muted); }
 @media (min-width: 900px) and (max-width: 1199px) {

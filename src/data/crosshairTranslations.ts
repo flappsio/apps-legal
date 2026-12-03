@@ -182,5 +182,65 @@ export const GUIDES_DATA: GuideArticle[] = [
         content: { tr: "Crossio v1.9.1 ve sonrası sürümlerde yer alan dahili Bekçi Servisi (OverlayWatchdogService), sistem veya pil tasarrufu nişangahı arka planda kapattığında bunu algılar ve tek dokunuşla yeniden sabitleme bildirimi sunar. Ayrıca uygulama simgesine uzun basıp 'Tanılama' (Diagnostics) ekranını açarak cihazınızdaki eksik pil/izin ayarlarını anında kontrol edebilirsiniz.", en: "Starting with Crossio v1.9.1, the built-in Overlay Watchdog detects when Android battery savers stop your crosshair and sends a one-tap recovery notification. You can also long-press the Crossio icon to open Smart Diagnostics and check missing battery or overlay settings." }
       }
     ],
+  },
+  {
+    slug: "is-android-crosshair-safe", readTime: "5 min read", publishedDate: "2026-12-03", category: "Safety & Privacy",
+    title: { tr: "Android Crosshair Güvenli mi? Ban Riski Nedir?", en: "Is an Android Crosshair App Safe? Ban Risk" },
+    description: { tr: "Android crosshair overlay uygulamaları oyun dosyalarına dokunur mu? SYSTEM_ALERT_WINDOW pasif katmanının nasıl çalıştığını ve ban riskini öğrenin.", en: "Do Android crosshair overlays touch game files or memory? Learn how passive SYSTEM_ALERT_WINDOW layers work and how to evaluate ban risk." },
+    summary: { tr: "Crossio, standart Android 'Diğer uygulamaların üzerinde göster' (SYSTEM_ALERT_WINDOW) penceresiyle çalışan pasif bir görsel katmandır. Oyun dosyalarını değiştirmez, bellek okumaz, dokunma girdisi üretmez ve root gerektirmez.", en: "Crossio runs as a passive visual layer using Android’s standard SYSTEM_ALERT_WINDOW permission. It does not edit game files, read memory, inject code, automate touch input, or require root access." },
+    sections: [
+      {
+        title: { tr: "Pasif ekran katmanı ile oyun içi müdahale farkı", en: "Passive screen overlay vs. game modification" },
+        content: { tr: "Hile yazılımları oyun belleğini okur, paket dosyalarını değiştirir veya otomatik nişan/dokunma (makro) üretir. Pasif bir crosshair katmanı ise tıpkı bir ekran koruyucu veya monitörün dahili nişangah özelliği gibi yalnızca ekranın ortasında sabit bir görsel gösterir.", en: "Cheats read game memory, patch binaries, or simulate touch/aim input. A passive crosshair overlay simply draws a static visual indicator on top of your display—similar to a gaming monitor’s built-in reticle." },
+      },
+      {
+        title: { tr: "Anti-cheat sistemleri ve oyun kuralları", en: "Anti-cheat systems and third-party game rules" },
+        content: { tr: "Crossio hiçbir oyuna bağlanmadığı için oyun koduna müdahale etmez. Yine de her rekabetçi oyunun ve turnuvanın üçüncü taraf ekran katmanlarına dair kendi kullanım koşulları vardır; resmi turnuva veya dereceli modlarda ilgili oyunun güncel kurallarını kontrol etmeniz önerilir.", en: "Because Crossio never attaches to a game process, it does not modify game code. However, individual competitive titles and tournaments set their own policies on third-party overlays—always review your game’s terms before competitive play." },
+      },
+      {
+        title: { tr: "Güvenli bir crosshair uygulamasında nelere bakmalı?", en: "What to check in a trustworthy crosshair app" },
+        content: { tr: "Root istememesi, erişilebilirlik (Accessibility) veya dokunma simülasyonu izni talep etmemesi ve özel PNG görsellerinizi sunucuya yüklemeden cihazda yerel tutması en önemli güvenlik göstergeleridir.", en: "Look for an app that requires no root, never asks for Accessibility or input automation permissions, and keeps your custom PNG images in local device storage." },
+      },
+    ],
+  },
+  {
+    slug: "best-mobile-fps-crosshair-settings", readTime: "6 min read", publishedDate: "2026-12-03", category: "Game Setup",
+    title: { tr: "PUBG Mobile, CODM & Standoff 2 Crosshair", en: "PUBG Mobile, CODM & Standoff 2 Crosshair" },
+    description: { tr: "PUBG Mobile, Call of Duty Mobile ve Standoff 2 için en net crosshair renk, kalınlık, merkez boşluğu ve dış çizgi ayarları. Tarayıcıda hemen test edin.", en: "Recommended crosshair color, thickness, center gap, and black outline setups for PUBG Mobile, COD Mobile, and Standoff 2 on Android." },
+    summary: { tr: "Her mobil FPS oyununun harita parlaklığı ve çatışma mesafesi farklıdır. Battle royale oyunlarında ince dış çizgili camgöbeği, yakın-orta mesafe arena oyunlarında ise küçük merkez noktalı klasik artı en yüksek okunabilirliği sunar.", en: "Each mobile FPS has different map lighting and engagement ranges. Battle royale maps favor cyan with a thin black outline, while fast arena shooters benefit from a crisp center dot or compact cross." },
+    sections: [
+      {
+        title: { tr: "PUBG Mobile & Battle Royale ayarları", en: "PUBG Mobile & Battle Royale setup" },
+        content: { tr: "Erangel’in yeşil/açık alanları ve Miramar’ın parlak çöl zeminlerinde beyaz nişangah kolay kaybolur. Camgöbeği (#00E5FF) veya parlak yeşil renk, ince siyah dış çizgi (Outline) ve 2–3 px kalınlıkla hem hip-fire hem uzak mesafe hizalamasında net kalır.", en: "Bright desert and grass maps wash out plain white reticles. Use cyan (#00E5FF) or neon green with a thin black outline and 2–3 px line thickness so your center point stays sharp during hip-fire and mid-range sprays." },
+      },
+      {
+        title: { tr: "Call of Duty Mobile (CODM) ayarları", en: "Call of Duty Mobile (CODM) setup" },
+        content: { tr: "Hızlı tempolu çok oyunculu haritalarda ekranı kapatmayan küçük bir nokta (3–4 px) veya dar boşluklu T-Cross idealdir. Siyah dış çizgi açıkken %80–%90 opaklık, nişan alırken hedef siluetini korur.", en: "Fast multiplayer maps reward a compact 3–4 px dot or tight T-Cross. Keeping opacity around 80–90% with black outline enabled preserves target visibility during quick ADS transitions." },
+      },
+      {
+        title: { tr: "Standoff 2 & Taktiksel FPS ayarları", en: "Standoff 2 & Tactical FPS setup" },
+        content: { tr: "Kafa hizası (headshot) hassasiyeti için ince çizgili (1.5–2 px), küçük merkez boşluklu (3–4 px) statik artı veya Mil-Dot tercih edin. Crossio’daki canlı oyun içi kontrol paneliyle oyundan çıkmadan haritaya göre renk değiştirebilirsiniz.", en: "For crisp headshot alignment, use a static thin cross (1.5–2 px) with a tight 3–4 px center gap or Mil-Dot. With Crossio’s live in-game panel, you can swap colors mid-match without leaving the game." },
+      },
+    ],
+  },
+  {
+    slug: "animated-outline-crosshair-android", readTime: "4 min read", publishedDate: "2026-12-03", category: "Visual Design",
+    title: { tr: "Dış Çizgili ve Animasyonlu Crosshair", en: "Animated & Outline Crosshair on Android" },
+    description: { tr: "Android'de siyah dış çizgi (Outline), Nabız/Nefes/Parlama animasyonlu nişangahlar, 37 renkli vektör tasarım ve Quick Settings Tile kurulum rehberi.", en: "How to use black outlines, animated crosshair effects (Pulse, Breathing, Glow, Spin), 37 multicolor reticles, and Quick Settings Tile on Android." },
+    summary: { tr: "Crossio v1.9.4 ile tüm nişangahlara siyah dış çizgi (Outline), 37 çok renkli vektör tasarım, 7 yeni PRO şekil (Chevron, Mil-Dot, T-Cross, Shuriken vb.) ve Nabız/Parlama animasyon efektleri eklendi.", en: "Crossio v1.9.4 brings global black outlines for every crosshair, 37 multicolor vector reticles, 7 new PRO shapes (Chevron, Mil-Dot, T-Cross, Shuriken), and animated effects like Pulse, Breathing, Spin, and Glow." },
+    sections: [
+      {
+        title: { tr: "Siyah dış çizgi (Outline) ne zaman açılmalı?", en: "When to enable Global Black Outline" },
+        content: { tr: "Açık gökyüzü, kar haritaları ve parlak patlama efektlerinde renkli nişangahlar arka planla karışabilir. Crossio’da tek dokunuşla siyah dış çizgiyi açtığınızda hem açık hem karanlık sahnelerde anında yüksek kontrast elde edersiniz.", en: "Bright skies, snow maps, and muzzle flashes can hide bright reticles. Enabling Crossio’s global black outline adds a crisp dark border around any shape so your crosshair stays readable on every surface." },
+      },
+      {
+        title: { tr: "Animasyonlu nişangah efektleri ve çok renkli paketler", en: "Animated crosshair effects & multicolor packs" },
+        content: { tr: "Nabız (Pulse) ve Nefes (Breathing) efektleri dikkat dağıtmadan odak noktasını canlı tutar; 37 hazır çok renkli vektör nişangahı ise şablondan düzenleyip PNG olarak dışa aktarabilirsiniz.", en: "Subtle Pulse or Breathing animations keep your focal point easy to track without blocking vision, while the 37 multicolor vector presets can be customized and exported as transparent PNGs." },
+      },
+      {
+        title: { tr: "Quick Settings Tile ile tek dokunuşla aç/kapat", en: "One-tap toggle with Android Quick Settings Tile" },
+        content: { tr: "Android bildirim panelini aşağı çekip Crossio Quick Settings kutucuğunu eklediğinizde, uygulamayı açmadan oyuna girerken nişangahı tek dokunuşla aktif edebilir veya kapatabilirsiniz.", en: "Add the Crossio tile to your Android Quick Settings shade to toggle your crosshair overlay on or off in one tap—without ever opening the app." },
+      },
+    ],
   }
 ];

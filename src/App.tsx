@@ -21,9 +21,9 @@ import { CrosshairSupportPage } from "@/pages/crossio/CrosshairSupportPage";
 import { CrosshairOverlayAndroidPage } from "@/pages/crossio/CrosshairOverlayAndroidPage";
 import { CrosshairCustomPngPage } from "@/pages/crossio/CrosshairCustomPngPage";
 import { CrosshairChangelogPage } from "@/pages/crossio/CrosshairChangelogPage";
-import ModelPreviewPage from "@/pages/ModelPreviewPage";
 
 const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPage"));
+const ModelPreviewPage = lazy(() => import("@/pages/ModelPreviewPage"));
 
 export const App: React.FC = () => {
   const location = useLocation();
@@ -114,7 +114,16 @@ export const App: React.FC = () => {
           <Route path="/terms-of-use.html" element={<LegacyRedirect to="/crossio/terms-of-use" />} />
           <Route path="/terms-of-service" element={<LegacyRedirect to="/crossio/terms-of-use" />} />
           <Route path="/crosshair/*" element={<CrosshairLegacyRedirect />} />
-          <Route path="/model-preview" element={<ModelPreviewPage />} />
+          {import.meta.env.DEV && (
+            <Route
+              path="/model-preview"
+              element={
+                <Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}>
+                  <ModelPreviewPage />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

@@ -1,12 +1,13 @@
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { usePageMotion } from "@/hooks/usePageMotion";
-import { Download, ArrowDown } from "lucide-react";
+import { Download, Sliders, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CrosshairPhone } from "./CrosshairPhone";
 import { Button } from "@/components/ui/button";
 
 export function CrosshairHero() {
-  const { t } = useLanguage();
+  const { t, isTr } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
   usePageMotion(heroRef);
 
@@ -38,11 +39,30 @@ export function CrosshairHero() {
               </a>
             </Button>
             <Button asChild variant="outline" size="lg" className="min-h-11 gap-2 rounded-lg px-4">
-              <a href="#interactive-demo">
-                {t("hero.tryDemo")}
-                <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
+              <Link to="/crossio/editor">
+                <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {isTr ? "Editörde Tasarla" : "Open Editor"}
+              </Link>
             </Button>
+          </div>
+          <div data-motion-intro className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 font-medium text-foreground/90">
+              <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
+              {isTr ? "v1.9.4 · 17 Dil · Root Gerektirmez" : "v1.9.4 · 17 Languages · No Root"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {isTr
+                ? "37 renkli vektör, dış çizgi ve Quick Settings Tile"
+                : "37 multicolor vectors, black outline & Quick Settings Tile"}
+            </span>
+            <span aria-hidden="true">·</span>
+            <Link
+              to="/crossio/guides/is-android-crosshair-safe"
+              className="text-primary underline underline-offset-4 hover:text-primary/80"
+            >
+              {isTr ? "Güvenli mi?" : "Is it safe?"}
+            </Link>
           </div>
         </div>
         <figure data-motion-intro className="mx-auto w-full max-w-[360px] text-center lg:max-w-[400px]">

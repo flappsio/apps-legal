@@ -98,6 +98,14 @@ export const CrosshairOverlayAndroidPage: React.FC = () => {
                 <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
                   en iyi crosshair rengi rehberini
                 </Link>{" "}
+                veya{" "}
+                <Link to="/crossio/guides/is-android-crosshair-safe" className="text-primary underline underline-offset-4">
+                  Android crosshair güvenlik ve ban riski rehberini
+                </Link>{" "}
+                ile{" "}
+                <Link to="/crossio/guides/animated-outline-crosshair-android" className="text-primary underline underline-offset-4">
+                  dış çizgili ve animasyonlu crosshair kılavuzunu
+                </Link>{" "}
                 inceleyin.
               </>
             ) : (
@@ -110,9 +118,17 @@ export const CrosshairOverlayAndroidPage: React.FC = () => {
                 <Link to="/crossio/guides/crosshair-keeps-disappearing" className="text-primary underline underline-offset-4">
                   why crosshair disappears in games
                 </Link>
-                , or read the{" "}
+                , read the{" "}
                 <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
                   best crosshair color guide
+                </Link>
+                , check{" "}
+                <Link to="/crossio/guides/is-android-crosshair-safe" className="text-primary underline underline-offset-4">
+                  Android crosshair safety &amp; ban risk
+                </Link>
+                , or explore{" "}
+                <Link to="/crossio/guides/animated-outline-crosshair-android" className="text-primary underline underline-offset-4">
+                  animated &amp; black outline crosshairs
                 </Link>
                 .
               </>

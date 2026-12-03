@@ -224,12 +224,75 @@
 
   <url>
     <loc>https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
+  </url>
+
+  <!-- 9. Guide: Safety & Ban Risk -->
+  <url>
+    <loc>https://flappsio.com/crossio/guides/is-android-crosshair-safe</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/is-android-crosshair-safe?lang=en</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/is-android-crosshair-safe"/>
+  </url>
+
+  <!-- 10. Guide: Best Mobile FPS Crosshair Settings -->
+  <url>
+    <loc>https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings?lang=en</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings"/>
+  </url>
+
+  <!-- 11. Guide: Animated & Outline Crosshair -->
+  <url>
+    <loc>https://flappsio.com/crossio/guides/animated-outline-crosshair-android</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/animated-outline-crosshair-android?lang=en</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/animated-outline-crosshair-android"/>
   </url>
 
   <!-- 8. About Page -->

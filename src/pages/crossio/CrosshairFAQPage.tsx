@@ -206,6 +206,30 @@ export const CrosshairFAQPage: React.FC = () => {
               {isTr ? "Kendi saydam PNG görsellerinizi nasıl nişangah yapabileceğinizi keşfedin." : "Discover how to use your own transparent PNG images as a crosshair."}
             </p>
           </Link>
+          <Link
+            to="/crossio/guides/is-android-crosshair-safe"
+            className="group flex flex-col p-5 rounded-2xl bg-card/60 border border-border/50 hover:border-primary/50 transition-all hover:-translate-y-1"
+          >
+            <h3 className="font-bold text-sm text-foreground group-hover:text-primary mb-1 flex items-center justify-between">
+              {isTr ? "Android Crosshair Güvenli mi?" : "Is Android Crosshair Safe?"}
+              <ArrowRight className="w-4 h-4" />
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {isTr ? "Pasif ekran katmanının nasıl çalıştığını ve ban riskini teknik olarak inceleyin." : "See how passive screen overlays work and how to evaluate ban risk."}
+            </p>
+          </Link>
+          <Link
+            to="/crossio/guides/best-mobile-fps-crosshair-settings"
+            className="group flex flex-col p-5 rounded-2xl bg-card/60 border border-border/50 hover:border-primary/50 transition-all hover:-translate-y-1"
+          >
+            <h3 className="font-bold text-sm text-foreground group-hover:text-primary mb-1 flex items-center justify-between">
+              {isTr ? "PUBG Mobile, CODM & Standoff 2 Ayarları" : "PUBG Mobile, CODM & Standoff 2 Settings"}
+              <ArrowRight className="w-4 h-4" />
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {isTr ? "Popüler mobil FPS oyunları için önerilen renk, dış çizgi ve kalınlık değerleri." : "Recommended reticle color, black outline, and thickness setups by game."}
+            </p>
+          </Link>
         </div>
 
         {/* Disclaimer */}
