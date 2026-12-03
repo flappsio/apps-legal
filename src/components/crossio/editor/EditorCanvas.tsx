@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, LockKeyhole, MoreHorizontal, Trash2, UnlockKeyhole, Layers, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Crosshair } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as ContextMenu from "@radix-ui/react-context-menu";
-import { CrosshairLayer, CrosshairProject, clamp, layerBounds, layerSvg } from "@/lib/crosshairEditor";
+import { CrosshairLayer, CrosshairProject, layerBounds, layerSvg, moveLayerPositions } from "@/lib/crosshairEditor";
 
 interface Props {
   project: CrosshairProject;
@@ -156,31 +156,14 @@ export function EditorCanvas({
                 const current = drag.current;
                 if (!current || e.pointerId !== current.pointer) return;
                 const p = point(e);
-                const dx = p.x - current.startX;
-                const dy = p.y - current.startY;
-                const round = (n: number) => snap ? Math.round(n) : Math.round(n * 100) / 100;
-                const moves = current.layers.map(l => ({
-                  id: l.id,
-                  x: clamp(round(l.x + dx), -128, 128),
-                  y: clamp(round(l.y + dy), -128, 128),
-                }));
-                onMove(moves, false);
+                onMove(moveLayerPositions(current.layers, p.x - current.startX, p.y - current.startY, snap), false);
               }}
               onPointerUp={e => {
                 const current = drag.current;
-                if (current) {
-                  const p = point(e);
-                  const dx = p.x - current.startX;
-                  const dy = p.y - current.startY;
-                  const round = (n: number) => snap ? Math.round(n) : Math.round(n * 100) / 100;
-                  const moves = current.layers.map(l => ({
-                    id: l.id,
-                    x: clamp(round(l.x + dx), -128, 128),
-                    y: clamp(round(l.y + dy), -128, 128),
-                  }));
-                  onMove(moves, true);
-                }
-                stop();
+                if (!current || e.pointerId !== current.pointer) return;
+                const p = point(e);
+                drag.current = null;
+                onMove(moveLayerPositions(current.layers, p.x - current.startX, p.y - current.startY, snap), true);
               }}
               onPointerCancel={stop}
               onLostPointerCapture={stop}
@@ -190,11 +173,7 @@ export function EditorCanvas({
                 const amount = e.shiftKey ? 10 : 1;
                 const dx = e.key === "ArrowLeft" ? -amount : e.key === "ArrowRight" ? amount : 0;
                 const dy = e.key === "ArrowUp" ? -amount : e.key === "ArrowDown" ? amount : 0;
-                const moves = selectedLayers.filter(l => !l.locked).map(l => ({
-                  id: l.id,
-                  x: clamp(l.x + dx, -128, 128),
-                  y: clamp(l.y + dy, -128, 128),
-                }));
+                const moves = moveLayerPositions(selectedLayers.filter(l => !l.locked), dx, dy, true);
                 if (moves.length > 0) onMove(moves, true);
               }}>
               <g pointerEvents="none" className="editor-guides">

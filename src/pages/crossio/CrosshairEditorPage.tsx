@@ -1,3 +1,5 @@
+import { CROSSHAIR_GRADIENT_IDS, CROSSHAIR_GRADIENTS } from "@/lib/crosshairGradients";
+import { ANDROID_CROSSHAIR_SHAPES, androidCrosshairPath, isAndroidCrosshairShape } from "@/lib/androidCrosshairShapes";
 import { useEffect, useRef, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -225,6 +227,14 @@ export default function CrosshairEditorPage() {
     { type: "triangle", tr: "Üçgen", en: "Triangle", icon: <svg viewBox="0 0 24 24"><polygon points="12,2 22,22 2,22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg> },
     { type: "star", tr: "Yıldız", en: "Star", icon: <svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg> },
     { type: "brackets", tr: "Köşeler", en: "Brackets", icon: <svg viewBox="0 0 24 24"><path d="M6 3H3v3M18 3h3v3M6 21H3v-3M18 21h3v-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
+    ...Object.keys(ANDROID_CROSSHAIR_SHAPES).filter(isAndroidCrosshairShape).map((type) => {
+      const config = ANDROID_CROSSHAIR_SHAPES[type];
+      const gap = "gap" in config ? config.gap * (type === "crosshair" || type === "milDot" || type === "inwardChevrons" ? 0.5 : 1) : 0;
+      return {
+        type, tr: config.tr, en: config.en,
+        icon: <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d={androidCrosshairPath(type, 9, gap)} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+      };
+    }),
   ];
   const add = (layers: CrosshairLayer[]) => {
     if (project.layers.length + layers.length > MAX_LAYERS) { setMessage(tx("En fazla 100 katman ekleyebilirsiniz.", "You can add up to 100 layers.")); return; }
@@ -340,7 +350,7 @@ export default function CrosshairEditorPage() {
                 }} aria-pressed={isSelected}>
                   <div className="editor-layer-swatch">
                     <svg viewBox={`${-span / 2} ${-span / 2} ${span} ${span}`} width="20" height="20">
-                      <g dangerouslySetInnerHTML={{ __html: layerSvg({ ...layer, opacity: 1, outlineWidth: 0, hasNeon: false, hasShadow: false }) }} />
+                      <g dangerouslySetInnerHTML={{ __html: layerSvg({ ...layer, opacity: 1, outlineWidth: 0, hasNeon: false, hasShadow: false }, "thumbnail") }} />
                     </svg>
                   </div>
                   <span>{layer.name}</span>
@@ -441,7 +451,28 @@ export default function CrosshairEditorPage() {
             <label className="editor-text-field">{tx("Katman adı", "Layer name")}<input value={selected.name} maxLength={80} onChange={e => update({ name: e.target.value })} onBlur={() => { if (!selected.name.trim()) update({ name: tx("Katman", "Layer") }); }} /></label>
             <details className="editor-inspector-section" open><summary>{tx("Görünüm", "Appearance")}<ChevronDown size={15} /></summary><div>
 
-            <ColorField label={tx("Renk", "Color")} value={selected.color} onChange={color => update({ color })} />
+            <ColorField label={tx("Renk", "Color")} value={selected.color} onChange={color => update({ color, gradient: undefined })} />
+            <fieldset className="editor-gradient-picker">
+              <legend>{tx("Renk geçişi", "Gradient")}</legend>
+              <div className="editor-gradient-swatches">
+                <button type="button" aria-label={selected.color} aria-pressed={!selected.gradient}
+                  onClick={() => update({ gradient: undefined })}>
+                  <span style={{ background: selected.color }} aria-hidden="true" />
+                  {!selected.gradient && <Check size={13} aria-hidden="true" />}
+                </button>
+                {CROSSHAIR_GRADIENT_IDS.map((id) => {
+                  const { colors, direction } = CROSSHAIR_GRADIENTS[id];
+                  const angle = { horizontal: "90deg", vertical: "180deg", diagonal: "135deg", reverseDiagonal: "225deg" }[direction];
+                  return (
+                    <button key={id} type="button" aria-label={colors.join(" → ")} aria-pressed={selected.gradient === id}
+                      onClick={() => update({ gradient: id })}>
+                      <span style={{ background: `linear-gradient(${angle}, ${colors.join(", ")})` }} aria-hidden="true" />
+                      {selected.gradient === id && <Check size={13} aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <NumberField label={tx("Opaklık", "Opacity")} value={Math.round(selected.opacity * 100)} min={0} max={100} unit="%" onChange={v => update({ opacity: v / 100 })} />
             <ColorField label={tx("Kenarlık", "Outline")} value={selected.outlineColor} onChange={outlineColor => update({ outlineColor })} />
             {numeric("outlineWidth", tx("Kenarlık kalınlığı", "Outline width"), selected.outlineWidth, 0, 16, 0.5)}
@@ -454,11 +485,14 @@ export default function CrosshairEditorPage() {
               {numeric("gap", tx("Merkez Boşluğu", "Center Gap"), selected.gap, 0, 64, 1)}
               <label className="editor-select-field">{tx("Çizgi ucu", "Line cap")}<select value={selected.cap} onChange={e => update({ cap: e.target.value as "butt" | "round" })}><option value="butt">{tx("Düz", "Butt")}</option><option value="round">{tx("Yuvarlak", "Round")}</option></select></label>
             </>}
-            {selected.type === "diamond" && numeric("size", tx("Boyut", "Size"), selected.size, 2, 128, 1)}
+            {"size" in selected && numeric("size", tx("Boyut", "Size"), selected.size, 2, 128, 1)}
             {(selected.type === "dot" || selected.type === "ring") && numeric("radius", tx("Yarıçap", "Radius"), selected.radius, 0.5, 128, 0.5)}
             {selected.type === "rectangle" && <>{numeric("width", tx("Genişlik", "Width"), selected.width, 1, 256)}{numeric("height", tx("Yükseklik", "Height"), selected.height, 1, 256)}</>}
             {(selected.type === "triangle" || selected.type === "star") && numeric("radius", tx("Yarıçap", "Radius"), selected.radius, 1, 128, 1)}
             {selected.type === "star" && <>{numeric("innerRadius", tx("İç Yarıçap", "Inner Radius"), selected.innerRadius, 1, 128, 1)}{numeric("points", tx("Köşe Sayısı", "Points"), selected.points, 3, 12, 1, "")}</>}
+            {isAndroidCrosshairShape(selected.type) && "gap" in ANDROID_CROSSHAIR_SHAPES[selected.type] &&
+              numeric("gap", selected.type === "arc" ? tx("Yay açıklığı", "Arc sweep") : tx("Şekil boşluğu", "Shape gap"), selected.gap, selected.type === "segmentedRing" ? 4 : 0, selected.type === "segmentedRing" ? 65 : 100, 1,
+                ["arc", "target", "segmentedRing"].includes(selected.type) ? "%" : "px")}
             {selected.type === "brackets" && <>{numeric("width", tx("Genişlik", "Width"), selected.width, 1, 256, 1)}{numeric("height", tx("Yükseklik", "Height"), selected.height, 1, 256, 1)}{numeric("cornerLength", tx("Köşe Uzunluğu", "Corner Length"), selected.cornerLength, 1, 128, 1)}</>}
             {"thickness" in selected && numeric("thickness", tx("Kalınlık", "Thickness"), selected.thickness, 0.5, 64, 0.5)}
 

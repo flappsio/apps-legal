@@ -1,3 +1,6 @@
+import { CROSSHAIR_GRADIENTS, isCrosshairGradientId, type CrosshairGradientId } from "./crosshairGradients.ts";
+import { ANDROID_CROSSHAIR_SHAPES, androidCrosshairPath, isAndroidCrosshairShape, type AndroidCrosshairShape } from "./androidCrosshairShapes.ts";
+
 export const PROJECT_SIZE = 256;
 export const MAX_LAYERS = 100;
 export const MAX_FILE_BYTES = 1024 * 1024;
@@ -12,6 +15,7 @@ interface LayerBase {
   y: number;
   rotation: number;
   color: string;
+  gradient?: CrosshairGradientId;
   opacity: number;
   outlineColor: string;
   outlineWidth: number;
@@ -34,6 +38,7 @@ export type CrosshairLayer = LayerBase & (
   | { type: "brackets"; width: number; height: number; thickness: number; cornerLength: number }
   | { type: "diamond"; size: number; thickness: number }
   | { type: "cross"; length: number; thickness: number; gap: number; cap: "butt" | "round" }
+  | { type: AndroidCrosshairShape; size: number; thickness: number }
   | { type: "t"; length: number; thickness: number; gap: number; cap: "butt" | "round" }
 );
 export type ElementType = CrosshairLayer["type"];
@@ -70,7 +75,31 @@ export function createLayer(type: CrosshairLayer["type"], name: string, color = 
     case "diamond": return { ...base, type, size: 20, thickness: 2 };
     case "cross": return { ...base, type, length: 14, thickness: 2, gap: 6, cap: "butt" };
     case "t": return { ...base, type, length: 14, thickness: 2, gap: 6, cap: "butt" };
+    default: {
+      const config = ANDROID_CROSSHAIR_SHAPES[type];
+      return { ...base, type, size: 20, thickness: 2, gap: "gap" in config ? config.gap : 10 };
+    }
   }
+}
+
+export function moveLayerPositions(
+  layers: readonly Pick<CrosshairLayer, "id" | "x" | "y">[],
+  dx: number,
+  dy: number,
+  snap: boolean,
+) {
+  if (layers.length === 0) return [];
+  const half = PROJECT_SIZE / 2;
+  const precision = snap ? 1 : 100;
+  const round = (value: number) => Math.round(value * precision) / precision;
+  const limit = (delta: number, axis: "x" | "y") => {
+    const positions = layers.map((layer) => layer[axis]);
+    return clamp(round(delta), -half - Math.min(...positions), half - Math.max(...positions));
+  };
+  const x = limit(dx, "x");
+  const y = limit(dy, "y");
+
+  return layers.map((layer) => ({ id: layer.id, x: layer.x + x, y: layer.y + y }));
 }
 
 export function symmetryCopies(layer: CrosshairLayer, count: 2 | 4): CrosshairLayer[] {
@@ -162,10 +191,12 @@ export function parseProject(input: unknown): CrosshairProject {
     const id = str(layer.id, 100);
     if (ids.has(id)) throw new Error("Duplicate layer");
     ids.add(id);
+    const gradient = layer.gradient;
+    if (gradient !== undefined && !isCrosshairGradientId(gradient)) throw new Error("Invalid gradient preset");
     const base: LayerBase = { 
       id, name: str(layer.name), visible: bool(layer.visible), locked: bool(layer.locked), 
       x: num(layer.x, -128, 128), y: num(layer.y, -128, 128), rotation: num(layer.rotation, -360, 360), 
-      color: color(layer.color), opacity: num(layer.opacity, 0, 1), 
+      color: color(layer.color), ...(gradient === undefined ? {} : { gradient }), opacity: num(layer.opacity, 0, 1),
       outlineColor: color(layer.outlineColor), outlineWidth: num(layer.outlineWidth, 0, 16),
       hasShadow: typeof layer.hasShadow === 'boolean' ? layer.hasShadow : false,
       shadowColor: typeof layer.shadowColor === 'string' && isColor(layer.shadowColor) ? layer.shadowColor : "#000000",
@@ -196,7 +227,9 @@ export function parseProject(input: unknown): CrosshairProject {
         if (layer.cap !== "butt" && layer.cap !== "round") throw new Error("Invalid cap");
         return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), gap: num(layer.gap, 0, 128), cap: layer.cap };
       }
-      default: throw new Error("Invalid layer type");
+      default:
+        if (!isAndroidCrosshairShape(layer.type)) throw new Error("Invalid layer type");
+        return { ...base, type: layer.type, size: num(layer.size, 1, 128), thickness: num(layer.thickness, 0.5, 64) };
     }
   });
   return { version: 1, id: str(project.id, 100), name: str(project.name), width: 256, height: 256, layers };
@@ -241,6 +274,8 @@ export function layerBounds(layer: CrosshairLayer) {
       height = span;
       break;
     }
+    default:
+      width = height = 2 * (layer.type === "crosshair" || layer.type === "milDot" ? Math.max(layer.size, layer.gap) : layer.size);
   }
 
   return { 
@@ -251,7 +286,7 @@ export function layerBounds(layer: CrosshairLayer) {
   };
 }
 
-export function layerSvg(layer: CrosshairLayer): string {
+export function layerSvg(layer: CrosshairLayer, scope = "art"): string {
   const shape = (color: string, extra = 0) => {
     if (layer.type === "dot") return `<circle r="${layer.radius + extra}" fill="${color}"/>`;
     
@@ -315,10 +350,36 @@ export function layerSvg(layer: CrosshairLayer): string {
       `;
     }
     
+    if (isAndroidCrosshairShape(layer.type) && "size" in layer) {
+      return `<path d="${androidCrosshairPath(layer.type, layer.size, layer.gap)}" ${stroke} stroke-linecap="round"/>`;
+    }
     return "";
   };
 
-  const filterId = `glow_${layer.id}`;
+  // Each SVG surface can contain a preview of the same project layer.
+  const layerId = Array.from(layer.id, (character) => character.codePointAt(0)!.toString(16)).join("-");
+  const gradientId = `${scope}-gradient-${layerId}`;
+  const preset = layer.gradient ? CROSSHAIR_GRADIENTS[layer.gradient] : undefined;
+  let gradient = "";
+  if (preset) {
+    const bounds = layerBounds({ ...layer, outlineWidth: 0 });
+    const left = bounds.x;
+    const top = bounds.y;
+    const right = left + bounds.width;
+    const bottom = top + bounds.height;
+    const [x1, y1, x2, y2] = {
+      horizontal: [left, 0, right, 0],
+      vertical: [0, top, 0, bottom],
+      diagonal: [left, top, right, bottom],
+      reverseDiagonal: [right, top, left, bottom],
+    }[preset.direction];
+    const stops = preset.colors.map((color, i) =>
+      `<stop offset="${i / (preset.colors.length - 1)}" stop-color="${color}"/>`
+    ).join("");
+    gradient = `<linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops}</linearGradient>`;
+  }
+
+  const filterId = `${scope}-glow-${layerId}`;
   const filter = (layer.hasNeon || layer.hasShadow) ? `
     <filter id="${filterId}" x="-50%" y="-50%" width="200%" height="200%">
       ${layer.hasShadow ? `<feDropShadow dx="0" dy="0" stdDeviation="${layer.shadowBlur/2}" flood-color="${layer.shadowColor}" />` : ''}
@@ -327,16 +388,16 @@ export function layerSvg(layer: CrosshairLayer): string {
   ` : '';
 
   return `
-    ${filter ? `<defs>${filter}</defs>` : ''}
+    ${filter || gradient ? `<defs>${filter}${gradient}</defs>` : ""}
     <g opacity="${layer.opacity}" ${filter ? `filter="url(#${filterId})"` : ''}>
       ${layer.outlineWidth ? shape(layer.outlineColor, layer.outlineWidth) : ""}
-      ${shape(layer.color)}
+      ${shape(preset ? `url(#${gradientId})` : layer.color)}
     </g>
   `;
 }
 
 export function projectSvg(project: CrosshairProject): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-128 -128 256 256">${project.layers.filter(layer => layer.visible).map(layer => `<g transform="translate(${layer.x} ${layer.y}) rotate(${layer.rotation})">${layerSvg(layer)}</g>`).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-128 -128 256 256">${project.layers.filter(layer => layer.visible).map(layer => `<g transform="translate(${layer.x} ${layer.y}) rotate(${layer.rotation})">${layerSvg(layer, "project")}</g>`).join("")}</svg>`;
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
