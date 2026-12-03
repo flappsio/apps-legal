@@ -1,6 +1,6 @@
 import { useTheme } from "@/context/ThemeContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { Mail, ShieldCheck, ExternalLink } from "lucide-react";
+import { ShieldCheck, ExternalLink } from "lucide-react";
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -118,18 +118,13 @@ export const Footer: React.FC = () => {
                   {t("common.licenses")}
                 </Link>
               </li>
-              <li>
-                <Link to="/crossio/support" className="hover:text-primary transition-colors">
-                  {t("common.support")}
-                </Link>
-              </li>
             </ul>
           </div>
 
-          {/* Google Play & Contact */}
+          {/* Google Play */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-              {t("footer.storeAndContact")}
+              {t("footer.store")}
             </h3>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
@@ -148,13 +143,15 @@ export const Footer: React.FC = () => {
                   {t("common.allApps")}
                 </Link>
               </li>
-              <li className="pt-1">
+              <li>
                 <a
-                  href="mailto:info@flappsio.com"
-                  className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
+                  href="https://play.google.com/store/apps/dev?id=7293872078280152833"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5" />
-                  info@flappsio.com
+                  {t("home.googlePlayDevBtn")}
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </li>
             </ul>

@@ -1,312 +1,71 @@
-import React from "react";
+import { useRef } from "react";
+import { usePageMotion } from "@/hooks/usePageMotion";
+import { Download, ArrowDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { useCrosshairState } from "@/context/CrosshairStateContext";
+import { CrosshairPhone } from "./CrosshairPhone";
 import { Button } from "@/components/ui/button";
-import {
-  Download,
-  Play,
-  Zap,
-  ShieldCheck,
-} from "lucide-react";
 
-export const CrosshairHero: React.FC = () => {
+export function CrosshairHero() {
   const { t } = useLanguage();
-  const {
-    shape,
-    color,
-    size,
-    thickness,
-    gap,
-    opacity,
-    outline,
-    centerDot,
-    activeColorOption,
-  } = useCrosshairState();
-
-  const scrollToDemo = () => {
-    const demoEl = document.getElementById("interactive-demo");
-    if (demoEl) {
-      demoEl.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const heroRef = useRef<HTMLElement>(null);
+  usePageMotion(heroRef);
 
   return (
-    <section className="relative overflow-hidden pt-8 pb-16 sm:pt-14 sm:pb-24 border-b border-border/40">
-      {/* Dynamic Background Glow using selected reticle accent color */}
+    <section ref={heroRef} className="relative isolate overflow-hidden border-b border-border/40 py-10 sm:py-16">
       <div
-        className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] sm:w-[900px] h-[450px] rounded-full blur-[130px] opacity-25 transition-all duration-700"
-        style={{
-          background: `radial-gradient(circle, ${activeColorOption.hex} 0%, rgba(0, 229, 255, 0.4) 50%, transparent 80%)`,
-        }}
+        data-motion-background
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.12),transparent_65%)] lg:w-1/2"
       />
-
-      <div className="container max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Top Text Cluster */}
-        <div className="text-center max-w-3xl mx-auto space-y-6">
-          {/* Semantic H1 (SEO) + Main prominent typography (72-96px desktop, 42-52px mobile) */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.08]">
-            {t("hero.titleLine1")} <br />
-            <span
-              className="transition-colors duration-500"
-              style={{
-                color: activeColorOption.hex,
-              }}
-            >
-              {t("hero.titleLine2")}
-            </span>
+      <div className="container mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
+        <div className="min-w-0 space-y-4">
+          <p data-motion-intro className="text-sm font-semibold text-primary">Crossio</p>
+          <h1 data-motion-intro className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl [text-wrap:balance]">
+            {t("hero.title")}
           </h1>
-
-          {/* GEO / AEO Natural definition sentence */}
-          <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          <p data-motion-intro className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
             {t("hero.subtitle")}
           </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full pt-2">
-            <Button
-              asChild
-              size="lg"
-              className="shimmer-button w-full sm:w-auto h-13 px-8 py-2 text-black font-extrabold rounded-2xl shadow-xl gap-2.5 text-sm transition-all duration-300 hover:scale-[1.02]"
-              style={{
-                backgroundColor: activeColorOption.hex,
-                boxShadow: `0 10px 30px ${activeColorOption.hex}40`,
-              }}
-            >
+          <div data-motion-intro className="flex flex-wrap gap-3 pt-2">
+            <Button asChild size="lg" className="min-h-11 gap-2 rounded-lg px-4">
               <a
                 href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Download className="w-4 h-4" />
-                <span>{t("common.getOnGooglePlay")}</span>
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t("common.getOnGooglePlay")}
               </a>
             </Button>
-
-            <Button
-              onClick={scrollToDemo}
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto h-13 px-6 py-2 rounded-2xl border-border/80 hover:bg-secondary text-sm font-semibold gap-2 transition-all"
-            >
-              <Play className="w-3.5 h-3.5 text-primary" />
-              <span>{t("hero.tryDemo")}</span>
+            <Button asChild variant="outline" size="lg" className="min-h-11 gap-2 rounded-lg px-4">
+              <a href="#interactive-demo">
+                {t("hero.tryDemo")}
+                <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
             </Button>
           </div>
-
-          {/* Subtle Trust Line */}
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground pt-1">
-            <div className="flex items-center gap-1.5 text-foreground font-semibold">
-              <Zap className="w-3.5 h-3.5 text-primary" />
-              <span>{t("hero.badge1")}</span>
-            </div>
-
-            <span className="hidden sm:inline text-border">•</span>
-
-            <div className="flex items-center gap-1.5 text-primary font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{t("hero.badge2")}</span>
-            </div>
-          </div>
         </div>
-
-        {/* Landscape Android Smartphone Hero Mockup Composition */}
-        <div className="mt-12 sm:mt-16 max-w-4xl mx-auto relative select-none">
-          {/* Landscape Phone Device Frame */}
-          <div
-            className="relative mx-auto rounded-[32px] sm:rounded-[40px] p-2.5 sm:p-3.5 bg-gradient-to-b from-[#222530] via-[#12141c] to-[#0a0b10] border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.8)] transition-all duration-500 hover:border-primary/40"
-            style={{
-              boxShadow: `0 25px 80px -10px ${activeColorOption.hex}25, 0 0 40px rgba(0,0,0,0.9)`,
-            }}
-          >
-            {/* Phone Screen Bezel */}
-            <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full rounded-[28px] sm:rounded-[36px] overflow-hidden bg-[#07090e] border border-white/10 flex items-center justify-center">
-              {/* Neutral preview canvas */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#0c0e17] via-[#151928] to-[#08090f]">
-                {/* 3D Perspective Grid for Arena Floor */}
-                <div className="absolute inset-0 opacity-20 bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_60%,#000_70%,transparent_100%)]" />
-
-                {/* Tactical Arena Geometry */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-64 border border-white/10 rounded-2xl bg-white/[0.02] flex flex-col items-center justify-center">
-                  <div className="w-16 h-16 rounded-full border border-white/15 bg-white/[0.03] mb-2" />
-                  <div className="w-28 h-24 border border-white/10 rounded-xl" />
-                </div>
-
-                <div className="absolute top-4 left-6 flex items-center gap-2 text-[10px] font-mono text-white/50 pointer-events-none">
-                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span>LIVE CROSSHAIR PREVIEW</span>
-                </div>
-              </div>
-
-              {/* Centered Active Crosshair Overlay */}
-              <div className="relative z-20 pointer-events-none drop-shadow-[0_0_2px_#000000]">
-                <div
-                  style={{
-                    filter: outline
-                      ? "drop-shadow(0 0 1px #000000) drop-shadow(0 0 1px #000000)"
-                      : "none",
-                    opacity: opacity,
-                  }}
-                  className="relative flex items-center justify-center"
-                >
-                  {(centerDot || shape === "dot") && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        width: `${shape === "dot" ? Math.max(4, size * 2) : Math.max(3, thickness * 1.5)}px`,
-                        height: `${shape === "dot" ? Math.max(4, size * 2) : Math.max(3, thickness * 1.5)}px`,
-                        backgroundColor: color,
-                        borderRadius: "50%",
-                        boxShadow: `0 0 8px ${color}90`,
-                      }}
-                      className="z-20"
-                    />
-                  )}
-
-                  {(shape === "cross" || shape === "precision") && (
-                    <>
-                      <div
-                        style={{
-                          position: "absolute",
-                          bottom: `${gap}px`,
-                          width: `${thickness}px`,
-                          height: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: `${gap}px`,
-                          width: `${thickness}px`,
-                          height: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "absolute",
-                          right: `${gap}px`,
-                          height: `${thickness}px`,
-                          width: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: `${gap}px`,
-                          height: `${thickness}px`,
-                          width: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                    </>
-                  )}
-
-                  {shape === "precision" && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        width: `${Math.max(16, (gap + size) * 2.2)}px`,
-                        height: `${Math.max(16, (gap + size) * 2.2)}px`,
-                        borderRadius: "50%",
-                        border: `${Math.max(1, Math.round(thickness * 0.75))}px solid ${color}`,
-                        boxShadow: `0 0 6px ${color}60`,
-                      }}
-                    />
-                  )}
-
-                  {shape === "t-cross" && (
-                    <>
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: `${gap}px`,
-                          width: `${thickness}px`,
-                          height: `${size * 2.2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "absolute",
-                          right: `${gap}px`,
-                          height: `${thickness}px`,
-                          width: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: `${gap}px`,
-                          height: `${thickness}px`,
-                          width: `${size * 2}px`,
-                          backgroundColor: color,
-                          boxShadow: `0 0 6px ${color}80`,
-                        }}
-                      />
-                    </>
-                  )}
-
-                  {shape === "circle" && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        width: `${size * 3.5}px`,
-                        height: `${size * 3.5}px`,
-                        borderRadius: "50%",
-                        border: `${thickness}px solid ${color}`,
-                        boxShadow: `0 0 8px ${color}80`,
-                      }}
-                    />
-                  )}
-
-                  {shape === "box" && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        width: `${size * 3.2}px`,
-                        height: `${size * 3.2}px`,
-                        border: `${thickness}px solid ${color}`,
-                        boxShadow: `0 0 8px ${color}80`,
-                      }}
-                    />
-                  )}
-
-                  {shape === "diamond" && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        width: `${size * 3}px`,
-                        height: `${size * 3}px`,
-                        transform: "rotate(45deg)",
-                        border: `${thickness}px solid ${color}`,
-                        boxShadow: `0 0 8px ${color}80`,
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Floating Quick Bubble Simulation in Game */}
-              <div className="absolute right-4 top-8 -translate-y-1/2 z-30 p-2.5 rounded-2xl bg-black/60 border border-white/20 backdrop-blur-md text-[10px] font-bold text-white flex items-center gap-1.5 shadow-xl">
-                <div
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: activeColorOption.hex }}
-                />
-                <span className="hidden sm:inline">OVERLAY HUD</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <figure data-motion-intro className="mx-auto w-full max-w-[360px] text-center lg:max-w-[400px]">
+          <CrosshairPhone alt={t("hero.screenshotAlt")} />
+          <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            <a
+              href="https://sketchfab.com/3d-models/samsung-galaxy-s24-plus-deda550f064141c3bf3b9e7190a2ac39"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              Samsung Galaxy S24+ · Davetheconqueror
+            </a>
+            {" · "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              CC BY 4.0
+            </a>
+            {" · "}
+            {t("hero.renderCredit")}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
-};
+}

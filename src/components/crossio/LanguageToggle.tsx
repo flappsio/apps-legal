@@ -1,36 +1,37 @@
 import React from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { Globe } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export const LanguageToggle: React.FC<{ className?: string }> = ({ className = "" }) => {
+export const LanguageToggle: React.FC<{ className?: string }> = ({ className }) => {
   const { language, setLanguage } = useLanguage();
 
   return (
     <div
-      className={`inline-flex items-center gap-1 p-1 rounded-xl bg-card/80 border border-border/80 shadow-sm text-xs backdrop-blur-md ${className}`}
+      className={cn("inline-flex h-11 items-center gap-1 rounded-lg border border-border bg-background px-1 text-xs", className)}
     >
-      <Globe className="w-3.5 h-3.5 ml-1.5 text-muted-foreground" />
       <button
         type="button"
         onClick={() => setLanguage("tr")}
-        className={`px-2 py-1 rounded-lg font-semibold transition-all duration-200 ${
+        className={`h-9 min-w-9 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           language === "tr"
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "bg-primary text-primary-foreground"
             : "text-muted-foreground hover:text-foreground"
         }`}
         aria-label="TR - Türkçe"
+        aria-pressed={language === "tr"}
       >
         TR
       </button>
       <button
         type="button"
         onClick={() => setLanguage("en")}
-        className={`px-2 py-1 rounded-lg font-semibold transition-all duration-200 ${
+        className={`h-9 min-w-9 rounded-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
           language === "en"
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "bg-primary text-primary-foreground"
             : "text-muted-foreground hover:text-foreground"
         }`}
         aria-label="EN - English"
+        aria-pressed={language === "en"}
       >
         EN
       </button>

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCrosshairState, CrosshairShape } from "@/context/CrosshairStateContext";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Download, Check, ArrowRight, Sparkles } from "lucide-react";
 import { exportCrosshairToPng } from "@/lib/exportCrosshairPng";
@@ -274,10 +273,7 @@ export const CrosshairGallerySection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div className="space-y-3 max-w-2xl">
-            <Badge variant="brand" className="text-xs px-3 py-1 font-semibold">
-              {t("gallery.badge")}
-            </Badge>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
+            <h2 data-motion-reveal className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
               {t("gallery.title")}
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">

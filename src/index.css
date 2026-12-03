@@ -190,15 +190,6 @@
   color: hsl(var(--foreground));
 }
 
-/* Crossio landing: editorial typography and a framed live preview. */
-.crossio-landing > section:first-child {
-  padding-top: clamp(48px, 7vw, 108px);
-}
-.crossio-landing > section:first-child h1 {
-  font-size: clamp(42px, 6.6vw, 92px);
-  line-height: 1.04;
-  letter-spacing: -.04em;
-  text-wrap: balance;
-}
-.crossio-landing > section:nth-of-type(even) { background-color: hsl(var(--card) / .18); }
+.crossio-landing > section:nth-of-type(even),
+.crossio-sections > section:nth-of-type(even) { background-color: hsl(var(--card) / .18); }
 .crossio-landing h2 { letter-spacing: -.035em; }

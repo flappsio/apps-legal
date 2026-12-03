@@ -154,7 +154,7 @@ export const CrosshairSupportPage: React.FC = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/crossio/guides/sorun-giderme-overlay-izinleri" className="hover:text-primary transition-colors flex items-center gap-1.5">
+                  <Link to="/crossio/guides/android-overlay-permission" className="hover:text-primary transition-colors flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-primary" />
                     <span>{t("supportPage.batteryLink")}</span>
                   </Link>

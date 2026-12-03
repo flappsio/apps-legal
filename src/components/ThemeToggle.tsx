@@ -1,6 +1,8 @@
 import React from "react";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { cn } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -11,6 +13,12 @@ import {
 
 export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => {
   const { theme, toggleTheme } = useTheme();
+  const { isTr } = useLanguage();
+  const isDark = theme === "dark";
+  const label = isDark
+    ? (isTr ? "Açık temaya geç" : "Switch to light theme")
+    : (isTr ? "Koyu temaya geç" : "Switch to dark theme");
+  const Icon = isDark ? Sun : Moon;
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -20,16 +28,14 @@ export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => 
             variant="outline"
             size="icon"
             onClick={toggleTheme}
-            className={`relative rounded-xl border-border/70 hover:border-primary/40 bg-card/60 backdrop-blur-md transition-transform hover:scale-105 active:scale-95 ${className}`}
-            aria-label={theme === "dark" ? "Açık temaya geç" : "Koyu temaya geç"}
+            className={cn("h-11 w-11 rounded-lg border-border bg-background text-muted-foreground shadow-none", className)}
+            aria-label={label}
           >
-            <Sun className="h-[1.15rem] w-[1.15rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0 text-amber-500" />
-            <Moon className="absolute h-[1.15rem] w-[1.15rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100 text-emerald-400" />
-            <span className="sr-only">Tema Değiştir</span>
+            <Icon className="h-4 w-4" aria-hidden="true" />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom">
-          <p>{theme === "dark" ? "Açık Temaya Geç" : "Koyu Temaya Geç"}</p>
+          <p>{label}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
