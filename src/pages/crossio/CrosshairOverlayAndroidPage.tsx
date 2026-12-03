@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { QuickAnswerBlock } from "@/components/crossio/QuickAnswerBlock";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Layers, ShieldCheck, Download } from "lucide-react";
 
 export const CrosshairOverlayAndroidPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, isTr } = useLanguage();
 
   const title = t("overlayPage.metaTitle");
   const description = t("overlayPage.metaDesc");
@@ -80,6 +81,41 @@ export const CrosshairOverlayAndroidPage: React.FC = () => {
           </div>
           <p className="text-muted-foreground leading-relaxed">
             {t("overlayPage.noModifyDesc")}
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+            {isTr ? (
+              <>
+                Kurulum adımları için{" "}
+                <Link to="/crossio/guides/android-overlay-permission" className="text-primary underline underline-offset-4">
+                  Android overlay izni rehberini
+                </Link>
+                , arka planda kesinti yaşıyorsanız{" "}
+                <Link to="/crossio/guides/crosshair-keeps-disappearing" className="text-primary underline underline-offset-4">
+                  oyuna girince crosshair kapanma çözümünü
+                </Link>{" "}
+                ve görünürlük için{" "}
+                <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
+                  en iyi crosshair rengi rehberini
+                </Link>{" "}
+                inceleyin.
+              </>
+            ) : (
+              <>
+                For setup steps, see our{" "}
+                <Link to="/crossio/guides/android-overlay-permission" className="text-primary underline underline-offset-4">
+                  Android overlay permission guide
+                </Link>
+                , fix background stops with{" "}
+                <Link to="/crossio/guides/crosshair-keeps-disappearing" className="text-primary underline underline-offset-4">
+                  why crosshair disappears in games
+                </Link>
+                , or read the{" "}
+                <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
+                  best crosshair color guide
+                </Link>
+                .
+              </>
+            )}
           </p>
         </section>
         

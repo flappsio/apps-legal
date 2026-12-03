@@ -13,6 +13,7 @@ export const render = (url: string): Promise<{ html: string; seo: SEOHeadProps }
   const output = new Writable({ write(chunk, _encoding, callback) { html += chunk.toString(); callback(); } });
   output.on("finish", () => {
     if (seo) resolve({ html, seo });
+    else if (url === "/404-not-found") resolve({ html, seo: { title: "404 — Sayfa Bulunamadı | flappsio", description: "", canonicalPath: "/404" } });
     else reject(new Error(`Missing SEO metadata for ${url}`));
   });
   output.on("error", reject);

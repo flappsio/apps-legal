@@ -63,7 +63,7 @@ export const NotFoundPage: React.FC = () => {
               {t("notFound.subtitle")}
             </p>
 
-            <div className="pt-2">
+            <div className="pt-2 space-y-4">
               <Link
                 to="/"
                 className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111218] dark:bg-white text-white dark:text-[#111218] font-bold text-sm sm:text-base hover:opacity-90 active:scale-[0.98] transition-all shadow-xl hover:shadow-2xl group"
@@ -71,6 +71,21 @@ export const NotFoundPage: React.FC = () => {
                 <span>{t("notFound.backHome")}</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
+
+              <nav aria-label="Önerilen sayfalar" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+                <Link to="/crossio" className="hover:text-primary underline-offset-4 hover:underline">
+                  Crossio Android Crosshair
+                </Link>
+                <Link to="/crossio/editor" className="hover:text-primary underline-offset-4 hover:underline">
+                  Crosshair Editörü
+                </Link>
+                <Link to="/crossio/guides" className="hover:text-primary underline-offset-4 hover:underline">
+                  Crosshair Rehberleri
+                </Link>
+                <Link to="/crossio/faq" className="hover:text-primary underline-offset-4 hover:underline">
+                  SSS
+                </Link>
+              </nav>
             </div>
           </div>
 

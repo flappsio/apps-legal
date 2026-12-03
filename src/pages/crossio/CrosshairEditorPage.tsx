@@ -255,23 +255,16 @@ export default function CrosshairEditorPage() {
 
   return <div className="crosshair-editor">
     <SEOHead 
-      title={tx("Crossio — Crosshair Editörü", "Crossio — Crosshair Editor")} 
-      description={tx("Katmanlarla crosshair tasarlayın ve şeffaf PNG indirin.", "Design a layered crosshair and download a transparent PNG.")} 
+      title={tx("Online Crosshair Editörü – PNG Nişangah Tasarla | Crossio", "Online Crosshair Editor – Custom PNG Maker | Crossio")} 
+      description={tx("Katmanlı özel crosshair tasarlayın, tarayıcıda kaydedin ve Android Crossio için şeffaf PNG olarak indirin.", "Design a layered custom crosshair in your browser and export a transparent PNG for Android Crossio.")} 
       canonicalPath="/crossio/editor"
       jsonLd={webAppJsonLd}
-      keywords={[
-        "crosshair generator",
-        "crosshair maker",
-        "custom crosshair maker",
-        "transparent crosshair png maker",
-        "android crosshair creator"
-      ]}
     />
     <header className="editor-header">
       <Link to="/crossio" className="editor-brand" aria-label={tx("Crossio ana sayfası", "Crossio home")}>
         <ArrowLeft size={16} />
         <img src="/assets/images/playstore/icons/crosshair_playstore_512.png" alt="" width={28} height={28} />
-        <strong>Crossio</strong>
+        <h1 className="m-0 text-sm font-semibold leading-none">{tx("Crossio Editör", "Crossio Editor")}</h1>
       </Link>
       <div className="editor-project-name"><input disabled={!ready} aria-label={tx("Tasarım adı", "Design name")} maxLength={80} value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} onBlur={() => { if (!project.name.trim()) setProject(p => ({ ...p, name: "Crosshair" })); }} /><span role="status">{status === "saved" && <Check size={12} />}{status === "saved" ? tx("Bu tarayıcıda kaydedildi", "Saved in this browser") : status === "pending" ? tx("Kaydediliyor…", "Saving…") : status === "error" ? tx("Yerel kayıt kullanılamıyor", "Local storage unavailable") : tx("Yükleniyor…", "Loading…")}</span></div>
       <div className="editor-header-actions"><LanguageToggle /><ThemeToggle /></div>
@@ -561,7 +554,11 @@ export default function CrosshairEditorPage() {
       {!project.layers.some(layer => layer.visible) && <p className="editor-hint">{tx("PNG indirmek için görünür bir şekil ekleyin.", "Add a visible shape to download a PNG.")}</p>}
       <button className="editor-export-action" disabled={exporting} onClick={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Save size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</button>
       <p className="editor-hint">{tx("Daha sonra devam etmek veya başka cihaza taşımak için proje dosyasını saklayın.", "Keep the project file to continue later or move to another device.")}</p>
-      <a className="editor-app-link" href={`intent://import?data=${encodeURIComponent(JSON.stringify(project))}#Intent;scheme=crossio;package=com.hasan.apps.crosshair;end;`}><Smartphone size={16} />{tx("Android uygulamasında aç", "Open in Android app")}</a>
+      <button type="button" className="editor-app-link" disabled>
+        <Smartphone size={16} aria-hidden="true" />
+        {tx("Android uygulamasında aç", "Open in Android app")}
+        <span className="editor-app-status">{tx("Yakında", "Coming soon")}</span>
+      </button>
       <a className="editor-store-link" href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair" target="_blank" rel="noopener noreferrer">{tx("Uygulama yüklü değil mi? Google Play’den edin", "Need the app? Get it on Google Play")}</a>
     </EditorDialog>}
     {showShortcuts && <EditorDialog title={tx("Daha hızlı düzenle", "Edit faster")} close={() => setShowShortcuts(false)}>

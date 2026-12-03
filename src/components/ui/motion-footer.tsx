@@ -72,7 +72,7 @@ export function CinematicFooter() {
         <div className="footer-marquee" aria-hidden="true"><div className="footer-marquee-track">{[0, 1].map(copy => <div key={copy}>{words.map(word => <React.Fragment key={word}><span>{word}</span><span className="text-primary">✦</span></React.Fragment>)}</div>)}</div></div>
         <div className="footer-center">
           <div className="footer-reveal footer-eyebrow"><Crosshair size={16} /> {isTr ? "TAM SENİN ODAĞINDA" : "RIGHT AT YOUR CENTER"}</div>
-          <h2 className="footer-reveal footer-title">{isTr ? "Odağını bul." : "Find your focus."}<br /><span>{isTr ? "Tarzını yansıt." : "Make it yours."}</span></h2>
+          <p className="footer-reveal footer-title">{isTr ? "Odağını bul." : "Find your focus."}<br /><span>{isTr ? "Tarzını yansıt." : "Make it yours."}</span></p>
           <p className="footer-reveal text-muted-foreground max-w-md text-center text-sm sm:text-base">{isTr ? "Küçük bir detay. Sana ait bir deneyim. Crossio ile kendi nişangahını tasarla." : "A small detail. An experience that is yours. Create your own crosshair with Crossio."}</p>
           <div className="footer-reveal mt-8 flex flex-wrap justify-center gap-3">
             <MagneticButton as="a" href={APPS_DATA[0].links.storeUrl} target="_blank" rel="noopener noreferrer" className="footer-download"><Download size={19} /> Google Play <ArrowUpRight size={17} /></MagneticButton>

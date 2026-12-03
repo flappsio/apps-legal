@@ -225,7 +225,7 @@ export const HomePage: React.FC = () => {
                     >
                       <img
                         src={featureImageSrc}
-                        alt=""
+                        alt={isTr ? "Crossio Android özel crosshair uygulaması ekran görüntüsü" : "Crossio custom crosshair Android app preview"}
                         width={1024}
                         height={500}
                         loading="lazy"

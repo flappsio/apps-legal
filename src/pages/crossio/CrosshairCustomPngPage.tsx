@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { QuickAnswerBlock } from "@/components/crossio/QuickAnswerBlock";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ImagePlus, Download, CheckCircle2 } from "lucide-react";
 
 export const CrosshairCustomPngPage: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, isTr } = useLanguage();
 
   const title = t("pngPage.metaTitle");
   const description = t("pngPage.metaDesc");
@@ -79,6 +80,41 @@ export const CrosshairCustomPngPage: React.FC = () => {
           </div>
           <p className="text-muted-foreground leading-relaxed">
             {t("pngPage.whyPngDesc")}
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+            {isTr ? (
+              <>
+                Şeffaf görselinizi sıfırdan hazırlamak için{" "}
+                <Link to="/crossio/editor" className="text-primary underline underline-offset-4">
+                  online crosshair editörünü
+                </Link>{" "}
+                kullanabilir, ideal ölçekleme için{" "}
+                <Link to="/crossio/guides/crosshair-size-guide" className="text-primary underline underline-offset-4">
+                  mobil ekranlar için crosshair boyut rehberini
+                </Link>{" "}
+                ve kontrast için{" "}
+                <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
+                  FPS oyunlarında en iyi crosshair rengi
+                </Link>{" "}
+                kılavuzunu okuyabilirsiniz.
+              </>
+            ) : (
+              <>
+                Build a transparent reticle from scratch in the{" "}
+                <Link to="/crossio/editor" className="text-primary underline underline-offset-4">
+                  online crosshair editor
+                </Link>
+                , check ideal scaling in the{" "}
+                <Link to="/crossio/guides/crosshair-size-guide" className="text-primary underline underline-offset-4">
+                  mobile crosshair size guide
+                </Link>
+                , and pick high-contrast tones with the{" "}
+                <Link to="/crossio/guides/best-crosshair-color" className="text-primary underline underline-offset-4">
+                  best crosshair color for mobile FPS
+                </Link>{" "}
+                guide.
+              </>
+            )}
           </p>
         </section>
         

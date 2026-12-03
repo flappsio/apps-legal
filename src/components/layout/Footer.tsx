@@ -50,9 +50,9 @@ export const Footer: React.FC = () => {
 
           {/* Product Links */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <p className="text-xs font-bold text-foreground uppercase tracking-wider">
               {t("footer.product")}
-            </h3>
+            </p>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
                 <Link to="/crossio" className="hover:text-primary transition-colors">
@@ -99,9 +99,9 @@ export const Footer: React.FC = () => {
 
           {/* Legal Links */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <p className="text-xs font-bold text-foreground uppercase tracking-wider">
               {t("footer.legalAndCompliance")}
-            </h3>
+            </p>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
                 <Link to="/crossio/privacy-policy" className="hover:text-primary transition-colors">
@@ -123,9 +123,9 @@ export const Footer: React.FC = () => {
 
           {/* Google Play */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+            <p className="text-xs font-bold text-foreground uppercase tracking-wider">
               {t("footer.store")}
-            </h3>
+            </p>
             <ul className="space-y-2 text-xs text-muted-foreground">
               <li>
                 <a

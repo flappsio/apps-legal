@@ -520,7 +520,7 @@ export const resources = {
         point3: "İsteğe bağlı dokunulabilir mini kontrol görünürlük ve konumu yönetir.",
       },
       faqPage: {
-        metaTitle: "Crosshair Sıkça Sorulan Sorular - Overlay, İzinler, Güvenlik ve Uyumluluk",
+        metaTitle: "Android Crosshair SSS – İzinler ve Güvenlik | Crossio",
         metaDesc: "Crossio hakkında sık sorulan sorular: pasif katman nasıl çalışır, izinler ne yapar, üçüncü taraf kuralları nasıl değerlendirilir, PNG nasıl aktarılır ve veriler nasıl işlenir?",
         badge: "Soru ve Cevaplar",
         title: "Sıkça Sorulan Sorular",
@@ -581,7 +581,7 @@ export const resources = {
         navTitle: "Özel PNG",
       },
       guidesPage: {
-        metaTitle: "Crosshair Rehberleri - Nişangah Seçimi, Renk Kontrastı ve Sorun Giderme",
+        metaTitle: "Crosshair Rehberleri – Renk, Boyut ve Ayarlar | Crossio",
         metaDesc: "Crossio nişangah tasarımı, görünürlük, yerel görsel içe aktarma ve Android katman izinleri için pratik rehberler.",
         badge: "Rehberler ve İpuçları",
         title: "Nişangahınızı Bilinçli Özelleştirin",
@@ -638,7 +638,7 @@ export const resources = {
         link: "Bağlantı",
       },
       landingPage: {
-        metaTitle: "Android İçin Mobil Nişangâh | Crossio",
+        metaTitle: "Android Crosshair Uygulaması (Nişangâh) | Crossio",
         metaDesc: "Android için özel nişangâhınızı tarayıcıda deneyin. Hazır tasarımlardan birini seçin veya kendi PNG’nizi ekleyin. Crossio’yu Google Play’den indirin.",
         faqBadge: "Sıkça Sorulan Sorular",
         faqTitle: "Merak Edilen Sorular ve Cevaplar",
@@ -1214,7 +1214,7 @@ export const resources = {
         val3Desc: "We keep the app focused, monitor resource use across devices, and improve it without making absolute performance claims.",
       },
       guidesPage: {
-        metaTitle: "Crosshair Guides - Reticle Selection, Color Contrast & Troubleshooting",
+        metaTitle: "Android Crosshair Guides – Color, Size & Setup | Crossio",
         metaDesc: "Practical Crossio guides for crosshair design, visibility, local image import, and Android overlay permissions.",
         badge: "Guides & Practical Tips",
         title: "Customize Your Crosshair Thoughtfully",
@@ -1271,7 +1271,7 @@ export const resources = {
         link: "Link",
       },
       landingPage: {
-        metaTitle: "Mobile Crosshair for Android | Crossio",
+        metaTitle: "Custom Crosshair App for Android Games | Crossio",
         metaDesc: "Try a mobile crosshair in your browser. Choose a preset or use your own PNG, then download Crossio for Android from Google Play.",
         faqBadge: "Frequently Asked Questions",
         faqTitle: "Quick Answers to Common Questions",

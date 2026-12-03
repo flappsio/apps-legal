@@ -76,9 +76,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     // 2. Standard Meta Tags
     setMeta("name", "description", description);
-    if (keywords.length > 0) {
-      setMeta("name", "keywords", keywords.join(", "));
-    }
     setMeta("name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
     setMeta("name", "author", "flappsio");
     setMeta("name", "application-name", "flappsio");

@@ -86,6 +86,20 @@ try {
       await writeFile(target, page);
     }
   }
+
+  // Prerender a real 404 page with noindex and no canonical/hreflang tags
+  const { html: notFoundHtml } = await render("/404-not-found");
+  const notFoundPage = template
+    .replace(/<html lang="[^"]+"/, `<html lang="tr"`)
+    .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>404 — Sayfa Bulunamadı | flappsio</title>`)
+    .replace(/<meta\s+name="description"[^>]*>/gi, "")
+    .replace(/<meta\s+name="robots"[^>]*>/gi, "")
+    .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
+    .replace(/<link\s+rel="alternate"\s+hreflang="[^"]+"[^>]*>/gi, "")
+    .replace(/<meta\s+property="og:(title|description|url|type|locale|locale:alternate)"[^>]*>/gi, "")
+    .replace("</head>", () => `\n    <meta name="robots" content="noindex, nofollow" />\n  </head>`)
+    .replace(/<!-- prerendered-app:start -->[\s\S]*?<!-- prerendered-app:end -->/, () => `<!-- prerendered-app:start -->${notFoundHtml}<!-- prerendered-app:end -->`);
+  await writeFile(join(outputDir, "404.html"), notFoundPage);
 } finally {
   await rm(serverOutputDir, { recursive: true, force: true });
 }
