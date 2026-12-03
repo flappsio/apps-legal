@@ -38,7 +38,7 @@ export const CrosshairPlayStoreShowcase: React.FC = () => {
   return (
     <section className="border-t border-border/40 py-12 sm:py-16">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        <h2 data-motion-reveal className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2 data-motion-reveal data-motion-title className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">
           {t("store.screenshotsTitle")}
         </h2>
         <div id="playstore-screens-container">

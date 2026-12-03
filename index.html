@@ -245,29 +245,11 @@
       }
     </style>
 
-    <!-- Inline script to prevent theme & language flashing on initial page render -->
+    <!-- Inline script to prevent theme flashing on initial page render -->
     <script>
       (function () {
         try {
-          // Language preference
           const params = new URLSearchParams(window.location.search);
-          const urlLang = params.get("lang");
-          const savedLang = localStorage.getItem("flappsio_lang");
-          const browserLang = navigator.language?.toLowerCase();
-          const lang =
-            urlLang === "tr" || urlLang === "en"
-              ? urlLang
-              : savedLang || (browserLang && !browserLang.startsWith("tr") ? "en" : "tr");
-          document.documentElement.lang = lang;
-
-          // Initial localized title & description before React hydration
-          if (lang === "tr") {
-            document.title = "Crossio: Android Özel Nişangah Katmanı | flappsio";
-            const metaDesc = document.querySelector('meta[name="description"]');
-            if (metaDesc) {
-              metaDesc.setAttribute("content", "Crossio, kullanıcı tarafından seçilen nişangahı Android ekranında pasif ve özelleştirilebilir bir görsel katman olarak gösterir.");
-            }
-          }
 
           // Theme preference
           const urlTheme = params.get("theme");

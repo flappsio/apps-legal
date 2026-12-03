@@ -109,52 +109,54 @@ export const FAQS_DATA: FAQItem[] = [
 export const GUIDES_DATA: GuideArticle[] = [
   {
     slug: "best-crosshair-color", readTime: "4 min read", publishedDate: "2026-09-24", category: "Visual Design",
-    title: { tr: "Mobil FPS Oyunlarında En İyi Crosshair Rengi Hangisi?", en: "What is the Best Crosshair Color for Mobile FPS Games?" },
-    description: { tr: "Mobil ekranlarda kaybolmayan yüksek kontrastlı crosshair renkleri. Gözünüzü yormayan ve nişan almayı kolaylaştıran renk ayarları.", en: "High-contrast crosshair colors that don't get lost on mobile screens. Color settings that ease aiming without straining your eyes." },
-    summary: { tr: "Doğru crosshair rengini seçmek, arka plan ne kadar karışık olursa olsun hedefinizi görmenizi sağlar. Parlak ve zıt renkler en iyi performansı verir.", en: "Choosing the right crosshair color ensures you can see your target no matter how cluttered the background is. Bright and contrasting colors perform best." },
+    title: { tr: "Mobil FPS İçin En İyi Nişangâh Rengi: Açık ve Koyu Zemin Örnekleri", en: "Best Crosshair Colors for Mobile FPS: Light and Dark Examples" },
+    description: { tr: "Beyaz, siyah, camgöbeği ve pembeyi açık ve koyu zeminlerde karşılaştırın. İnce dış çizginin ne zaman işe yaradığını görün.", en: "Compare white, black, cyan, and magenta crosshairs on light and dark backgrounds. See when a thin outline helps." },
+    summary: { tr: "Koyu zeminde beyaz veya camgöbeğiyle, açık zeminde siyah veya koyu pembeyle başlayın. Aydınlık ve karanlık alanlar arasında geçiş yapıyorsanız ince bir dış çizgi deneyin.", en: "Start with white or cyan on dark backgrounds and black or dark magenta on light backgrounds. Try a thin outline when the scene changes brightness." },
     sections: [
-      { 
-        title: { tr: "Yüksek Kontrast Neden Önemli?", en: "Why is High Contrast Important?" }, 
-        content: { tr: "Oyun haritaları genellikle kahverengi, gri (binalar) ve mavi (gökyüzü) tonlarındadır. Eğer beyaz veya siyah bir crosshair kullanırsanız, karanlık veya çok aydınlık noktalarda görünmez hale gelebilir.", en: "Game maps are generally in shades of brown, gray (buildings), and blue (sky). If you use a white or black crosshair, it can become invisible in dark or very bright spots." }, 
-        bullets: { tr: ["Neon Yeşil (Cyan) ve Pembe (Magenta) doğada en az bulunan renkler olduğu için FPS oyunlarında en çok tercih edilen renklerdir."], en: ["Neon Green (Cyan) and Pink (Magenta) are the most preferred colors in FPS games because they are rarely found in nature."] } 
+      {
+        title: { tr: "Açık ve koyu zeminlerde rengi deneyin", en: "Test the color on light and dark backgrounds" },
+        content: { tr: "Aynı nişangâhı parlak bir gökyüzü ve karanlık bir koridor üzerinde kontrol edin. Haritada rengin benzer tonları sık görünüyorsa yukarıdaki örneklerden başka bir rengi deneyin.", en: "Check the same crosshair against a bright sky and a dark corridor. If your map often uses a similar hue, try a different color from the examples above." },
       },
       {
-        title: { tr: "Siyah Dış Çizgi (Outline) Kullanımı", en: "Using a Black Outline" },
-        content: { tr: "Renginiz ne kadar parlak olursa olsun, Crossio'daki 'Outline' (Dış Çizgi) özelliğini aktif etmek, crosshair'in her türlü zeminde okunabilir kalmasını sağlar.", en: "No matter how bright your color is, activating the 'Outline' feature in Crossio ensures the crosshair remains readable on any background." },
-        tip: { tr: "Parlak yeşil bir crosshair ve ince bir siyah dış çizgi, mobil e-spor oyuncularının en çok kullandığı kombinasyondur.", en: "A bright green crosshair with a thin black outline is the most commonly used combination by mobile esports players." }
-      }
+        title: { tr: "Dış çizgiyle görünürlüğü artırın", en: "Use an outline for mixed backgrounds" },
+        content: { tr: "Beyaz veya camgöbeği açık zeminde kayboluyorsa ince siyah bir dış çizgi deneyin. Siyah nişangâh koyu zeminde kayboluyorsa açık bir dış çizgi kullanın. Sonucu telefonunuzun normal parlaklığında kontrol edin.", en: "Try a thin black outline when white or cyan fades into light areas. Add a light outline when black fades into shadows. Check the result at your usual screen brightness." },
+      },
     ],
   },
   {
     slug: "crosshair-size-guide", readTime: "5 min read", publishedDate: "2026-09-24", category: "Optimization",
-    title: { tr: "Mobil Ekranlar İçin Crosshair Boyut Rehberi", en: "Crosshair Size Guide for Mobile Screens" },
-    description: { tr: "Telefon ve tablet ekranları için en ideal crosshair boyutlarını ve kalınlık ayarlarını keşfedin.", en: "Discover the most ideal crosshair sizes and thickness settings for phone and tablet screens." },
-    summary: { tr: "Büyük ekranlı bir bilgisayarda harika görünen bir crosshair, telefonda hedefi tamamen kapatabilir. Boyut ayarlarını cihazınıza göre optimize etmelisiniz.", en: "A crosshair that looks great on a large PC monitor can completely obscure the target on a phone. You must optimize size settings according to your device." },
+    title: { tr: "Mobil Nişangâh Boyutu: Kalınlık ve Merkez Boşluğu Örnekleri", en: "Crosshair Size for Mobile: Thickness and Center Gap Examples" },
+    description: { tr: "Aynı nişangâhın ince, kalın ve geniş boşluklu örneklerini karşılaştırın. Telefonunuzda hedefi kapatmadan görünen bir boyut seçin.", en: "Compare the same crosshair with thin lines, thick lines, and a wider gap. Find a size you can see without covering small details." },
+    summary: { tr: "İnce çizgiler ve küçük bir merkez boşluğuyla başlayın. Nişangâh zor seçiliyorsa önce kalınlığı, ortada kalan ayrıntılar kapanıyorsa boşluğu artırın.", en: "Start with thin lines and a small center gap. Increase thickness if the crosshair is hard to see, or widen the gap if it hides small details." },
     sections: [
-      { 
-        title: { tr: "Hedefi Kapatmayan Tasarımlar", en: "Designs That Don't Obscure the Target" }, 
-        content: { tr: "Mobil ekranlar küçük olduğundan, crosshair kalınlığını (Thickness) minimumda tutmalısınız. 1 veya 2 piksel kalınlık genellikle en iyi görüşü sağlar.", en: "Since mobile screens are small, you should keep the crosshair thickness to a minimum. A thickness of 1 or 2 pixels generally provides the best view." } 
+      {
+        title: { tr: "Her seferinde bir ayarı değiştirin", en: "Change one setting at a time" },
+        content: { tr: "Rengi ve çizgi uzunluğunu sabit tutarak önce kalınlığı karşılaştırın. Sonra aynı kalınlıkla merkez boşluğunu değiştirin. Böylece farkı hangi ayarın oluşturduğunu görebilirsiniz.", en: "Keep color and line length fixed while comparing thickness. Then use the same thickness to compare center gaps. This makes it easier to see which setting caused the difference." },
       },
       {
-        title: { tr: "Merkez Boşluğu (Center Gap)", en: "Center Gap" },
-        content: { tr: "Özellikle artı (+) şeklindeki tasarımlarda 'Center Gap' değerini bir miktar artırmak, düşmanın kafasını tam ortaya almanızı kolaylaştırır.", en: "Especially in cross (+) designs, slightly increasing the 'Center Gap' value makes it easier to center the enemy's head." }
-      }
+        title: { tr: "Boyutu kendi ekranınızda kontrol edin", en: "Check the size on your own screen" },
+        content: { tr: "Aynı ayar telefonda ve tablette farklı görünebilir. Nişangâhı normal ekran parlaklığınız ve tutuş mesafenizle açık ve koyu zeminlerde kontrol edin.", en: "The same settings can look different on a phone and tablet. Check the crosshair on light and dark scenes at your normal viewing distance and screen brightness." },
+      },
     ],
   },
   {
     slug: "android-overlay-permission", readTime: "4 min read", publishedDate: "2026-09-24", category: "Android Help",
-    title: { tr: "Android 'Diğer Uygulamaların Üzerinde Göster' İzni Nedir?", en: "What is Android's 'Display Over Other Apps' Permission?" },
-    description: { tr: "SYSTEM_ALERT_WINDOW izninin neden gerekli olduğunu ve cihazınızda güvenli bir şekilde nasıl etkinleştirileceğini öğrenin.", en: "Learn why the SYSTEM_ALERT_WINDOW permission is necessary and how to safely enable it on your device." },
-    summary: { tr: "Crossio gibi görsel katman uygulamaları, ekrana bir grafik çizebilmek için Android sisteminin bu özel iznine ihtiyaç duyar.", en: "Visual overlay apps like Crossio require this special permission from the Android system in order to draw a graphic on the screen." },
+    title: { tr: "Android’de Diğer Uygulamaların Üzerinde Göster İzni Nedir?", en: "What Does “Display Over Other Apps” Mean on Android?" },
+    description: { tr: "Android ekran katmanı izninin ne işe yaradığını ve nasıl açılıp kapatıldığını öğrenin. Samsung Galaxy’de Üstte görünme ayarını bulun.", en: "Learn what Android’s Display over other apps permission does, how to turn it on or off, and where to find Appear on top on Samsung Galaxy." },
+    summary: { tr: "Bu izin, bir uygulamanın başka bir uygulama açıkken ekranın üstünde bir görsel göstermesine olanak tanır. Örneğin sohbet balonları veya Crossio nişangâhı bu şekilde görünür.", en: "This permission lets an app show something on top of another app you’re using. Chat bubbles and the Crossio crosshair are examples of these overlays." },
     sections: [
-      { 
-        title: { tr: "İzin Ne İşe Yarar?", en: "What Does the Permission Do?" }, 
-        content: { tr: "Bu izin, uygulamanın (oyun oynarken veya video izlerken) ekranın en üst katmanında görünmesini sağlar. Crossio bu izni sadece ortada küçük bir crosshair çizmek için kullanır.", en: "This permission allows the app to appear on the top layer of the screen (while playing games or watching videos). Crossio uses this permission solely to draw a small crosshair in the center." } 
+      {
+        title: { tr: "İzni açma veya kapatma", en: "How to turn Display over other apps on or off" },
+        content: { tr: "Ayarlar → Uygulamalar → Özel uygulama erişimi → Diğer uygulamaların üzerinde göster bölümünü açın. Uygulamayı seçip izni açın veya kapatın. Menü adları Android sürümüne göre değişebilir. Ayarlarda “üzerinde göster” diye arayabilirsiniz.", en: "Open Settings → Apps → Special app access → Display over other apps. Select the app and switch its permission on or off. Menu names vary by device and Android version. Search Settings for “Display over other apps” if you can’t find it." },
       },
       {
-        title: { tr: "Gizlilik ve Güvenlik", en: "Privacy and Security" },
-        content: { tr: "Bu izin, uygulamanın diğer uygulamaların içindeki mesajları veya şifreleri okuması anlamına gelmez. Crossio klavye girdilerine veya ekran kayıtlarına erişmez.", en: "This permission does not mean the app can read messages or passwords inside other apps. Crossio does not access keyboard inputs or screen recordings." }
-      }
+        title: { tr: "Samsung Galaxy’de Üstte görünme ayarı", en: "Where to find Appear on top on Samsung Galaxy" },
+        content: { tr: "Ayarlar → Uygulamalar → üç nokta menüsü → Özel erişim → Üstte görünme yolunu izleyin. Listedeki uygulamanın anahtarını açın veya kapatın.", en: "Go to Settings → Apps → three-dot menu → Special access → Appear on top. Use the switch next to the app to allow or remove permission." },
+      },
+      {
+        title: { tr: "Bu izni ne zaman vermelisiniz?", en: "When should you allow an overlay?" },
+        content: { tr: "Ekran katmanı özelliğini kullanmak istediğiniz, güvendiğiniz uygulamalara izin verin. Bir katman, başka bir izin ekranını engelliyorsa önce katmanı durdurun veya iznini kapatın. Crossio bu izni seçtiğiniz nişangâhı göstermek için kullanır.", en: "Grant access to apps you trust when you want to use their overlay feature. If an overlay blocks another permission prompt, stop the overlay or turn off its permission first. Crossio uses this permission to show the crosshair you choose." },
+      },
     ],
   },
   {

@@ -4,67 +4,30 @@ import { StaticRouter } from "react-router-dom";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { CrosshairStateProvider } from "@/context/CrosshairStateContext";
-import { FAQS_DATA } from "@/data/crosshairTranslations";
+import { PrerenderSEOContext, type SEOHeadProps } from "@/components/seo/SEOHead";
 import App from "@/App";
 
-export const render = (url: string): Promise<string> => new Promise((resolve, reject) => {
+export const render = (url: string): Promise<{ html: string; seo: SEOHeadProps }> => new Promise((resolve, reject) => {
   let html = "";
+  let seo: SEOHeadProps | undefined;
   const output = new Writable({ write(chunk, _encoding, callback) { html += chunk.toString(); callback(); } });
-  output.on("finish", () => resolve(html));
+  output.on("finish", () => {
+    if (seo) resolve({ html, seo });
+    else reject(new Error(`Missing SEO metadata for ${url}`));
+  });
   output.on("error", reject);
   const stream = renderToPipeableStream(
-    <StaticRouter location={url}>
-      <LanguageProvider>
-        <ThemeProvider>
-          <CrosshairStateProvider>
-            <App />
-          </CrosshairStateProvider>
-        </ThemeProvider>
-      </LanguageProvider>
-    </StaticRouter>,
+    <PrerenderSEOContext.Provider value={(metadata) => { seo = metadata; }}>
+      <StaticRouter location={url}>
+        <LanguageProvider>
+          <ThemeProvider>
+            <CrosshairStateProvider>
+              <App />
+            </CrosshairStateProvider>
+          </ThemeProvider>
+        </LanguageProvider>
+      </StaticRouter>
+    </PrerenderSEOContext.Provider>,
     { onAllReady() { stream.pipe(output); }, onError: reject },
   );
 });
-
-export const getRouteSchema = (url: string): Record<string, unknown> | undefined => {
-  if (url === "/crossio/faq") {
-    return {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      author: { "@id": "https://flappsio.com/#organization" },
-      publisher: { "@id": "https://flappsio.com/#organization" },
-      mainEntity: FAQS_DATA.map((faq) => ({
-        "@type": "Question",
-        name: faq.question.tr,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${faq.directAnswer.tr} ${faq.detailedAnswer.tr}`,
-        },
-      })),
-    };
-  }
-
-  if (url === "/crossio/how-to-use") {
-    return {
-      "@context": "https://schema.org",
-      "@type": "HowTo",
-      name: "Crossio Android nişangah katmanı kurulumu",
-      description: "Crossio uygulamasını yükleme, ekran üzerinde gösterme ve nişangahı özelleştirme adımları.",
-      author: { "@id": "https://flappsio.com/#organization" },
-      publisher: { "@id": "https://flappsio.com/#organization" },
-      step: [
-        "Crossio uygulamasını Google Play'den yükleyin.",
-        "Android'in diğer uygulamaların üzerinde gösterme iznini verin.",
-        "Bir nişangah seçin ve görünümünü özelleştirin.",
-        "İsterseniz yerel bir PNG veya JPG içe aktarın.",
-        "Katmanı uygulama içinden başlatın ve görünürlüğünü yönetin.",
-      ].map((text, index) => ({
-        "@type": "HowToStep",
-        position: index + 1,
-        text,
-      })),
-    };
-  }
-
-  return undefined;
-};

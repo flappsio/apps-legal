@@ -20,7 +20,7 @@ export function CrosshairHero() {
       <div className="container mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12">
         <div className="min-w-0 space-y-4">
           <p data-motion-intro className="text-sm font-semibold text-primary">Crossio</p>
-          <h1 data-motion-intro className="text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl [text-wrap:balance]">
+          <h1 data-motion-intro data-motion-title className="text-[2.5rem] font-bold leading-[1.12] sm:text-[3.25rem] lg:text-6xl tracking-tight text-foreground [text-wrap:balance]">
             {t("hero.title")}
           </h1>
           <p data-motion-intro className="max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">

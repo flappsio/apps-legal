@@ -638,8 +638,8 @@ export const resources = {
         link: "Bağlantı",
       },
       landingPage: {
-        metaTitle: "Crossio: Android İçin Özel Nişangah (Crosshair) Katmanı",
-        metaDesc: "Crossio'nun hafif görsel katmanı ile 300+ tarz arasından seçim yapın, renk/boyut ayarlayın ve kendi PNG'nizi ekleyerek Android'de nişangahınızı özelleştirin.",
+        metaTitle: "Android İçin Mobil Nişangâh | Crossio",
+        metaDesc: "Android için özel nişangâhınızı tarayıcıda deneyin. Hazır tasarımlardan birini seçin veya kendi PNG’nizi ekleyin. Crossio’yu Google Play’den indirin.",
         faqBadge: "Sıkça Sorulan Sorular",
         faqTitle: "Merak Edilen Sorular ve Cevaplar",
         viewAllFaqs: "Tüm {{count}} SSS'i Görüntüle",
@@ -1271,8 +1271,8 @@ export const resources = {
         link: "Link",
       },
       landingPage: {
-        metaTitle: "Crossio: Custom Crosshair Overlay for Android",
-        metaDesc: "Customize your Android crosshair with 300+ styles, custom colors, sizes and PNG imports using Crossio's lightweight visual overlay.",
+        metaTitle: "Mobile Crosshair for Android | Crossio",
+        metaDesc: "Try a mobile crosshair in your browser. Choose a preset or use your own PNG, then download Crossio for Android from Google Play.",
         faqBadge: "Frequently Asked Questions",
         faqTitle: "Quick Answers to Common Questions",
         viewAllFaqs: "View All {{count}} FAQs",

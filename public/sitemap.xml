@@ -6,7 +6,16 @@
     <loc>https://flappsio.com/crossio/editor</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/editor?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/editor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/editor?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/editor"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/editor?lang=en</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/editor"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/editor?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/editor"/>
   </url>
@@ -14,10 +23,20 @@
   <!-- 1. Crossio Main Landing Showcase -->
   <url>
     <loc>https://flappsio.com/crossio</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio?lang=en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio"/>
   </url>
@@ -27,7 +46,16 @@
     <loc>https://flappsio.com/crossio/crosshair-overlay-android</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/crosshair-overlay-android?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/crosshair-overlay-android"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/crosshair-overlay-android?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/crosshair-overlay-android"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/crosshair-overlay-android?lang=en</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/crosshair-overlay-android"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/crosshair-overlay-android?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/crosshair-overlay-android"/>
   </url>
@@ -37,7 +65,16 @@
     <loc>https://flappsio.com/crossio/custom-png-crosshair</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/custom-png-crosshair?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/custom-png-crosshair"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/custom-png-crosshair?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/custom-png-crosshair"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/custom-png-crosshair?lang=en</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/custom-png-crosshair"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/custom-png-crosshair?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/custom-png-crosshair"/>
   </url>
@@ -48,7 +85,17 @@
     <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/how-to-use?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/how-to-use"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/how-to-use?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/how-to-use"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/how-to-use?lang=en</loc>
+    <lastmod>2026-08-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/how-to-use"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/how-to-use?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/how-to-use"/>
   </url>
@@ -59,7 +106,17 @@
     <lastmod>2026-08-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/faq?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/faq"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/faq?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/faq"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/faq?lang=en</loc>
+    <lastmod>2026-08-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/faq"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/faq?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/faq"/>
   </url>
@@ -70,7 +127,17 @@
     <lastmod>2026-08-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides?lang=en</loc>
+    <lastmod>2026-08-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides"/>
   </url>
@@ -78,10 +145,20 @@
   <!-- 5. Guide: Crosshair Selection -->
   <url>
     <loc>https://flappsio.com/crossio/guides/best-crosshair-color</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/best-crosshair-color?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/best-crosshair-color"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/best-crosshair-color?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/best-crosshair-color"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/best-crosshair-color?lang=en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/best-crosshair-color"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/best-crosshair-color?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/best-crosshair-color"/>
   </url>
@@ -89,10 +166,20 @@
   <!-- 6. Guide: Size Guide -->
   <url>
     <loc>https://flappsio.com/crossio/guides/crosshair-size-guide</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-size-guide?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-size-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/crosshair-size-guide?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/crosshair-size-guide"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/crosshair-size-guide?lang=en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-size-guide"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/crosshair-size-guide?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/crosshair-size-guide"/>
   </url>
@@ -100,10 +187,20 @@
   <!-- 7. Guide: Overlay Permission -->
   <url>
     <loc>https://flappsio.com/crossio/guides/android-overlay-permission</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/android-overlay-permission?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/android-overlay-permission"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/android-overlay-permission?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/android-overlay-permission"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/android-overlay-permission?lang=en</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/android-overlay-permission"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/android-overlay-permission?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/android-overlay-permission"/>
   </url>
@@ -114,7 +211,17 @@
     <lastmod>2026-09-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/guides/crosshair-keeps-disappearing"/>
   </url>
@@ -125,7 +232,17 @@
     <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/about?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/about"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/about?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/about"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/about?lang=en</loc>
+    <lastmod>2026-08-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/about"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/about?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/about"/>
   </url>
@@ -136,7 +253,17 @@
     <lastmod>2026-08-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/support?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/support"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/support?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/support"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/support?lang=en</loc>
+    <lastmod>2026-08-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/support"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/support?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/support"/>
   </url>
@@ -147,7 +274,17 @@
     <lastmod>2026-08-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/privacy-policy?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/privacy-policy?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/privacy-policy"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/privacy-policy?lang=en</loc>
+    <lastmod>2026-08-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/privacy-policy"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/privacy-policy?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/privacy-policy"/>
   </url>
@@ -158,17 +295,34 @@
     <lastmod>2026-08-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/terms-of-use?lang=tr"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/terms-of-use"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/terms-of-use?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/terms-of-use"/>
   </url>
 
-  <!-- 12. Main Legal Hub Root -->
+  <url>
+    <loc>https://flappsio.com/crossio/terms-of-use?lang=en</loc>
+    <lastmod>2026-08-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/terms-of-use"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/terms-of-use?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/terms-of-use"/>
+  </url>
+
+  <!-- Studio home -->
   <url>
     <loc>https://flappsio.com/</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/"/>
   </url>
 
   <!-- 13. License Page -->

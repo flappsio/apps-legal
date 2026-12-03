@@ -2,6 +2,7 @@ import React from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { CrosshairGuideExamples } from "@/components/crossio/CrosshairGuideExamples";
 import { CrosshairDisclaimer } from "@/components/crossio/CrosshairDisclaimer";
 import { QuickAnswerBlock } from "@/components/crossio/QuickAnswerBlock";
 import { GUIDES_DATA } from "@/data/crosshairTranslations";
@@ -49,7 +50,7 @@ export const CrosshairGuideDetailPage: React.FC = () => {
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://flappsio.com/crossio/guides/${guide.slug}`
+      "@id": `https://flappsio.com/crossio/guides/${guide.slug}${isTr ? "" : "?lang=en"}`
     }
   };
 
@@ -122,6 +123,9 @@ export const CrosshairGuideDetailPage: React.FC = () => {
           sourceCategory="flappsio Crosshair Editorial"
         />
 
+        {guide.slug === "best-crosshair-color" && <CrosshairGuideExamples kind="color" />}
+        {guide.slug === "crosshair-size-guide" && <CrosshairGuideExamples kind="size" />}
+
         {/* Article Body Sections */}
         <div className="space-y-8 my-8 text-foreground/90 text-sm leading-relaxed">
           {guide.sections.map((sec, idx) => (
@@ -154,6 +158,15 @@ export const CrosshairGuideDetailPage: React.FC = () => {
             </section>
           ))}
         </div>
+
+        {guide.slug === "android-overlay-permission" && (
+          <a
+            href="https://www.samsung.com/us/support/troubleshoot/TSG10004868/"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+          >
+            {isTr ? "Samsung’un Üstte görünme rehberi" : "Samsung’s Appear on top guide"}
+          </a>
+        )}
 
         {/* Navigation Between Guides */}
         <div className="my-12 pt-8 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4">

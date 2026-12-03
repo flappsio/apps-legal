@@ -65,7 +65,9 @@ export const HomePage: React.FC = () => {
     <div ref={pageRef} className="min-w-0 text-foreground selection:bg-primary/20 selection:text-foreground">
       <SEOHead
         title={t("home.metaTitle")}
-        description="Discover mobile apps built by flappsio with a focus on simplicity, privacy, performance and useful everyday experiences."
+        description={isTr
+          ? "flappsio’nun sade ve gizlilik odaklı Android uygulamalarını keşfedin. Crossio’yu inceleyin ve tarayıcıda deneyin."
+          : "Discover Android apps built by flappsio. Explore Crossio and try a custom crosshair in your browser."}
         canonicalPath="/"
         jsonLd={websiteJsonLd}
         keywords={["flappsio", "mobile apps", "android apps", "crossio", "flappsio apps"]}

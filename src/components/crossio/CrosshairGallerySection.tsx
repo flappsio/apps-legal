@@ -273,7 +273,7 @@ export const CrosshairGallerySection: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div className="space-y-3 max-w-2xl">
-            <h2 data-motion-reveal className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
+            <h2 data-motion-reveal data-motion-title className="text-[2.125rem] sm:text-[3.125rem] font-extrabold text-foreground tracking-tight">
               {t("gallery.title")}
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground">

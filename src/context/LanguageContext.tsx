@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import i18n from "@/i18n";
 import type { TFunction } from "i18next";
 import { readPreference, writePreference } from "@/lib/preferenceStorage";
@@ -18,49 +19,28 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const urlLang = params.get("lang");
-      if (urlLang === "en" || urlLang === "tr") {
-        return urlLang;
-      }
-      const savedLang = readPreference("flappsio_lang") as Language | null;
-      if (savedLang === "en" || savedLang === "tr") {
-        return savedLang;
-      }
-      const browserLang = navigator.language?.toLowerCase();
-      if (browserLang && !browserLang.startsWith("tr")) {
-        return "en";
-      }
-    }
-    return (i18n.language as Language) || "tr";
-  });
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const requested = new URLSearchParams(search).get("lang");
+  const language: Language = requested === "en" ? "en" : "tr";
+  const t = useMemo(() => i18n.getFixedT(language), [language]);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const urlLang = params.get("lang");
-      if (urlLang === "en" || urlLang === "tr") {
-        setLanguageState(urlLang);
-        i18n.changeLanguage(urlLang);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
+    document.documentElement.lang = language;
+    if (requested === "tr" || requested === "en") {
       writePreference("flappsio_lang", language);
-      document.documentElement.lang = language;
-      if (i18n.language !== language) {
-        i18n.changeLanguage(language);
-      }
+    } else if (readPreference("flappsio_lang") === "en") {
+      const params = new URLSearchParams(search);
+      params.set("lang", "en");
+      navigate({ pathname, search: params.toString(), hash }, { replace: true, preventScrollReset: true });
     }
-  }, [language]);
+  }, [hash, language, navigate, pathname, requested, search]);
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    i18n.changeLanguage(lang);
+    writePreference("flappsio_lang", lang);
+    const params = new URLSearchParams(search);
+    params.set("lang", lang);
+    navigate({ pathname, search: params.toString(), hash }, { replace: true, preventScrollReset: true });
   };
 
   const toggleLanguage = () => {
@@ -75,7 +55,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
         setLanguage,
         toggleLanguage,
         isTr: language === "tr",
-        t: i18n.t.bind(i18n),
+        t,
       }}
     >
       {children}

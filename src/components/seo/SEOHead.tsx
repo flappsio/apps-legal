@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { createContext, useContext, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export interface BreadcrumbItem {
@@ -10,6 +10,7 @@ export interface SEOHeadProps {
   title: string;
   description: string;
   canonicalPath: string; // e.g. "/crossio" or "/crossio/faq"
+  localized?: boolean;
   ogType?: "website" | "article" | "product";
   ogImage?: string;
   keywords?: string[];
@@ -17,12 +18,15 @@ export interface SEOHeadProps {
   jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
+export const PrerenderSEOContext = createContext<((seo: SEOHeadProps) => void) | null>(null);
+
 const BASE_URL = "https://flappsio.com";
 
 export const SEOHead: React.FC<SEOHeadProps> = ({
   title,
   description,
   canonicalPath,
+  localized = true,
   ogType = "website",
   ogImage = "/assets/images/flappsio_black.png",
   keywords = [],
@@ -31,7 +35,10 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 }) => {
   const { language } = useLanguage();
   const currentPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
-  const fullUrl = `${BASE_URL}${currentPath}`;
+  const basePageUrl = `${BASE_URL}${currentPath}`;
+  const fullUrl = localized && language === "en" ? `${basePageUrl}?lang=en` : basePageUrl;
+  const captureSEO = useContext(PrerenderSEOContext);
+  captureSEO?.({ title, description, canonicalPath: currentPath, localized, ogType, ogImage, breadcrumbs, jsonLd });
   const fullImageUrl = ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`;
 
   useEffect(() => {
@@ -100,9 +107,13 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     // 5. Canonical & Hreflang Links
     setLink("canonical", fullUrl);
-    setLink("alternate", `${BASE_URL}${currentPath}?lang=tr`, { hreflang: "tr" });
-    setLink("alternate", `${BASE_URL}${currentPath}?lang=en`, { hreflang: "en" });
-    setLink("alternate", fullUrl, { hreflang: "x-default" });
+    if (localized) {
+      setLink("alternate", basePageUrl, { hreflang: "tr" });
+      setLink("alternate", `${basePageUrl}?lang=en`, { hreflang: "en" });
+      setLink("alternate", basePageUrl, { hreflang: "x-default" });
+    } else {
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
+    }
 
     // 6. JSON-LD Structured Data
     const defaultSchemas: Record<string, any>[] = [
@@ -187,7 +198,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       document.head.appendChild(scriptTag);
     }
     scriptTag.textContent = JSON.stringify(defaultSchemas, null, 2);
-  }, [title, description, canonicalPath, ogType, ogImage, keywords, breadcrumbs, jsonLd, language, fullUrl, fullImageUrl, currentPath]);
+  }, [title, description, canonicalPath, localized, ogType, ogImage, keywords, breadcrumbs, jsonLd, language, fullUrl, fullImageUrl, currentPath]);
 
   // Scroll to top upon page navigation (only when canonicalPath changes, not on language/state changes)
   useEffect(() => {
