@@ -66,6 +66,7 @@ try {
   const sitemap = await readFile(join(outputDir, "sitemap.xml"), "utf8");
   const paths = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]).pathname));
   paths.add("/crossio/changelog");
+  paths.add("/crossio/import");
 
   for (const path of paths) {
     for (const language of ["tr", "en"]) {

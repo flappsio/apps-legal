@@ -1,5 +1,3 @@
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
 import { ArrowRight } from "lucide-react";
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -14,12 +12,7 @@ export const NotFoundPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors duration-200">
-      {/* Top Bar with Border Bottom & Backdrop Blur */}
-      <Header />
-
-      {/* Main Content Area */}
-      <main className="flex-1 container max-w-6xl mx-auto px-4 sm:px-8 flex items-center justify-center py-12 sm:py-16">
+    <div className="container max-w-6xl mx-auto px-4 sm:px-8 flex items-center justify-center py-12 sm:py-16 min-h-[70vh]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center w-full">
 
           {/* Left Column: 404 Illustration Image with Code Bubble */}
@@ -90,10 +83,6 @@ export const NotFoundPage: React.FC = () => {
           </div>
 
         </div>
-      </main>
-
-      {/* Global Footer */}
-      <Footer />
     </div>
   );
 };

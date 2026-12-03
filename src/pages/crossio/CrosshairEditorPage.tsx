@@ -3,16 +3,16 @@ import { ANDROID_CROSSHAIR_SHAPES, androidCrosshairPath, isAndroidCrosshairShape
 import { useEffect, useRef, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Circle, FileText, Keyboard, Layers, PanelLeftClose, Redo2, Search, Shapes, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Smartphone, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Circle, FileText, Keyboard, Layers, PanelLeftClose, Redo2, Search, Shapes, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageToggle } from "@/components/crossio/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SEOHead } from "@/components/seo/SEOHead";
-import { trackEvent } from "@/lib/analytics";
 import { EditorCanvas } from "@/components/crossio/editor/EditorCanvas";
+import { ExportCrosshairContent } from "@/components/crossio/editor/ExportCrosshairContent";
 import { ColorField, NumberField } from "@/components/crossio/editor/EditorFields";
 import { useEditorProject } from "@/components/crossio/editor/useEditorProject";
-import { clamp, createElements, createProject, CrosshairLayer, CrosshairProject, downloadBlob, ElementType, exportProjectPng, groupLayers, layerBounds, layerSvg, MAX_FILE_BYTES, MAX_LAYERS, moveLayerTo, parseProject, projectFilename, reorderLayer, symmetryCopies, uid, ungroupLayers, updateLayer } from "@/lib/crosshairEditor";
+import { clamp, createElements, createProject, CrosshairLayer, CrosshairProject, downloadBlob, ElementType, groupLayers, layerBounds, layerSvg, MAX_FILE_BYTES, MAX_LAYERS, moveLayerTo, parseProject, projectFilename, reorderLayer, symmetryCopies, uid, ungroupLayers, updateLayer } from "@/lib/crosshairEditor";
 import "@/components/crossio/editor/editor.css";
 
 function EditorDialog({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
@@ -586,42 +586,17 @@ export default function CrosshairEditorPage() {
       </aside>
     </div>
     {showExport && <EditorDialog title={tx("Tasarımını kullan", "Use your design")} close={() => { if (!exporting) setShowExport(false); }}>
-      <p className="editor-hint">{tx("PNG şeffaf olarak indirilir. Önizleme arka planı dosyaya eklenmez.", "PNG downloads with a transparent background. The preview background is not included.")}</p>
-      <label className="editor-export-size">{tx("PNG boyutu", "PNG size")}<select value={size} disabled={exporting} onChange={e => setSize(Number(e.target.value) as 256 | 512 | 1024)}>{[256, 512, 1024].map(n => <option key={n} value={n}>{n} × {n} px</option>)}</select></label>
-      <button className="editor-primary editor-export-action" disabled={exporting || !project.layers.some(layer => layer.visible)} onClick={async () => { setExporting(true); try { await exportProjectPng(project, size); trackEvent("editor_export_png", { size_px: size, layer_count: project.layers.length }); setShowExport(false); setMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded.")); } catch { setShowExport(false); setMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again.")); } finally { setExporting(false); } }}><Download size={16} />{exporting ? tx("Hazırlanıyor…", "Exporting…") : tx("Şeffaf PNG indir", "Download transparent PNG")}</button>
-      {!project.layers.some(layer => layer.visible) && <p className="editor-hint">{tx("PNG indirmek için görünür bir şekil ekleyin.", "Add a visible shape to download a PNG.")}</p>}
-      <button className="editor-export-action" disabled={exporting} onClick={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Save size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</button>
-      <p className="editor-hint">{tx("Daha sonra devam etmek veya başka cihaza taşımak için proje dosyasını saklayın.", "Keep the project file to continue later or move to another device.")}</p>
-      <div className="editor-app-bridge">
-        <img
-          src="/assets/images/crossio-play-qr.svg"
-          alt={tx("Crossio Google Play QR kodu", "Crossio Google Play QR code")}
-          width={88}
-          height={88}
-          className="editor-app-qr"
-        />
-        <div className="editor-app-bridge-copy">
-          <strong>
-            <Smartphone size={15} aria-hidden="true" />
-            {tx("Android telefonunda kullan", "Use on your Android phone")}
-          </strong>
-          <p className="editor-hint">
-            {tx(
-              "1. Şeffaf PNG indir · 2. QR kodla Crossio’yu kur · 3. Galeri’den İçe Aktar.",
-              "1. Download transparent PNG · 2. Scan to install Crossio · 3. Import from Gallery."
-            )}
-          </p>
-          <a
-            className="editor-store-btn"
-            href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackEvent("play_store_click", { placement: "editor_export_modal", language: isTr ? "tr" : "en" })}
-          >
-            {tx("Google Play’den İndir", "Get it on Google Play")}
-          </a>
-        </div>
-      </div>
+      <ExportCrosshairContent
+        project={project}
+        size={size}
+        setSize={setSize}
+        exporting={exporting}
+        setExporting={setExporting}
+        isTr={isTr}
+        tx={tx}
+        onClose={() => setShowExport(false)}
+        onMessage={setMessage}
+      />
     </EditorDialog>}
     {showShortcuts && <EditorDialog title={tx("Daha hızlı düzenle", "Edit faster")} close={() => setShowShortcuts(false)}>
       <dl className="editor-shortcut-list">{[

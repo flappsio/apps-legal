@@ -21,6 +21,7 @@ import { CrosshairSupportPage } from "@/pages/crossio/CrosshairSupportPage";
 import { CrosshairOverlayAndroidPage } from "@/pages/crossio/CrosshairOverlayAndroidPage";
 import { CrosshairCustomPngPage } from "@/pages/crossio/CrosshairCustomPngPage";
 import { CrosshairChangelogPage } from "@/pages/crossio/CrosshairChangelogPage";
+import { CrosshairImportPage } from "@/pages/crossio/CrosshairImportPage";
 
 const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPage"));
 const ModelPreviewPage = lazy(() => import("@/pages/ModelPreviewPage"));
@@ -46,32 +47,6 @@ export const App: React.FC = () => {
     document.addEventListener("click", onDocumentClick);
     return () => document.removeEventListener("click", onDocumentClick);
   }, []);
-  const knownPrefixes = [
-    "/",
-    "/crossio",
-    "/crosshair",
-    "/how-to-use",
-    "/faq",
-    "/guides",
-    "/about",
-    "/support",
-    "/changelog",
-    "/license",
-    "/mit-license",
-    "/privacy-policy",
-    "/terms-of-use",
-    "/terms-of-service",
-    "/model-preview",
-  ];
-  const isKnownRoute = knownPrefixes.some(
-    (prefix) =>
-      location.pathname === prefix ||
-      location.pathname.startsWith(`${prefix}/`) ||
-      location.pathname.startsWith(`${prefix}.html`)
-  );
-
-  if (!isKnownRoute) return <NotFoundPage />;
-
   return (
     <div className="flex flex-col min-h-screen">
       <a href="#main-content" className="skip-link">
@@ -83,7 +58,7 @@ export const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/crossio" element={<CrosshairLandingPage />} />
           <Route path="/crossio/editor" element={<Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}><CrosshairEditorPage /></Suspense>} />
-          <Route path="/crossio/import" element={<LegacyRedirect to="/crossio/editor" />} />
+          <Route path="/crossio/import" element={<CrosshairImportPage />} />
           <Route path="/crossio/how-to-use" element={<CrosshairHowToUsePage />} />
           <Route path="/crossio/faq" element={<CrosshairFAQPage />} />
           <Route path="/crossio/guides" element={<CrosshairGuidesPage />} />
