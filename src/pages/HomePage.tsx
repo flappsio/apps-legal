@@ -58,8 +58,8 @@ export const HomePage: React.FC = () => {
   ];
 
   const featureImageSrc = isTr
-    ? "/assets/images/playstore/tr/feature.png"
-    : "/assets/images/playstore/en/feature.png";
+    ? "/assets/images/playstore/tr/feature.webp"
+    : "/assets/images/playstore/en/feature.webp";
 
   return (
     <div ref={pageRef} className="min-w-0 text-foreground selection:bg-primary/20 selection:text-foreground">

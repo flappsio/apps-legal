@@ -41,7 +41,7 @@ export const NotFoundPage: React.FC = () => {
 
               {/* Spaceship Image */}
               <img
-                src="/assets/images/404_image.png"
+                src="/assets/images/404_image.webp"
                 alt={t("notFound.metaTitle")}
                 className="w-full h-auto object-contain drop-shadow-sm select-none pt-14 sm:pt-16"
               />

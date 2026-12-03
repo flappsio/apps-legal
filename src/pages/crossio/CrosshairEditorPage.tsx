@@ -6,6 +6,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { LanguageToggle } from "@/components/crossio/LanguageToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { trackEvent } from "@/lib/analytics";
 import { EditorCanvas } from "@/components/crossio/editor/EditorCanvas";
 import { ColorField, NumberField } from "@/components/crossio/editor/EditorFields";
 import { useEditorProject } from "@/components/crossio/editor/useEditorProject";
@@ -550,7 +551,7 @@ export default function CrosshairEditorPage() {
     {showExport && <EditorDialog title={tx("Tasarımını kullan", "Use your design")} close={() => { if (!exporting) setShowExport(false); }}>
       <p className="editor-hint">{tx("PNG şeffaf olarak indirilir. Önizleme arka planı dosyaya eklenmez.", "PNG downloads with a transparent background. The preview background is not included.")}</p>
       <label className="editor-export-size">{tx("PNG boyutu", "PNG size")}<select value={size} disabled={exporting} onChange={e => setSize(Number(e.target.value) as 256 | 512 | 1024)}>{[256, 512, 1024].map(n => <option key={n} value={n}>{n} × {n} px</option>)}</select></label>
-      <button className="editor-primary editor-export-action" disabled={exporting || !project.layers.some(layer => layer.visible)} onClick={async () => { setExporting(true); try { await exportProjectPng(project, size); setShowExport(false); setMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded.")); } catch { setShowExport(false); setMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again.")); } finally { setExporting(false); } }}><Download size={16} />{exporting ? tx("Hazırlanıyor…", "Exporting…") : tx("Şeffaf PNG indir", "Download transparent PNG")}</button>
+      <button className="editor-primary editor-export-action" disabled={exporting || !project.layers.some(layer => layer.visible)} onClick={async () => { setExporting(true); try { await exportProjectPng(project, size); trackEvent("editor_export_png", { size_px: size, layer_count: project.layers.length }); setShowExport(false); setMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded.")); } catch { setShowExport(false); setMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again.")); } finally { setExporting(false); } }}><Download size={16} />{exporting ? tx("Hazırlanıyor…", "Exporting…") : tx("Şeffaf PNG indir", "Download transparent PNG")}</button>
       {!project.layers.some(layer => layer.visible) && <p className="editor-hint">{tx("PNG indirmek için görünür bir şekil ekleyin.", "Add a visible shape to download a PNG.")}</p>}
       <button className="editor-export-action" disabled={exporting} onClick={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Save size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</button>
       <p className="editor-hint">{tx("Daha sonra devam etmek veya başka cihaza taşımak için proje dosyasını saklayın.", "Keep the project file to continue later or move to another device.")}</p>

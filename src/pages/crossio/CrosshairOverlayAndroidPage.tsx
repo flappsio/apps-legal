@@ -6,6 +6,7 @@ import { QuickAnswerBlock } from "@/components/crossio/QuickAnswerBlock";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Layers, ShieldCheck, Download } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export const CrosshairOverlayAndroidPage: React.FC = () => {
   const { t, isTr } = useLanguage();
@@ -121,7 +122,7 @@ export const CrosshairOverlayAndroidPage: React.FC = () => {
         
         {/* CTA */}
         <div className="text-center pt-8">
-           <Button size="lg" className="rounded-full shadow-lg shadow-primary/25" onClick={() => window.open('https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair', '_blank')}>
+           <Button size="lg" className="rounded-full shadow-lg shadow-primary/25" onClick={() => { trackEvent("play_store_click", { placement: "overlay_landing_cta", language: isTr ? "tr" : "en" }); window.open('https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair', '_blank'); }}>
               <Download className="w-5 h-5 mr-2" />
               {t("common.getOnGooglePlay")}
            </Button>

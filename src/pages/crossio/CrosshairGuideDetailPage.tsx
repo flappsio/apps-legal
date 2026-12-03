@@ -6,6 +6,7 @@ import { CrosshairGuideExamples } from "@/components/crossio/CrosshairGuideExamp
 import { CrosshairDisclaimer } from "@/components/crossio/CrosshairDisclaimer";
 import { GUIDES_DATA } from "@/data/crosshairTranslations";
 import { Badge } from "@/components/ui/badge";
+import { trackEvent } from "@/lib/analytics";
 import {
   Clock,
   Calendar,
@@ -159,6 +160,36 @@ export const CrosshairGuideDetailPage: React.FC = () => {
             {isTr ? "Samsung’un Üstte görünme rehberi" : "Samsung’s Appear on top guide"}
           </a>
         )}
+
+        {/* Conversion CTA: Guide -> Editor / Google Play */}
+        <section className="mt-10 rounded-3xl border border-primary/25 bg-primary/5 p-6 sm:p-7">
+          <h2 className="text-lg sm:text-xl font-bold text-foreground">
+            {isTr ? "Bu ayarları hemen tarayıcıda deneyin" : "Try these crosshair settings in your browser"}
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+            {isTr
+              ? "Crossio Editör ile kendi renginizi, kalınlığınızı ve merkez boşluğunuzu tasarlayıp şeffaf PNG olarak indirin veya Android'de doğrudan ekran katmanı olarak kullanın."
+              : "Test your color, thickness, and center gap in the Crossio Editor, export a transparent PNG, or run it live on Android."}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Link
+              to="/crossio/editor"
+              onClick={() => trackEvent("guide_cta_click", { guide_slug: guide.slug, target: "editor" })}
+              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              {isTr ? "Crosshair Editörünü Aç" : "Open Crosshair Editor"}
+            </Link>
+            <a
+              href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackEvent("guide_cta_click", { guide_slug: guide.slug, target: "google_play" })}
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-background/80 px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
+            >
+              {t("common.getOnGooglePlay")}
+            </a>
+          </div>
+        </section>
 
         {/* Navigation Between Guides */}
         <div className="my-12 pt-8 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-4">

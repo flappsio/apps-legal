@@ -4,15 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SEHJR5J3DR"></script>
+    <!-- Google tag (gtag.js) with Consent Mode v2 -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("flappsio_consent"); } catch (e) {}
+        var analyticsState = saved === "granted" ? "granted" : "denied";
+        gtag("consent", "default", {
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+          analytics_storage: analyticsState,
+          wait_for_update: 500
+        });
+      })();
       gtag('js', new Date());
-
       gtag('config', 'G-SEHJR5J3DR');
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SEHJR5J3DR"></script>
 
     <!-- Optimized SEO Title (58 chars, ideal 50-60 range) -->
     <title>Crossio: Custom Crosshair – Android Visual Layer | flappsio</title>

@@ -109,8 +109,8 @@ export const FAQS_DATA: FAQItem[] = [
 export const GUIDES_DATA: GuideArticle[] = [
   {
     slug: "best-crosshair-color", readTime: "4 min read", publishedDate: "2026-09-24", category: "Visual Design",
-    title: { tr: "Mobil FPS İçin En İyi Nişangâh Rengi: Açık ve Koyu Zemin Örnekleri", en: "Best Crosshair Colors for Mobile FPS: Light and Dark Examples" },
-    description: { tr: "Beyaz, siyah, camgöbeği ve pembeyi açık ve koyu zeminlerde karşılaştırın. İnce dış çizginin ne zaman işe yaradığını görün.", en: "Compare white, black, cyan, and magenta crosshairs on light and dark backgrounds. See when a thin outline helps." },
+    title: { tr: "En İyi Crosshair Rengi Hangisi? (Mobil FPS)", en: "Best Crosshair Color for Mobile FPS" },
+    description: { tr: "Karanlık ve parlak haritalarda kaybolmayan en iyi crosshair renklerini (camgöbeği, beyaz, pembe, siyah) ve dış çizgi ayarını canlı örneklerle karşılaştırın.", en: "Compare cyan, white, magenta, and black crosshairs on light and dark maps. Find the highest-contrast mobile FPS reticle color and outline setup." },
     summary: { tr: "Koyu zeminde beyaz veya camgöbeğiyle, açık zeminde siyah veya koyu pembeyle başlayın. Aydınlık ve karanlık alanlar arasında geçiş yapıyorsanız ince bir dış çizgi deneyin.", en: "Start with white or cyan on dark backgrounds and black or dark magenta on light backgrounds. In the examples below, white is harder to see on light backgrounds and black is harder to see on dark ones. Try a thin outline when the scene changes brightness." },
     sections: [
       {
@@ -125,8 +125,8 @@ export const GUIDES_DATA: GuideArticle[] = [
   },
   {
     slug: "crosshair-size-guide", readTime: "5 min read", publishedDate: "2026-09-24", category: "Optimization",
-    title: { tr: "Mobil Nişangâh Boyutu: Kalınlık ve Merkez Boşluğu Örnekleri", en: "Crosshair Size for Mobile: Thickness and Center Gap Examples" },
-    description: { tr: "Aynı nişangâhın ince, kalın ve geniş boşluklu örneklerini karşılaştırın. Telefonunuzda hedefi kapatmadan görünen bir boyut seçin.", en: "Compare the same crosshair with thin lines, thick lines, and a wider gap. Find a size you can see without covering small details." },
+    title: { tr: "Mobil FPS İçin En İyi Crosshair Boyutu", en: "Best Crosshair Size for Mobile FPS Games" },
+    description: { tr: "Telefon ve tabletler için ideal crosshair boyutu, çizgi kalınlığı ve merkez boşluğu örnekleri. Hedefi kapatmadan en net görünürlüğü yakalayın.", en: "Find the ideal mobile crosshair size, line thickness, and center gap for phones and tablets. Compare examples without blocking your target." },
     summary: { tr: "İnce çizgiler ve küçük bir merkez boşluğuyla başlayın. Nişangâh zor seçiliyorsa önce kalınlığı, ortada kalan ayrıntılar kapanıyorsa boşluğu artırın.", en: "Start with thin lines and a small center gap. Thicker lines are easier to see in the examples below. A wider gap leaves more detail visible in the middle." },
     sections: [
       {
@@ -141,10 +141,14 @@ export const GUIDES_DATA: GuideArticle[] = [
   },
   {
     slug: "android-overlay-permission", readTime: "4 min read", publishedDate: "2026-09-24", category: "Android Help",
-    title: { tr: "Android’de Diğer Uygulamaların Üzerinde Göster İzni Nedir?", en: "What Does “Display Over Other Apps” Mean on Android?" },
-    description: { tr: "Android ekran katmanı izninin ne işe yaradığını ve nasıl açılıp kapatıldığını öğrenin. Samsung Galaxy’de Üstte görünme ayarını bulun.", en: "Learn what Android’s Display over other apps permission does, how to turn it on or off, and where to find Appear on top on Samsung Galaxy." },
-    summary: { tr: "Bu izin, bir uygulamanın başka bir uygulama açıkken ekranın üstünde bir görsel göstermesine olanak tanır. Örneğin sohbet balonları veya Crossio nişangâhı bu şekilde görünür.", en: "This permission lets an app show something on top of another app you’re using. Chat bubbles and the Crossio crosshair are examples of these overlays. On Samsung Galaxy, this setting is called Appear on top." },
+    title: { tr: "Diğer Uygulamaların Üzerinde Göster İzni", en: "Display Over Other Apps Permission: Meaning" },
+    description: { tr: "Android 'Diğer uygulamaların üzerinde göster' (Üstte görünme) izni nedir, güvenli midir, Samsung ve Xiaomi'de nasıl açılıp kapatılır? Adım adım rehber.", en: "What does 'Display over other apps' (Appear on top) mean on Android? Learn if it is safe and how to turn it on or off on Samsung, Xiaomi, and Pixel." },
+    summary: { tr: "Android’de “Diğer uygulamaların üzerinde göster” (SYSTEM_ALERT_WINDOW / Samsung’da Üstte görünme) izni, bir uygulamanın başka bir uygulama açıkken ekranın üstünde görsel katman çizmesini sağlar. Sohbet balonları, ekran kaydediciler ve Crossio nişangâhı bu izni kullanır.", en: "On Android, “Display over other apps” (SYSTEM_ALERT_WINDOW, called “Appear on top” on Samsung Galaxy) lets an app draw a visual layer over other apps you are using. Chat bubbles, floating timers, and the Crossio crosshair overlay rely on this permission." },
     sections: [
+      {
+        title: { tr: "“Diğer uygulamaların üzerinde göster” güvenli midir?", en: "What does Display over other apps mean & is it safe?" },
+        content: { tr: "Bu izin tek başına bir uygulamanın oyun dosyalarını veya başka uygulamaların verilerini değiştirmesine izin vermez; yalnızca ekranın üstünde bir pencere katmanı göstermesini sağlar. Yine de yalnızca güvendiğiniz ve görsel katman özelliğini gerçekten kullandığınız uygulamalara izin vermelisiniz.", en: "Allowing Display over other apps does not let an app edit game files or read another app’s private data—it only lets the app render a floating visual window on top of your screen. It is safe when granted to trusted apps whose overlay feature you actively use, and you can revoke it anytime." },
+      },
       {
         title: { tr: "İzni açma veya kapatma", en: "How to turn Display over other apps on or off" },
         content: { tr: "Ayarlar → Uygulamalar → Özel uygulama erişimi → Diğer uygulamaların üzerinde göster bölümünü açın. Uygulamayı seçip izni açın veya kapatın. Menü adları Android sürümüne göre değişebilir. Ayarlarda “üzerinde göster” diye arayabilirsiniz.", en: "Open Settings → Apps → Special app access → Display over other apps. Select the app and switch its permission on or off. Menu names vary by device and Android version. Search Settings for “Display over other apps” if you can’t find it." },
@@ -161,8 +165,8 @@ export const GUIDES_DATA: GuideArticle[] = [
   },
   {
     slug: "crosshair-keeps-disappearing", readTime: "6 min read", publishedDate: "2026-09-24", category: "Troubleshooting",
-    title: { tr: "Oyuna Girince Crosshair Neden Kapanıyor? (Çözüm)", en: "Why Does the Crosshair Keep Disappearing in Game? (Fix)" },
-    description: { tr: "Xiaomi, Samsung ve diğer Android cihazlarda arka planda kapanan overlay sorununu çözmek için pil optimizasyonu ayarları.", en: "Battery optimization settings to fix the overlay closing in the background on Xiaomi, Samsung, and other Android devices." },
+    title: { tr: "Oyuna Girince Crosshair Kapanma Çözümü", en: "Crosshair Disappearing in Game? Android Fix" },
+    description: { tr: "Xiaomi (MIUI/HyperOS), Samsung (One UI) ve Android cihazlarda oyuna girince kaybolan crosshair overlay sorununu pil ayarlarıyla kalıcı çözün.", en: "Fix your Android crosshair overlay disappearing in games. Step-by-step battery optimization settings for Xiaomi (MIUI/HyperOS) and Samsung (One UI)." },
     summary: { tr: "Eğer Crossio'yu açıp bir oyuna girdiğinizde nişangah aniden kayboluyorsa, telefonunuzun 'Pil Tasarrufu' sistemi uygulamayı zorla kapatıyor demektir.", en: "If you open Crossio and enter a game only to have the crosshair suddenly disappear, your phone's 'Battery Saver' system is forcefully closing the app." },
     sections: [
       { 

@@ -1,8 +1,10 @@
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { trackEvent } from "@/lib/analytics";
 import { Header } from "@/components/layout/Header";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import { Footer } from "@/components/layout/Footer";
+import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { HomePage } from "@/pages/HomePage";
 import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage";
 import { TermsOfUsePage } from "@/pages/TermsOfUsePage";
@@ -26,6 +28,24 @@ const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPa
 export const App: React.FC = () => {
   const location = useLocation();
   const isEditor = location.pathname.replace(/\/$/, "") === "/crossio/editor";
+
+  useEffect(() => {
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      const placement = anchor.closest("header") ? "header" : anchor.closest("footer") ? "footer" : "body";
+      const language = document.documentElement.lang || "tr";
+      if (href.includes("play.google.com")) {
+        trackEvent("play_store_click", { placement, language });
+      } else if (href === "/crossio/editor" || href.startsWith("/crossio/editor?")) {
+        trackEvent("editor_open_click", { placement, language });
+      }
+    };
+    document.addEventListener("click", onDocumentClick);
+    return () => document.removeEventListener("click", onDocumentClick);
+  }, []);
   const knownPrefixes = [
     "/",
     "/crossio",
@@ -99,6 +119,7 @@ export const App: React.FC = () => {
         </Routes>
       </main>
       {!isEditor && (location.pathname.replace(/\/$/, "") === "/crossio" ? <CinematicFooter /> : <Footer />)}
+      <ConsentBanner />
     </div>
   );
 };

@@ -77,9 +77,9 @@ export const CROSSHAIR_PRIVACY_POLICY_TR: LegalDocument = {
             "Premium üyelik durumu, satın alma/yenileme sonuçları ve işlem referansları işlenir. Kredi kartı veya finansal ödeme verileriniz kesinlikle tarafımızca saklanmaz; tüm işlemler Google Play güvencesindedir.",
         },
         {
-          title: "Reklam Bilgileri",
+          title: "Reklam ve Analitik IP İşleme Bilgileri",
           content:
-            "Ücretsiz sürümde Google AdMob tarafından reklam sunumu, sıklık yönetimi ve sahtecilik önleme amacıyla reklam tanımlayıcısı (ADID), IP adresi ve yaklaşık bölge bilgisi işlenebilir. Kesin GPS konum izni talep edilmez.",
+            "Ücretsiz sürümde Google AdMob tarafından reklam sunumu, sıklık yönetimi ve sahtecilik önleme amacıyla reklam tanımlayıcısı (ADID), IP adresi ve yaklaşık bölge bilgisi işlenebilir. Kesin GPS konum izni talep edilmez. Ayrıca Firebase Analytics ve web sitemizdeki Google Analytics (GA4) aracılığıyla toplanan IP adresleri, Google Analytics tarafından coğrafi konum işlendikten sonra saklanmaz; ancak gerekli kullanıcı izni kapsamında bağlı Google Ads hesaplarında reklam ölçümü ve kişiselleştirilmesi amacıyla şifreli olarak kullanılabilir.",
         },
         {
           title: "Galeriden Seçilen Görseller ve Yerel İçerik",
@@ -136,6 +136,11 @@ export const CROSSHAIR_PRIVACY_POLICY_TR: LegalDocument = {
             "Google Play & AdMob",
             "Uygulama dağıtımı, lisanslama, mağaza faturalandırması, reklam gösterimi ve sahtecilik önleme",
             "https://policies.google.com/privacy",
+          ],
+          [
+            "Google Analytics (Web & İş Ortağı Verileri)",
+            "flappsio.com ziyaret/etkileşim ölçümü ve Google’ın hizmetlerini kullanan site/uygulamalardan gelen verileri nasıl işlediği",
+            "https://policies.google.com/technologies/partner-sites",
           ],
           [
             "RevenueCat",
@@ -254,9 +259,9 @@ export const CROSSHAIR_PRIVACY_POLICY_EN: LegalDocument = {
             "Premium status, purchase/renewal results, and transaction tokens are processed. We never collect or store your credit card or financial payment details; all transactions are secured through Google Play.",
         },
         {
-          title: "Advertising Information",
+          title: "Advertising & Analytics IP Processing",
           content:
-            "In the free version, advertising identifiers (ADID), IP address, and coarse region may be processed via Google AdMob for ad serving, frequency capping, and fraud prevention. Precise GPS location permission is never requested.",
+            "In the free version, advertising identifiers (ADID), IP address, and coarse region may be processed via Google AdMob for ad serving, frequency capping, and fraud prevention. Precise GPS location permission is never requested. In addition, IP addresses collected via Firebase Analytics and Google Analytics (GA4) on our website are not logged or stored by Google Analytics after geolocation processing; however, subject to required user consent, they may be used in encrypted form in linked Google Ads accounts for ad measurement and personalization.",
         },
         {
           title: "Imported Gallery Images & Local Content",
@@ -313,6 +318,11 @@ export const CROSSHAIR_PRIVACY_POLICY_EN: LegalDocument = {
             "Google Play & AdMob",
             "App distribution, licensing, in-app billing, and advertising delivery",
             "https://policies.google.com/privacy",
+          ],
+          [
+            "Google Analytics (Web & Partner Sites)",
+            "flappsio.com usage measurement and how Google uses information from sites or apps that use its services",
+            "https://policies.google.com/technologies/partner-sites",
           ],
           [
             "RevenueCat",

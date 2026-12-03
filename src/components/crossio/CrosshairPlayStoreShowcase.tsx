@@ -26,7 +26,7 @@ export const CrosshairPlayStoreShowcase: React.FC = () => {
   const screenshots = screenshotNames
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((name, index) => ({
-      src: `/assets/images/playstore/${isTr ? "tr" : "en"}/${name}.png`,
+      src: `/assets/images/playstore/${isTr ? "tr" : "en"}/${name}.webp`,
       title: `${t("store.appName")} ${index + 1}`,
       description: screenshotDescriptions[name],
       orientation: Number(name) <= 2 ? "landscape" : "portrait",
