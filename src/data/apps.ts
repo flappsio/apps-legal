@@ -33,8 +33,8 @@ export const APPS_DATA: LegalApp[] = [
       text: "Aktif • Google Play",
       variant: "brand",
     },
-    lastUpdated: "Eylül 2026",
-    version: "v1.3.0+",
+    lastUpdated: "Aralık 2026",
+    version: "v1.9.4",
     links: {
       showcase: "/crossio",
       privacyPolicy: "/crossio/privacy-policy",

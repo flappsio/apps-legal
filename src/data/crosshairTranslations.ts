@@ -176,6 +176,10 @@ export const GUIDES_DATA: GuideArticle[] = [
       {
         title: { tr: "Samsung (One UI) Çözümü", en: "Samsung (One UI) Fix" },
         content: { tr: "Ayarlar > Uygulamalar > Crossio yolunu izleyin. 'Pil' (Battery) menüsüne girip 'Kısıtlanmamış' (Unrestricted) seçeneğini işaretleyin.", en: "Go to Settings > Apps > Crossio. Enter the 'Battery' menu and select 'Unrestricted'." }
+      },
+      {
+        title: { tr: "Crossio Dahili Bekçi Servisi (Otomatik Kurtarma) ve Tanılama", en: "Built-In Overlay Watchdog & Smart Diagnostics" },
+        content: { tr: "Crossio v1.9.1 ve sonrası sürümlerde yer alan dahili Bekçi Servisi (OverlayWatchdogService), sistem veya pil tasarrufu nişangahı arka planda kapattığında bunu algılar ve tek dokunuşla yeniden sabitleme bildirimi sunar. Ayrıca uygulama simgesine uzun basıp 'Tanılama' (Diagnostics) ekranını açarak cihazınızdaki eksik pil/izin ayarlarını anında kontrol edebilirsiniz.", en: "Starting with Crossio v1.9.1, the built-in Overlay Watchdog detects when Android battery savers stop your crosshair and sends a one-tap recovery notification. You can also long-press the Crossio icon to open Smart Diagnostics and check missing battery or overlay settings." }
       }
     ],
   }

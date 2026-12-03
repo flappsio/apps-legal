@@ -19,10 +19,183 @@ export interface ChangelogRelease {
 
 export const CROSSIO_CHANGELOG_DATA: ChangelogRelease[] = [
   {
+    version: "v1.9.4",
+    buildNumber: "Build 50 - 51",
+    date: { tr: "2 Aralık 2026", en: "December 2, 2026" },
+    isLatest: true,
+    type: { tr: "Büyük Güncelleme", en: "Major Release" },
+    category: ["major", "features", "improvements", "fixes"],
+    title: {
+      tr: "Quick Settings Tile, 37 Renkli Vektör Nişangah, Canlı Oyun İçi Panel ve 17 Dil",
+      en: "Quick Settings Tile, 37 Multicolor Crosshairs, Live In-Game Panel & 17 Languages",
+    },
+    description: {
+      tr: "Uygulamayı açmadan Android Hızlı Ayarlar panelinden tek dokunuşla nişangah kontrolü, yenilenen canlı oyun içi kontrol paneli, tüm nişangahlar için siyah dış çizgi (Outline), 37 hazır çok renkli vektör nişangah, 7 yeni PRO şekil ve 17 dil desteği yayında.",
+      en: "Toggle your crosshair directly from Android Quick Settings without opening the app, customize live with the redesigned in-game panel, enable global black outlines, explore 37 multicolor vector crosshairs and 7 new PRO shapes, now localized in 17 languages.",
+    },
+    highlights: [
+      { tr: "Android Quick Settings Tile ile Tek Dokunuşla Kontrol", en: "One-Tap Android Quick Settings Tile" },
+      { tr: "37 Çok Renkli Vektör Nişangah + 7 Yeni PRO Şekil", en: "37 Multicolor Vector Crosshairs + 7 New PRO Shapes" },
+      { tr: "Canlı Oyun İçi Kontrol Paneli (Çift Dokunuşla Gizleme)", en: "Redesigned Live In-Game Panel (Double-Tap Hide)" },
+      { tr: "Tüm Nişangahlar İçin Siyah Dış Çizgi (Outline)", en: "Global Black Outline Support for All Crosshairs" },
+      { tr: "17 Küresel Dil Desteği", en: "17 Global Languages Supported" },
+    ],
+    changes: [
+      {
+        category: { tr: "Yeni Özellikler", en: "New Features" },
+        iconType: "feature",
+        items: [
+          {
+            tr: "Quick Settings Tile (PRO): Uygulamayı açmadan Android bildirim/hızlı ayarlar panelinden tek dokunuşla nişangahı açıp kapatın.",
+            en: "Quick Settings Tile (PRO): Toggle your crosshair overlay directly from the Android Quick Settings shade without launching the app.",
+          },
+          {
+            tr: "37 Çok Renkli Vektör Nişangah ('Renkli' Sekmesi): 2/3/4 sütun görünümü, şablondan doğrudan düzenleme ve şeffaf PNG dışa aktarma desteği.",
+            en: "37 Multicolor Vector Crosshairs ('Colorful' Tab): Browse in 2/3/4-column layouts, edit directly from templates, and export as transparent PNG.",
+          },
+          {
+            tr: "7 Yeni PRO Şekil: Chevron, Parçalı Halka, T-Cross, Mil-Dot, İçbükey Oklar, Shuriken ve Parıltı şekilleri editöre eklendi.",
+            en: "7 New PRO Editor Shapes: Added Chevron, Segmented Ring, T-Cross, Mil-Dot, Concave Arrows, Shuriken, and Sparkle with refined corner joins.",
+          },
+          {
+            tr: "Tüm Nişangahlar İçin Siyah Dış Çizgi (Outline, PRO): Parlak ve karanlık haritalarda kaybolmayı önleyen yüksek kontrastlı dış çizgi ve 17 dil çevirisi.",
+            en: "Global Black Outline (PRO): High-contrast outline support across all crosshairs for bright and dark maps, fully localized in 17 languages.",
+          },
+          {
+            tr: "Yenilenen Oyun İçi Kontrol Paneli: Oyundan çıkmadan canlı nişangah, renk (siyah dahil) ve preset değiştirme, çift dokunuşla gizleme, sürüklerken şeffaflaşma ve ücretsiz 3 kayıt sayacı.",
+            en: "Redesigned In-Game Control Panel: Switch crosshairs, colors (including black), and presets live without leaving your game, double-tap to hide, and fade while dragging.",
+          },
+          {
+            tr: "Yenilikler (What's New) Penceresi: Sürüm sonrası yeni özellikleri canlı önizlemeyle tanıtan bilgilendirme ekranı eklendi.",
+            en: "What's New Preview Modal: Discover newly added features with live interactive previews right after updating.",
+          },
+        ],
+      },
+      {
+        category: { tr: "Düzeltmeler & Hassasiyet", en: "Fixes & Precision" },
+        iconType: "fix",
+        items: [
+          {
+            tr: "Asimetrik Şekil Merkezleme: Beşgen, üçgen, yıldız ve T-Cross döndürme sırasındaki merkez kayması giderildi; ACOG 4x ucu tam merkeze hizalandı.",
+            en: "Asymmetric Shape Centering: Fixed rotation center drift on pentagon, triangle, star, and T-Cross shapes; aligned ACOG 4x tip to exact center.",
+          },
+          {
+            tr: "Quick Settings Tile Soğuk Başlangıç: Tüm sekmelerin ve güncel X/Y konumunun doğru yüklenmesi sağlandı; izin eksikliğinde otomatik sabitleme akışı eklendi.",
+            en: "Quick Settings Cold Start: Ensured accurate X/Y coordinates and tab state on cold launch, with automatic pin flow if permission is needed.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "v1.9.2 & v1.9.3",
+    buildNumber: "Build 44 - 49",
+    date: { tr: "14 - 28 Kasım 2026", en: "November 14 - 28, 2026" },
+    type: { tr: "Hız, Tablet & Küresel Dil", en: "Speed, Tablet & Localization" },
+    category: ["features", "improvements", "fixes"],
+    title: {
+      tr: "Daha Hızlı Açılış, Tablet Düzeni, Japonca Dil Desteği ve Hızlı Eylemler",
+      en: "Faster Launch, Tablet Layout, Japanese Localization & Quick Actions",
+    },
+    description: {
+      tr: "Uygulama açılış hızı optimize edildi, büyük ekran ve tabletler için maksimum nişangah boyutu ile çoklu sütun düzeni iyileştirildi, Japonca dil desteği ve uygulama kısayolları (Quick Actions) eklendi.",
+      en: "Optimized app startup speed, expanded maximum crosshair size and multi-column layouts for tablets, added Japanese localization, GDPR/UMP consent support, and Android Quick Actions.",
+    },
+    changes: [
+      {
+        category: { tr: "Yeni Özellikler & İyileştirmeler", en: "New Features & Improvements" },
+        iconType: "feature",
+        items: [
+          {
+            tr: "Tablet ve Büyük Ekran İyileştirmesi: Ekran boyutuna göre artırılmış maksimum nişangah boyutu ve çoklu sütun kütüphane düzeni.",
+            en: "Tablet & Large Screen Support: Increased maximum crosshair size scaling and improved multi-column layouts for tablets.",
+          },
+          {
+            tr: "Japonca Dil Desteği & GDPR/UMP Rıza Yönetimi: Japonca tam yerelleştirme ve AB/BK kullanıcıları için şeffaf rıza yönetimi eklendi.",
+            en: "Japanese Localization & GDPR/UMP Consent: Full Japanese language support and transparent consent management for EEA/UK users.",
+          },
+          {
+            tr: "Uygulama Kısayolları (Quick Actions): Ana ekran simgesine uzun basarak doğrudan Tanılama (Diagnostics) ve hızlı işlemlere erişim.",
+            en: "App Shortcuts (Quick Actions): Long-press the app icon to jump directly to Diagnostics and key overlay actions.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "v1.9.0 & v1.9.1",
+    buildNumber: "Build 41 - 43",
+    date: { tr: "30 Ekim - 9 Kasım 2026", en: "October 30 - November 9, 2026" },
+    type: { tr: "Kararlılık & 5 Yeni Dil", en: "Stability & 5 New Languages" },
+    category: ["features", "improvements"],
+    title: {
+      tr: "Otomatik Kurtarma (Watchdog) Servisi, Akıllı Tanılama ve 5 Yeni Dil",
+      en: "Auto-Recovery Watchdog Service, Smart Diagnostics & 5 New Languages",
+    },
+    description: {
+      tr: "Arka planda pil tasarrufu nedeniyle kapanan nişangahlar için bekçi servisi (OverlayWatchdogService) ve akıllı tanılama ipuçları eklendi; Arapça, Endonezce, Vietnamca, Çince ve İtalyanca dil destekleri yayınlandı.",
+      en: "Added OverlayWatchdogService to detect and recover overlays stopped by aggressive battery savers, smart diagnostics, and 5 new languages: Arabic, Indonesian, Vietnamese, Chinese, and Italian.",
+    },
+    changes: [
+      {
+        category: { tr: "Kesintisiz Katman & Dil Genişlemesi", en: "Reliable Overlay & Languages" },
+        iconType: "feature",
+        items: [
+          {
+            tr: "Otomatik Kurtarma Bekçi Servisi (OverlayWatchdogService): Sistem veya pil tasarrufu nişangahı kapattığında algılar, pil optimizasyonu kontrolü ve tek dokunuşla yeniden sabitleme bildirimi sunar.",
+            en: "Overlay Watchdog & Auto-Recovery: Detects when Android battery savers stop the overlay and provides instant recovery notifications and battery diagnostics.",
+          },
+          {
+            tr: "5 Yeni Dil Desteği: Arapça, Endonezce, Vietnamca, Çince ve İtalyanca çevirileri eklendi.",
+            en: "5 New Languages: Added full localization for Arabic, Indonesian, Vietnamese, Chinese, and Italian.",
+          },
+          {
+            tr: "Akıllı Tanılama İpuçları: Overlay izin ve arka plan kısıtlamalarını cihaz bazında tespit eden yardımcı tanılama ekranı.",
+            en: "Smart Diagnostics: Built-in troubleshooting hints detecting device-specific overlay permissions and background limits.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "v1.8.2 – v1.8.8",
+    buildNumber: "Build 32 - 39",
+    date: { tr: "5 - 28 Ekim 2026", en: "October 5 - 28, 2026" },
+    type: { tr: "Animasyon & Tablet", en: "Animations & Compatibility" },
+    category: ["features", "improvements", "fixes"],
+    title: {
+      tr: "Animasyonlu Nişangah Efektleri, Tablet/TV Uyumluluğu ve Rehberli Turlar",
+      en: "Animated Crosshair Effects, Tablet/TV Compatibility & Guided Tours",
+    },
+    description: {
+      tr: "Nabız, nefes, dönüş ve parlama gibi premium nişangah animasyonları, telefon donanımı olmayan tablet/TV cihazlar için genişletilmiş uyumluluk ve ilk kullanım turları eklendi.",
+      en: "Introduced animated crosshair effects (Pulse, Breathing, Spin, Glow), expanded compatibility for tablets and non-telephony devices, and added guided onboarding tours.",
+    },
+    changes: [
+      {
+        category: { tr: "Görsel Efektler & Uyumluluk", en: "Visual Effects & Compatibility" },
+        iconType: "feature",
+        items: [
+          {
+            tr: "Animasyonlu Nişangah Sistemi (PRO): Nabız (Pulse), Nefes (Breathing), Dönüş (Spin) ve Parlama (Glow) animasyon efektleri eklendi.",
+            en: "Animated Crosshair Effects (PRO): Added Pulse, Breathing, Spin, and Glow effects with a dedicated animation selector.",
+          },
+          {
+            tr: "Tablet & Geniş Cihaz Uyumluluğu: Telefon donanımı olmayan Android tablet ve cihazlar için uyumluluk açıldı.",
+            en: "Tablet & Broader Device Compatibility: Enabled full support for Android tablets and devices without telephony hardware.",
+          },
+          {
+            tr: "Rehberli İlk Kullanım Turları: Hassas konumlandırma, hızlı ayarlar ve nişangah kütüphanesi için adım adım etkileşimli turlar.",
+            en: "Guided Onboarding Tours: Interactive first-use walkthroughs for precision positioning, quick settings, and the crosshair library.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.8.0",
     buildNumber: "Build 31",
     date: { tr: "22 Eylül 2026", en: "September 22, 2026" },
-    isLatest: true,
     type: { tr: "Büyük Güncelleme", en: "Major Release" },
     category: ["major", "features", "improvements"],
     title: {

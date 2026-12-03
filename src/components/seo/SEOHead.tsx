@@ -135,6 +135,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Crossio: Custom Crosshair",
+        "softwareVersion": "1.9.4",
         "operatingSystem": "Android",
         "applicationCategory": "UtilitiesApplication, GameApplication",
         "offers": {
@@ -147,16 +148,15 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
         "downloadUrl": "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair",
         "screenshot": `${BASE_URL}/assets/images/logo.png`,
         "featureList": [
+          "Android Quick Settings Tile to toggle the crosshair overlay without opening the app",
+          "Redesigned live in-game floating control panel with double-tap hide and instant preset/color switching",
+          "37 ready-to-use multicolor vector crosshairs and 7 PRO editor shapes (Chevron, Segmented Ring, T-Cross, Mil-Dot, Concave Arrows, Shuriken, Sparkle)",
+          "Animated crosshair effects (Pulse, Breathing, Spin, Glow)",
+          "Global high-contrast black outline mode for visibility across light and dark game maps",
           "Import custom images (JPG and transparent PNG) from device gallery as reticles",
-          "Advanced in-app custom reticle designer with granular pixel-level control",
-          "7 core geometric reticle bases: cross, dot, circle, ring+dot, t-cross, diamond, box",
-          "Fine-tune size, line thickness, center gap, opacity, and center dot",
-          "High-contrast black outline mode for visibility across light and dark game scenes",
-          "Floating quick-toggle HUD overlay for instant one-thumb visibility and position control",
-          "Passive visual overlay with zero code injection or game memory modification",
-          "No root required, utilizes standard Android SYSTEM_ALERT_WINDOW",
-          "Lightweight passive canvas rendering optimized for minimal battery and GPU usage",
-          "Crosshair designs and imported images remain in local app storage; see the privacy policy for analytics and service-provider details"
+          "Built-in Overlay Watchdog auto-recovery and smart battery diagnostics",
+          "Full localization in 17 languages with Android phone and tablet support",
+          "Passive visual overlay with zero code injection, no root required, using standard Android SYSTEM_ALERT_WINDOW"
         ],
         "author": {
           "@type": "Organization",

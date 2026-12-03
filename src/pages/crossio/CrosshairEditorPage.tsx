@@ -268,7 +268,10 @@ export default function CrosshairEditorPage() {
         <h1 className="m-0 text-sm font-semibold leading-none">{tx("Crossio Editör", "Crossio Editor")}</h1>
       </Link>
       <div className="editor-project-name"><input disabled={!ready} aria-label={tx("Tasarım adı", "Design name")} maxLength={80} value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} onBlur={() => { if (!project.name.trim()) setProject(p => ({ ...p, name: "Crosshair" })); }} /><span role="status">{status === "saved" && <Check size={12} />}{status === "saved" ? tx("Bu tarayıcıda kaydedildi", "Saved in this browser") : status === "pending" ? tx("Kaydediliyor…", "Saving…") : status === "error" ? tx("Yerel kayıt kullanılamıyor", "Local storage unavailable") : tx("Yükleniyor…", "Loading…")}</span></div>
-      <div className="editor-header-actions"><LanguageToggle /><ThemeToggle /></div>
+      <div className="editor-header-actions">
+        <LanguageToggle className="editor-lang-toggle" />
+        <ThemeToggle className="editor-theme-toggle" />
+      </div>
     </header>
     <div className="editor-toolbar">
       <div className="editor-toolbar-actions">
