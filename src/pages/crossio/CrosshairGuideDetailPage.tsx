@@ -4,7 +4,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { CrosshairGuideExamples } from "@/components/crossio/CrosshairGuideExamples";
 import { CrosshairDisclaimer } from "@/components/crossio/CrosshairDisclaimer";
-import { QuickAnswerBlock } from "@/components/crossio/QuickAnswerBlock";
 import { GUIDES_DATA } from "@/data/crosshairTranslations";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -111,17 +110,10 @@ export const CrosshairGuideDetailPage: React.FC = () => {
             {isTr ? guide.title.tr : guide.title.en}
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {isTr ? guide.description.tr : guide.description.en}
+          <p className="text-base leading-relaxed text-foreground/90 sm:text-lg">
+            {isTr ? guide.summary.tr : guide.summary.en}
           </p>
         </header>
-
-        {/* Quick Answer / AI Summary Box */}
-        <QuickAnswerBlock
-          question={isTr ? guide.title.tr : guide.title.en}
-          summary={isTr ? guide.summary.tr : guide.summary.en}
-          sourceCategory="flappsio Crosshair Editorial"
-        />
 
         {guide.slug === "best-crosshair-color" && <CrosshairGuideExamples kind="color" />}
         {guide.slug === "crosshair-size-guide" && <CrosshairGuideExamples kind="size" />}

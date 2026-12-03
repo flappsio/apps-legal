@@ -111,7 +111,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     slug: "best-crosshair-color", readTime: "4 min read", publishedDate: "2026-09-24", category: "Visual Design",
     title: { tr: "Mobil FPS İçin En İyi Nişangâh Rengi: Açık ve Koyu Zemin Örnekleri", en: "Best Crosshair Colors for Mobile FPS: Light and Dark Examples" },
     description: { tr: "Beyaz, siyah, camgöbeği ve pembeyi açık ve koyu zeminlerde karşılaştırın. İnce dış çizginin ne zaman işe yaradığını görün.", en: "Compare white, black, cyan, and magenta crosshairs on light and dark backgrounds. See when a thin outline helps." },
-    summary: { tr: "Koyu zeminde beyaz veya camgöbeğiyle, açık zeminde siyah veya koyu pembeyle başlayın. Aydınlık ve karanlık alanlar arasında geçiş yapıyorsanız ince bir dış çizgi deneyin.", en: "Start with white or cyan on dark backgrounds and black or dark magenta on light backgrounds. Try a thin outline when the scene changes brightness." },
+    summary: { tr: "Koyu zeminde beyaz veya camgöbeğiyle, açık zeminde siyah veya koyu pembeyle başlayın. Aydınlık ve karanlık alanlar arasında geçiş yapıyorsanız ince bir dış çizgi deneyin.", en: "Start with white or cyan on dark backgrounds and black or dark magenta on light backgrounds. In the examples below, white is harder to see on light backgrounds and black is harder to see on dark ones. Try a thin outline when the scene changes brightness." },
     sections: [
       {
         title: { tr: "Açık ve koyu zeminlerde rengi deneyin", en: "Test the color on light and dark backgrounds" },
@@ -127,7 +127,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     slug: "crosshair-size-guide", readTime: "5 min read", publishedDate: "2026-09-24", category: "Optimization",
     title: { tr: "Mobil Nişangâh Boyutu: Kalınlık ve Merkez Boşluğu Örnekleri", en: "Crosshair Size for Mobile: Thickness and Center Gap Examples" },
     description: { tr: "Aynı nişangâhın ince, kalın ve geniş boşluklu örneklerini karşılaştırın. Telefonunuzda hedefi kapatmadan görünen bir boyut seçin.", en: "Compare the same crosshair with thin lines, thick lines, and a wider gap. Find a size you can see without covering small details." },
-    summary: { tr: "İnce çizgiler ve küçük bir merkez boşluğuyla başlayın. Nişangâh zor seçiliyorsa önce kalınlığı, ortada kalan ayrıntılar kapanıyorsa boşluğu artırın.", en: "Start with thin lines and a small center gap. Increase thickness if the crosshair is hard to see, or widen the gap if it hides small details." },
+    summary: { tr: "İnce çizgiler ve küçük bir merkez boşluğuyla başlayın. Nişangâh zor seçiliyorsa önce kalınlığı, ortada kalan ayrıntılar kapanıyorsa boşluğu artırın.", en: "Start with thin lines and a small center gap. Thicker lines are easier to see in the examples below. A wider gap leaves more detail visible in the middle." },
     sections: [
       {
         title: { tr: "Her seferinde bir ayarı değiştirin", en: "Change one setting at a time" },
@@ -143,7 +143,7 @@ export const GUIDES_DATA: GuideArticle[] = [
     slug: "android-overlay-permission", readTime: "4 min read", publishedDate: "2026-09-24", category: "Android Help",
     title: { tr: "Android’de Diğer Uygulamaların Üzerinde Göster İzni Nedir?", en: "What Does “Display Over Other Apps” Mean on Android?" },
     description: { tr: "Android ekran katmanı izninin ne işe yaradığını ve nasıl açılıp kapatıldığını öğrenin. Samsung Galaxy’de Üstte görünme ayarını bulun.", en: "Learn what Android’s Display over other apps permission does, how to turn it on or off, and where to find Appear on top on Samsung Galaxy." },
-    summary: { tr: "Bu izin, bir uygulamanın başka bir uygulama açıkken ekranın üstünde bir görsel göstermesine olanak tanır. Örneğin sohbet balonları veya Crossio nişangâhı bu şekilde görünür.", en: "This permission lets an app show something on top of another app you’re using. Chat bubbles and the Crossio crosshair are examples of these overlays." },
+    summary: { tr: "Bu izin, bir uygulamanın başka bir uygulama açıkken ekranın üstünde bir görsel göstermesine olanak tanır. Örneğin sohbet balonları veya Crossio nişangâhı bu şekilde görünür.", en: "This permission lets an app show something on top of another app you’re using. Chat bubbles and the Crossio crosshair are examples of these overlays. On Samsung Galaxy, this setting is called Appear on top." },
     sections: [
       {
         title: { tr: "İzni açma veya kapatma", en: "How to turn Display over other apps on or off" },

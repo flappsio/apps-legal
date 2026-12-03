@@ -4,14 +4,11 @@
 User-agent: *
 Allow: /
 
-# Dedicated Search & AI Crawlers (AEO / GEO)
+# Search and answer crawlers
 User-agent: Googlebot
 Allow: /
 
 User-agent: Bingbot
-Allow: /
-
-User-agent: GPTBot
 Allow: /
 
 User-agent: ChatGPT-User
@@ -23,17 +20,17 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: Claude-User
 Allow: /
 
+# Match the live Cloudflare policy for model-training crawlers.
+User-agent: GPTBot
+User-agent: ClaudeBot
 User-agent: Google-Extended
-Allow: /
+Disallow: /
 
 # Sitemap Location
 Sitemap: https://flappsio.com/sitemap.xml
