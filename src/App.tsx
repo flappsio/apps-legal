@@ -83,6 +83,7 @@ export const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/crossio" element={<CrosshairLandingPage />} />
           <Route path="/crossio/editor" element={<Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}><CrosshairEditorPage /></Suspense>} />
+          <Route path="/crossio/import" element={<LegacyRedirect to="/crossio/editor" />} />
           <Route path="/crossio/how-to-use" element={<CrosshairHowToUsePage />} />
           <Route path="/crossio/faq" element={<CrosshairFAQPage />} />
           <Route path="/crossio/guides" element={<CrosshairGuidesPage />} />
