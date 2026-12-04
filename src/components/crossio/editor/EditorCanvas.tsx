@@ -20,7 +20,6 @@ interface Props {
   zoom: number | "fit";
   snap: boolean;
   scene: string;
-  screenshotUrl?: string;
   label: string;
   isTr?: boolean;
   multiSelect?: boolean;
@@ -43,7 +42,6 @@ export function EditorCanvas({
   zoom,
   snap,
   scene,
-  screenshotUrl,
   label,
   isTr = true,
   multiSelect = false,
@@ -150,8 +148,7 @@ export function EditorCanvas({
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
-        <div ref={host} className={`editor-canvas editor-scene-${scene}`}
-          style={screenshotUrl ? { backgroundImage: `url("${screenshotUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+        <div ref={host} className={`editor-canvas editor-scene-${scene}`}>
           <div className="editor-artboard" style={{ width: 256 * scale, height: 256 * scale, position: 'relative' }}>
             <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256" tabIndex={0} role="group" aria-label={label}
               onPointerDown={() => onSelect([])}

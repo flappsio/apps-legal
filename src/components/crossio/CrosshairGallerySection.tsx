@@ -6,6 +6,15 @@ import { Download, Check, ArrowRight, Sparkles } from "lucide-react";
 import { exportCrosshairToPng } from "@/lib/exportCrosshairPng";
 import { TiltCard } from "@/components/ui/tilt-card";
 
+import desertScene from "./editor/scenes/desert.webp";
+import corridorScene from "./editor/scenes/corridor.webp";
+import alleyScene from "./editor/scenes/alley.webp";
+import forestScene from "./editor/scenes/forest.webp";
+import snowScene from "./editor/scenes/snow.webp";
+import hangarScene from "./editor/scenes/hangar.webp";
+
+const GALLERY_BACKGROUNDS = [desertScene, corridorScene, alleyScene, forestScene, snowScene, hangarScene];
+
 interface GalleryItem {
   id: string;
   name: string;
@@ -325,6 +334,7 @@ export const CrosshairGallerySection: React.FC = () => {
           {filteredItems.map((item) => {
             const isSelected = activeShape === item.shape && activeColor === item.color;
             const isDownloaded = downloadingId === item.id;
+            const background = GALLERY_BACKGROUNDS[GALLERY_ITEMS.indexOf(item) % GALLERY_BACKGROUNDS.length];
 
             return (
               <TiltCard key={item.id} className="rounded-3xl" rotateDepth={10}>
@@ -349,9 +359,14 @@ export const CrosshairGallerySection: React.FC = () => {
 
                     {/* Visual Crosshair Canvas Box */}
                     <div className="relative aspect-video rounded-2xl bg-[#090b10] border border-white/10 flex items-center justify-center overflow-hidden mb-4 group-hover:border-primary/30 transition-colors">
-                      {/* Grid texture */}
-                      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px]" />
-                      <div className="w-16 h-16 rounded-full border border-white/5 absolute" />
+                      <img
+                        src={background}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                      />
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/40" />
 
                     {/* Reticle shape preview */}
                     <div
