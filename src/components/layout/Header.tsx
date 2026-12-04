@@ -8,7 +8,7 @@ export function Header() {
   if (isMinimal) return null;
   const productLinks: HeaderLink[] = [
     { title: isTr ? "Crossio’yu keşfet" : "Discover Crossio", description: isTr ? "Android için kişisel nişangahın." : "Your personal crosshair for Android.", href: "/crossio" },
-    { title: isTr ? "Nişangah editörü" : "Crosshair editor", description: isTr ? "Tasarla, özelleştir ve PNG olarak kaydet." : "Design, customize, and export as PNG.", href: "/crossio/editor" },
+    { title: isTr ? "Nişangâh oluşturma aracı" : "Online crosshair maker", description: isTr ? "Tasarla, özelleştir ve PNG olarak kaydet." : "Design, customize, and export as PNG.", href: "/crossio/editor" },
     { title: t("common.gallery"), description: isTr ? "Nişangah tasarımlarını keşfet." : "Browse the crosshair collection.", href: "/crossio#gallery-section" },
     { title: t("common.howItWorks"), description: isTr ? "İlk nişangahını adım adım ayarla." : "Set up your first crosshair, step by step.", href: "/crossio/how-to-use" },
     { title: isTr ? "Android Katmanı" : "Android Overlay", description: isTr ? "Root gerektirmeyen bağımsız nişangah katmanı." : "Independent overlay technology without root.", href: "/crossio/crosshair-overlay-android" },

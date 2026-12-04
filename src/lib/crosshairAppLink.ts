@@ -1,6 +1,7 @@
-import type { CrosshairLayer, CrosshairProject } from "./crosshairEditor.ts";
+import { MAX_FILE_BYTES, parseProject, type CrosshairLayer, type CrosshairProject } from "./crosshairEditor.ts";
 
 export const CROSSIO_APP_IMPORT_URL = "https://flappsio.com/crossio/import";
+export const CROSSIO_WEB_EDITOR_URL = "https://flappsio.com/crossio/editor";
 export const MAX_APP_LINK_ENCODED_CHARS = 16 * 1024;
 
 type CompactLayer = Record<string, unknown>;
@@ -16,6 +17,10 @@ function compactLayer(layer: CrosshairLayer): CompactLayer {
   };
 
   if (layer.gradient) base.gradient = layer.gradient;
+  if (layer.outlineWidth > 0) {
+    base.outlineWidth = layer.outlineWidth;
+    base.outlineColor = layer.outlineColor;
+  }
   if (layer.hasShadow) {
     base.hasShadow = true;
     base.shadowColor = layer.shadowColor;
@@ -100,6 +105,19 @@ export function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
+export function fromBase64Url(encoded: string): Uint8Array {
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) {
+    throw new Error("Invalid base64url payload");
+  }
+  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (encoded.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 async function gzipBytes(input: Uint8Array): Promise<Uint8Array | null> {
   if (typeof CompressionStream === "undefined") return null;
   try {
@@ -113,7 +131,36 @@ async function gzipBytes(input: Uint8Array): Promise<Uint8Array | null> {
   }
 }
 
-export async function buildCrossioAppLink(project: CrosshairProject): Promise<string> {
+async function gunzipBytes(input: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("DecompressionStream unavailable");
+  }
+  const stream = new Blob([input as Uint8Array<ArrayBuffer>])
+    .stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_FILE_BYTES) {
+      await reader.cancel();
+      throw new Error("Decompressed crosshair payload is too large");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+async function encodeCrosshairQuery(project: CrosshairProject): Promise<string> {
   const payload = buildMobileImportPayload(project);
   const rawBytes = new TextEncoder().encode(JSON.stringify(payload));
   const compressed = await gzipBytes(rawBytes);
@@ -125,5 +172,67 @@ export async function buildCrossioAppLink(project: CrosshairProject): Promise<st
   }
 
   const param = useCompressed ? "z" : "d";
-  return `${CROSSIO_APP_IMPORT_URL}?v=1&${param}=${encoded}`;
+  return `v=1&${param}=${encoded}`;
+}
+
+export async function buildCrossioAppLink(project: CrosshairProject): Promise<string> {
+  const query = await encodeCrosshairQuery(project);
+  return `${CROSSIO_APP_IMPORT_URL}?${query}`;
+}
+
+export async function buildCrossioWebShareLink(
+  project: CrosshairProject,
+  baseUrl = CROSSIO_WEB_EDITOR_URL,
+): Promise<string> {
+  const query = await encodeCrosshairQuery(project);
+  return `${baseUrl}?${query}`;
+}
+
+export async function parseCrossioShareLink(search: string): Promise<CrosshairProject | null> {
+  const params = new URLSearchParams(search);
+  const z = params.get("z");
+  const d = params.get("d");
+  const encoded = z ?? d;
+  if (!encoded) return null;
+  if (encoded.length > MAX_APP_LINK_ENCODED_CHARS) {
+    throw new Error("Shared crosshair link is too large");
+  }
+  const bytes = fromBase64Url(encoded);
+  const raw = z ? await gunzipBytes(bytes) : bytes;
+  if (raw.byteLength > MAX_FILE_BYTES) {
+    throw new Error("Shared crosshair payload exceeds size limit");
+  }
+  const parsed = JSON.parse(new TextDecoder().decode(raw));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Invalid shared crosshair payload");
+  }
+  const obj = parsed as Record<string, unknown>;
+  const rawLayers = Array.isArray(obj.layers) ? obj.layers : [];
+  const hydratedLayers = rawLayers.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+    const layer = item as Record<string, unknown>;
+    return {
+      id: typeof layer.id === "string" ? layer.id : `shared-${index + 1}`,
+      name: typeof layer.name === "string" ? layer.name : String(layer.type ?? `Layer ${index + 1}`),
+      visible: typeof layer.visible === "boolean" ? layer.visible : true,
+      locked: typeof layer.locked === "boolean" ? layer.locked : false,
+      outlineColor: "#000000",
+      outlineWidth: 0,
+      hasShadow: false,
+      shadowColor: "#000000",
+      shadowBlur: 4,
+      hasNeon: false,
+      neonColor: "#00e5ff",
+      neonBlur: 8,
+      ...layer,
+    };
+  });
+  return parseProject({
+    id: `shared-${Date.now()}`,
+    width: 256,
+    height: 256,
+    updatedAt: new Date().toISOString(),
+    ...obj,
+    layers: hydratedLayers,
+  });
 }

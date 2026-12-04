@@ -52,7 +52,7 @@ export const App: React.FC = () => {
       <a href="#main-content" className="skip-link">
         Ana içeriğe geç / Skip to content
       </a>
-      {!isEditor && <Header />}
+      <Header />
       <main id="main-content" className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />

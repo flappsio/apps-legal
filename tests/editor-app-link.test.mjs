@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { createLayer, createProject, parseProject } from '../src/lib/crosshairEditor.ts';
-import { buildCrossioAppLink, CROSSIO_APP_IMPORT_URL } from '../src/lib/crosshairAppLink.ts';
+import {
+  buildCrossioAppLink,
+  buildCrossioWebShareLink,
+  CROSSIO_APP_IMPORT_URL,
+  CROSSIO_WEB_EDITOR_URL,
+  MAX_APP_LINK_ENCODED_CHARS,
+  parseCrossioShareLink,
+} from '../src/lib/crosshairAppLink.ts';
 
 function fromBase64Url(encoded) {
   const padded = encoded.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (encoded.length % 4)) % 4);
@@ -30,15 +37,24 @@ test('encodes mobile-import fixture into a compact gzip App Link', async () => {
   assert.equal(decoded.name, 'Crossio mobile import fixture');
   assert.equal(decoded.layers.length, 3);
   assert.deepEqual(
-    { x: decoded.layers[0].x, y: decoded.layers[0].y, rotation: decoded.layers[0].rotation, length: decoded.layers[0].length },
-    { x: -21, y: 12, rotation: 30, length: 32 },
+    {
+      x: decoded.layers[0].x,
+      y: decoded.layers[0].y,
+      rotation: decoded.layers[0].rotation,
+      length: decoded.layers[0].length,
+      outlineWidth: decoded.layers[0].outlineWidth,
+      outlineColor: decoded.layers[0].outlineColor,
+    },
+    { x: -21, y: 12, rotation: 30, length: 32, outlineWidth: 1, outlineColor: '#000000' },
   );
   assert.equal(decoded.layers[1].radius, 18);
+  assert.equal(decoded.layers[1].outlineWidth, 1);
   assert.equal(decoded.layers[2].radius, 3);
+  assert.equal(decoded.layers[2].outlineWidth, 1);
 });
 
 test('omits hidden layers and rejects projects with no visible layers', async () => {
-  const visible = createLayer('dot', 'Visible dot');
+  const visible = { ...createLayer('dot', 'Visible dot'), outlineWidth: 0 };
   const hidden = { ...createLayer('ring', 'Hidden ring'), visible: false };
   const project = createProject('Mixed', [visible, hidden]);
 
@@ -48,7 +64,32 @@ test('omits hidden layers and rejects projects with no visible layers', async ()
   const decoded = JSON.parse((z ? gunzipSync(fromBase64Url(z)) : fromBase64Url(d)).toString('utf8'));
   assert.equal(decoded.layers.length, 1);
   assert.equal(decoded.layers[0].type, 'dot');
+  assert.equal(decoded.layers[0].outlineWidth, undefined);
+  assert.equal(decoded.layers[0].outlineColor, undefined);
 
   const allHidden = createProject('Hidden only', [hidden]);
   await assert.rejects(() => buildCrossioAppLink(allHidden), /No visible layers/);
+});
+
+test('round-trips a web share link and rejects corrupt or oversized payloads', async () => {
+  const fixture = parseProject(
+    JSON.parse(readFileSync(new URL('./fixtures/mobile-import.crossio.json', import.meta.url), 'utf8')),
+  );
+
+  const shareUrl = await buildCrossioWebShareLink(fixture);
+  assert.ok(shareUrl.startsWith(`${CROSSIO_WEB_EDITOR_URL}?v=1&`));
+
+  const parsed = await parseCrossioShareLink(new URL(shareUrl).search);
+  assert.ok(parsed);
+  assert.equal(parsed.name, fixture.name);
+  assert.equal(parsed.layers.length, 3);
+  assert.equal(parsed.layers[0].x, -21);
+  assert.equal(parsed.layers[0].rotation, 30);
+
+  assert.equal(await parseCrossioShareLink('?lang=en'), null);
+  await assert.rejects(() => parseCrossioShareLink('?v=1&d=%%%invalid%%%'));
+  await assert.rejects(
+    () => parseCrossioShareLink(`?v=1&d=${'a'.repeat(MAX_APP_LINK_ENCODED_CHARS + 1)}`),
+    /too large/,
+  );
 });

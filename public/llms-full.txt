@@ -39,7 +39,8 @@ The Crossio website includes a free browser-based crosshair creator. It previews
 - [Best crosshair colors (TR)](https://flappsio.com/crossio/guides/best-crosshair-color)
 - [Crosshair size (EN)](https://flappsio.com/crossio/guides/crosshair-size-guide?lang=en): line thickness and center gap comparisons.
 - [Crosshair size (TR)](https://flappsio.com/crossio/guides/crosshair-size-guide)
-- [Browser editor (EN)](https://flappsio.com/crossio/editor?lang=en): create a crosshair and export a transparent PNG locally in your browser.
+- [Online nişangâh oluşturma aracı (TR)](https://flappsio.com/crossio/editor): tarayıcıda katmanlı nişangâh tasarlayın ve şeffaf PNG indirin.
+- [Online crosshair maker (EN)](https://flappsio.com/crossio/editor?lang=en): create a crosshair and export a transparent PNG locally in your browser.
 - [Setup and permissions](https://flappsio.com/crossio/how-to-use)
 - [FAQ](https://flappsio.com/crossio/faq)
 - [Guides](https://flappsio.com/crossio/guides)

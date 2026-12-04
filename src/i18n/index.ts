@@ -97,7 +97,7 @@ export const resources = {
         flagshipCategory: "Android için özel nişangah katmanı ve tasarım aracı",
         flagshipDesc: "Android ekranınızın merkezinde yalnızca sizin başlattığınız pasif bir nişangah katmanı sunar. 300'den fazla hazır tasarım, kendi PNG görselinizi içe aktarma ve web editörüyle birlikte gelir.",
         showcaseBtn: "Crossio'yu İncele",
-        editorBtn: "Tarayıcıda nişangah tasarla",
+        editorBtn: "Nişangâh oluştur",
         viewOnPlayStore: "Google Play",
         privacyBtn: "Gizlilik Politikası",
         termsBtn: "Kullanım Koşulları",

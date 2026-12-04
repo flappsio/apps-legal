@@ -30,7 +30,8 @@ Some games and competitive platforms may restrict visual overlays. Users must ch
 - [Best crosshair colors (TR)](https://flappsio.com/crossio/guides/best-crosshair-color)
 - [Crosshair size (EN)](https://flappsio.com/crossio/guides/crosshair-size-guide?lang=en): line thickness and center gap comparisons.
 - [Crosshair size (TR)](https://flappsio.com/crossio/guides/crosshair-size-guide)
-- [Browser editor (EN)](https://flappsio.com/crossio/editor?lang=en): create a crosshair and export a transparent PNG locally in your browser.
+- [Online nişangâh oluşturma aracı (TR)](https://flappsio.com/crossio/editor): tarayıcıda katmanlı nişangâh tasarlayın ve şeffaf PNG indirin.
+- [Online crosshair maker (EN)](https://flappsio.com/crossio/editor?lang=en): create a crosshair and export a transparent PNG locally in your browser.
 - [How to use](https://flappsio.com/crossio/how-to-use)
 - [FAQ](https://flappsio.com/crossio/faq)
 - [Privacy Policy](https://flappsio.com/crossio/privacy-policy)
