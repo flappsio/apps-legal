@@ -3,7 +3,9 @@ import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, QrCode, Share2, Smartphone } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { buildCrossioAppLink, buildCrossioWebShareLink } from "@/lib/crosshairAppLink";
-import { CrosshairProject, exportProjectPng } from "@/lib/crosshairEditor";
+import { CrosshairProject } from "@/lib/crosshairEditor";
+
+import { EditorSelect } from "./EditorFields";
 
 const MAX_QR_URL_LENGTH = 1800;
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair";
@@ -13,10 +15,10 @@ interface ExportCrosshairContentProps {
   size: 256 | 512 | 1024;
   setSize: (size: 256 | 512 | 1024) => void;
   exporting: boolean;
-  setExporting: (value: boolean) => void;
+  onDownloadPng: () => void;
+  androidOnly: boolean;
   isTr: boolean;
   tx: (tr: string, en: string) => string;
-  onClose: () => void;
   onMessage: (message: string) => void;
 }
 
@@ -25,10 +27,10 @@ export function ExportCrosshairContent({
   size,
   setSize,
   exporting,
-  setExporting,
+  onDownloadPng,
+  androidOnly,
   isTr,
   tx,
-  onClose,
   onMessage,
 }: ExportCrosshairContentProps) {
   const visibleLayers = project.layers.filter((layer) => layer.visible);
@@ -122,63 +124,10 @@ export function ExportCrosshairContent({
     }
   };
 
-  const handleDownloadPng = async () => {
-    setExporting(true);
-    try {
-      await exportProjectPng(project, size);
-      trackEvent("editor_export_png", { size_px: size, layer_count: project.layers.length });
-      onClose();
-      onMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded."));
-    } catch {
-      onClose();
-      onMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again."));
-    } finally {
-      setExporting(false);
-    }
-  };
-
   return (
     <div className="editor-export-sections">
       <section className="editor-export-card editor-export-android" aria-label={tx("Android'e aktar", "Transfer to Android")}>
-        <div className="editor-export-qr-box">
-          {qrLoading ? (
-            <div className="editor-export-qr-placeholder" aria-busy="true">
-              <QrCode size={28} aria-hidden="true" />
-            </div>
-          ) : qrDataUrl ? (
-            <img
-              src={qrDataUrl}
-              alt={tx("Tasarımı Android Crossio editöründe açmak için QR kod", "QR code to open this design in the Crossio Android editor")}
-              width={136}
-              height={136}
-              className="editor-export-qr-img"
-            />
-          ) : (
-            <div className="editor-export-qr-placeholder">
-              <QrCode size={24} aria-hidden="true" />
-              <span>
-                {!hasVisibleLayers
-                  ? tx("Görünür şekil ekleyin", "Add a visible shape")
-                  : qrTooLarge
-                    ? tx("QR için çok büyük", "Too large for QR")
-                    : tx("QR hazırlanamadı", "QR unavailable")}
-              </span>
-            </div>
-          )}
-        </div>
-
         <div className="editor-export-android-body">
-          <div className="editor-export-heading">
-            <Smartphone size={16} aria-hidden="true" />
-            <strong>{tx("Android Crossio Editöründe Aç", "Open in Crossio Android Editor")}</strong>
-          </div>
-          <p className="editor-hint">
-            {tx(
-              "Telefon kamerasıyla QR kodu okutarak bu nişangâhı doğrudan Crossio editörüne aktarabilirsin.",
-              "Scan the QR code with your phone camera to load this crosshair directly into the Crossio editor.",
-            )}
-          </p>
-
           <div className="editor-export-app-actions">
             <button
               type="button"
@@ -211,13 +160,42 @@ export function ExportCrosshairContent({
             <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
+        <figure className="editor-export-qr">
+          <div className="editor-export-qr-box">
+            {qrLoading ? (
+              <div className="editor-export-qr-placeholder" aria-busy="true">
+                <QrCode size={28} aria-hidden="true" />
+              </div>
+            ) : qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={tx("Tasarımı Android Crossio editöründe açmak için QR kod", "QR code to open this design in the Crossio Android editor")}
+                width={136}
+                height={136}
+                className="editor-export-qr-img"
+              />
+            ) : (
+              <div className="editor-export-qr-placeholder">
+                <QrCode size={24} aria-hidden="true" />
+                <span>
+                  {!hasVisibleLayers
+                    ? tx("Görünür şekil ekleyin", "Add a visible shape")
+                    : qrTooLarge
+                      ? tx("QR için çok büyük", "Too large for QR")
+                      : tx("QR hazırlanamadı", "QR unavailable")}
+                </span>
+              </div>
+            )}
+          </div>
+          <figcaption>{tx("Başka bir telefondan okut", "Scan with another phone")}</figcaption>
+        </figure>
       </section>
 
-      <section className="editor-export-card" aria-label={tx("Dosya olarak indir", "Download files")}>
+      {!androidOnly && <section className="editor-export-card" aria-label={tx("Dosya olarak indir", "Download files")}>
         <div className="editor-export-section-title">{tx("Dosya olarak indir & paylaş", "Download & share")}</div>
 
         <div className="editor-export-png-row">
-          <select
+          <EditorSelect
             aria-label={tx("PNG boyutu", "PNG size")}
             value={size}
             disabled={exporting}
@@ -228,12 +206,12 @@ export function ExportCrosshairContent({
                 {n} × {n} px
               </option>
             ))}
-          </select>
+          </EditorSelect>
           <button
             type="button"
             className="editor-secondary-btn editor-export-btn"
             disabled={exporting || !hasVisibleLayers}
-            onClick={handleDownloadPng}
+            onClick={onDownloadPng}
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? tx("Hazırlanıyor…", "Exporting…") : tx("Şeffaf PNG indir", "Download transparent PNG")}
@@ -256,7 +234,7 @@ export function ExportCrosshairContent({
             ? tx("PNG indirmek veya paylaşmak için görünür bir şekil ekleyin.", "Add a visible shape to download or share.")
             : tx("Şeffaf PNG indir veya Discord/WhatsApp'ta paylaşmak için tarayıcı linkini kopyala.", "Download a transparent PNG or copy a web link to share on Discord/WhatsApp.")}
         </p>
-      </section>
+      </section>}
     </div>
   );
 }

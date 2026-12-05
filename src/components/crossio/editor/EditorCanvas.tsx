@@ -47,7 +47,15 @@ export function EditorCanvas({
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ pointer: number; startX: number; startY: number; layers: { id: string; x: number; y: number }[] } | null>(null);
+  const drag = useRef<{
+    pointer: number;
+    startX: number;
+    startY: number;
+    matrix: DOMMatrix;
+    layers: { id: string; x: number; y: number }[];
+    deselectOnClick?: string;
+    moved: boolean;
+  } | null>(null);
   const [fit, setFit] = useState(1);
 
   useEffect(() => {
@@ -60,58 +68,56 @@ export function EditorCanvas({
 
   useEffect(() => { onFitChange?.(fit); }, [fit, onFitChange]);
 
-  const point = (e: React.PointerEvent) => {
-    const matrix = svg.current?.getScreenCTM();
-    if (!matrix) return { x: 0, y: 0 };
-    return new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
-  };
-
   const start = (e: React.PointerEvent<SVGGElement>, layer: CrosshairLayer) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || drag.current) return;
     e.stopPropagation();
 
-    const isShift = multiSelect || e.shiftKey || e.metaKey || e.ctrlKey;
-    let nextIds: string[];
+    const additive = multiSelect || e.shiftKey || e.metaKey || e.ctrlKey;
+    const alreadySelected = selectedIds.includes(layer.id);
+    const nextIds = alreadySelected ? selectedIds : additive ? [...selectedIds, layer.id] :
+      layer.groupId ? project.layers.filter(item => item.groupId === layer.groupId).map(item => item.id) : [layer.id];
+    const deselectOnClick = additive && alreadySelected ? layer.id : undefined;
 
-    if (isShift) {
-      if (selectedIds.includes(layer.id)) {
-        nextIds = selectedIds.filter(id => id !== layer.id);
-      } else {
-        nextIds = [...selectedIds, layer.id];
-      }
-    } else {
-      if (selectedIds.includes(layer.id)) {
-        nextIds = selectedIds;
-      } else {
-        if (layer.groupId) {
-          nextIds = project.layers.filter(l => l.groupId === layer.groupId).map(l => l.id);
-        } else {
-          nextIds = [layer.id];
-        }
-      }
-    }
-
-    onSelect(nextIds);
-    svg.current?.focus();
-
-    if (layer.locked) return;
-
-    const p = point(e);
+    const canvas = svg.current;
+    const matrix = canvas?.getScreenCTM()?.inverse();
+    if (!alreadySelected) onSelect(nextIds);
+    canvas?.focus({ preventScroll: true });
     const activeLayers = project.layers
       .filter(l => nextIds.includes(l.id) && !l.locked)
       .map(l => ({ id: l.id, x: l.x, y: l.y }));
+    if (!canvas || !matrix || (layer.locked && !deselectOnClick)) return;
 
     drag.current = {
       pointer: e.pointerId,
-      startX: p.x,
-      startY: p.y,
-      layers: activeLayers,
+      startX: e.clientX,
+      startY: e.clientY,
+      matrix,
+      layers: layer.locked ? [] : activeLayers,
+      deselectOnClick,
+      moved: false,
     };
-    svg.current?.setPointerCapture(e.pointerId);
+    canvas.setPointerCapture(e.pointerId);
   };
 
-  const stop = () => {
-    if (drag.current) onMove([], true);
+  const move = (e: React.PointerEvent<SVGSVGElement>, final: boolean) => {
+    const current = drag.current;
+    if (!current || e.pointerId !== current.pointer) return;
+    const dx = e.clientX - current.startX;
+    const dy = e.clientY - current.startY;
+    current.moved ||= Math.hypot(dx, dy) >= 3;
+    if (final) drag.current = null;
+    if (current.moved && current.layers.length) {
+      // Keep the gesture in its original coordinate space if the inspector opens.
+      const { a, b, c, d } = current.matrix;
+      onMove(moveLayerPositions(current.layers, a * dx + c * dy, b * dx + d * dy, snap), final);
+    } else if (final && !current.moved && current.deselectOnClick) {
+      onSelect(selectedIds.filter(id => id !== current.deselectOnClick));
+    }
+  };
+
+  const stop = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (drag.current?.pointer !== e.pointerId) return;
+    if (drag.current.moved && drag.current.layers.length) onMove([], true);
     drag.current = null;
   };
   const scale = zoom === "fit" ? fit : zoom;
@@ -149,20 +155,9 @@ export function EditorCanvas({
         <div ref={host} className="editor-canvas">
           <div className="editor-artboard" style={{ width: 256 * scale, height: 256 * scale, position: 'relative' }}>
             <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256" tabIndex={0} role="group" aria-label={label}
-              onPointerDown={() => onSelect([])}
-              onPointerMove={e => {
-                const current = drag.current;
-                if (!current || e.pointerId !== current.pointer) return;
-                const p = point(e);
-                onMove(moveLayerPositions(current.layers, p.x - current.startX, p.y - current.startY, snap), false);
-              }}
-              onPointerUp={e => {
-                const current = drag.current;
-                if (!current || e.pointerId !== current.pointer) return;
-                const p = point(e);
-                drag.current = null;
-                onMove(moveLayerPositions(current.layers, p.x - current.startX, p.y - current.startY, snap), true);
-              }}
+              onPointerDown={e => { if (e.button === 0 && e.target === e.currentTarget && !drag.current) onSelect([]); }}
+              onPointerMove={e => move(e, false)}
+              onPointerUp={e => move(e, true)}
               onPointerCancel={stop}
               onLostPointerCapture={stop}
               onKeyDown={e => {
@@ -187,7 +182,7 @@ export function EditorCanvas({
                   }}
                   style={{ cursor: layer.locked ? "default" : "move" }}>
                   <g pointerEvents="none" dangerouslySetInnerHTML={{ __html: layerSvg(layer) }} />
-                  {!layer.locked && <rect {...layerBounds(layer)} fill="transparent" stroke="transparent" strokeWidth={8 / scale} pointerEvents="all" />}
+                  <rect {...layerBounds(layer)} fill="transparent" stroke="transparent" strokeWidth={8 / scale} pointerEvents="all" />
                 </g>
               ))}
 

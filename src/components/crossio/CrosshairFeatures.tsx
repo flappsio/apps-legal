@@ -25,7 +25,7 @@ export const CrosshairFeatures: React.FC = () => {
       tag: t("features.item1Tag"),
     },
     {
-      icon: <Crosshair className="w-5 h-5 text-[#00E5FF]" />,
+      icon: <Crosshair className="w-5 h-5 text-primary" />,
       title: t("features.item2Title"),
       desc: t("features.item2Desc"),
       tag: t("features.item2Tag"),

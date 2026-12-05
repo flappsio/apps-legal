@@ -165,7 +165,7 @@ export const CrosshairSupportPage: React.FC = () => {
 
           {/* Right Column: Support / Feedback Form */}
           <div className="md:col-span-2">
-            <div className="p-6 sm:p-8 rounded-3xl bg-card/80 border border-border/80 shadow-xl backdrop-blur-md">
+            <div className="p-6 sm:p-8 rounded-2xl bg-card border border-border">
               {submitted ? (
                 <div className="text-center py-10 space-y-4">
                   <div className="w-12 h-12 rounded-full bg-primary/20 text-primary flex items-center justify-center mx-auto">

@@ -1,79 +1,51 @@
 import React from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { useCrosshairState } from "@/context/CrosshairStateContext";
 import { Button } from "@/components/ui/button";
 import { Download, ShieldCheck, Sparkles } from "lucide-react";
 
 export const CrosshairFinalCTA: React.FC = () => {
   const { t } = useLanguage();
-  const { activeColorOption } = useCrosshairState();
 
   return (
-    <section className="py-20 sm:py-32 border-t border-border/40 relative overflow-hidden">
+    <section className="py-16 sm:py-24 border-t border-border/40 relative overflow-hidden">
       <div className="container max-w-5xl mx-auto px-4 sm:px-6">
         <div
-          className="relative p-8 sm:p-16 rounded-[40px] border shadow-2xl overflow-hidden text-center space-y-7 bg-gradient-to-b from-[#10131d] via-[#090b11] to-[#050609]"
-          style={{
-            borderColor: `${activeColorOption.hex}40`,
-            boxShadow: `0 25px 80px -10px ${activeColorOption.hex}25`,
-          }}
+          data-motion-reveal
+          className="relative p-8 sm:p-14 rounded-2xl border border-border bg-card overflow-hidden text-center space-y-6"
         >
-          {/* Ambient Glow */}
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-[120px] pointer-events-none opacity-30"
-            style={{ backgroundColor: activeColorOption.hex }}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"
           />
 
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider"
-            style={{
-              backgroundColor: `${activeColorOption.hex}15`,
-              borderColor: `${activeColorOption.hex}40`,
-              color: activeColorOption.hex,
-            }}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-primary/25 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t("finalCta.badge")}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-6xl font-black text-foreground tracking-tight leading-[1.08]">
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight leading-[1.1]">
             {t("finalCta.titleLine1")} <br />
-            <span
-              className="bg-clip-text text-transparent"
-              style={{
-                backgroundImage: `linear-gradient(135deg, ${activeColorOption.hex} 0%, #00E5FF 100%)`,
-              }}
-            >
-              {t("finalCta.titleLine2")}
-            </span>
+            <span className="text-primary">{t("finalCta.titleLine2")}</span>
           </h2>
 
-          <p className="text-sm sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
             {t("finalCta.subtitle")}
           </p>
 
           <div className="pt-2 flex flex-col items-center justify-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="shimmer-button h-14 px-10 text-black font-extrabold rounded-2xl shadow-2xl gap-3 text-base transition-all duration-300 hover:scale-[1.03]"
-              style={{
-                backgroundColor: activeColorOption.hex,
-                boxShadow: `0 12px 35px ${activeColorOption.hex}50`,
-              }}
-            >
+            <Button asChild size="lg" className="min-h-12 px-8 rounded-xl font-bold gap-2.5 text-sm sm:text-base">
               <a
                 href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Download className="w-5 h-5" />
+                <Download className="w-4 h-4" aria-hidden="true" />
                 <span>{t("common.getOnGooglePlay")}</span>
               </a>
             </Button>
 
             <span className="text-xs font-mono text-muted-foreground pt-1 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+              <ShieldCheck className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
               <span>{t("finalCta.deviceReq")}</span>
             </span>
           </div>

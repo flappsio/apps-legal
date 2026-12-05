@@ -1,20 +1,39 @@
 import { CROSSHAIR_GRADIENT_IDS, CROSSHAIR_GRADIENTS } from "@/lib/crosshairGradients";
 import { ANDROID_CROSSHAIR_SHAPES, androidCrosshairPath, isAndroidCrosshairShape } from "@/lib/androidCrosshairShapes";
 import { useEffect, useRef, useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, FileText, Home, Keyboard, Layers, Move, PanelLeftClose, Redo2, Search, Share2, Shapes, Smartphone, Sparkles, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, FileText, Keyboard, Layers, Magnet, MoreHorizontal, PanelLeftClose, Redo2, Search, Share2, Shapes, Smartphone, Sparkles, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { trackEvent } from "@/lib/analytics";
 import { buildCrossioAppLink, buildCrossioWebShareLink, CROSSIO_APP_IMPORT_URL, parseCrossioShareLink } from "@/lib/crosshairAppLink";
+import { QuickCrosshairPanel } from "@/components/crossio/editor/QuickCrosshairPanel";
 import { EditorCanvas } from "@/components/crossio/editor/EditorCanvas";
 import { ExportCrosshairContent } from "@/components/crossio/editor/ExportCrosshairContent";
-import { ColorField, NumberField } from "@/components/crossio/editor/EditorFields";
+import { ColorField, EditorSelect, EffectControl, NumberField, SolidColorSwatches } from "@/components/crossio/editor/EditorFields";
 import { useEditorProject } from "@/components/crossio/editor/useEditorProject";
-import { clamp, createElements, createProject, CrosshairLayer, CrosshairProject, downloadBlob, ElementType, groupLayers, layerBounds, layerSvg, MAX_FILE_BYTES, MAX_LAYERS, moveLayerTo, parseProject, projectFilename, reorderLayer, symmetryCopies, uid, ungroupLayers, updateLayer } from "@/lib/crosshairEditor";
+import { bracketCornerLength, clamp, createElements, createProject, CrosshairLayer, CrosshairProject, downloadBlob, ElementType, exportProjectPng, getEdgeStyle, groupLayers, layerBounds, layerSvg, MAX_FILE_BYTES, MAX_LAYERS, moveLayerTo, parseProject, projectFilename, projectSvg, reorderLayer, type StrokeCap, supportsEdgeStyle, symmetryCopies, uid, ungroupLayers, updateLayer } from "@/lib/crosshairEditor";
 import "@/components/crossio/editor/editor.css";
+
+const INSPECTOR_TABS = [
+  { id: "color", tr: "Renk", en: "Color" },
+  { id: "edit", tr: "Düzenle", en: "Edit" },
+  { id: "position", tr: "Konum", en: "Position" },
+  { id: "effects", tr: "Efektler", en: "Effects" },
+] as const;
+
+interface FileAction {
+  id: string;
+  label: string;
+  run: () => void;
+  icon?: React.ReactNode;
+  shortcut?: string;
+  disabled?: boolean;
+  danger?: boolean;
+}
 
 const SCENES = [
   { id: "desert", tr: "Taş avlu", en: "Sandstone courtyard" },
@@ -28,10 +47,16 @@ const SCENES = [
   { id: "transparent", tr: "Şeffaf", en: "Transparent" },
 ];
 
-function EditorDialog({ title, close, children }: { title: string; close: () => void; children: React.ReactNode }) {
+function EditorDialog({ title, close, children, sheet = false }: { title: string; close: () => void; children: React.ReactNode; sheet?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  return <dialog ref={ref} className="editor-dialog" aria-label={title} onCancel={e => { e.preventDefault(); close(); }}>
+  return <dialog ref={ref} className={sheet ? "editor-dialog editor-file-sheet" : "editor-dialog"} aria-label={title}
+    onCancel={e => { e.preventDefault(); close(); }}
+    onClick={event => {
+      if (!sheet || event.target !== event.currentTarget) return;
+      const box = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+    }}>
     <div className="editor-dialog-heading"><h2>{title}</h2><button type="button" onClick={close} aria-label="Kapat / Close"><X size={18} /></button></div>{children}
   </dialog>;
 }
@@ -48,10 +73,11 @@ export default function CrosshairEditorPage() {
   const [libraryTab, setLibraryTab] = useState("elements");
   const [panelOpen, setPanelOpen] = useState(true);
   const [elementQuery, setElementQuery] = useState("");
+  const [advanced, setAdvanced] = useState(false);
+  const [showFileSheet, setShowFileSheet] = useState(false);
   const [showExport, setShowExport] = useState(false);
   const [showAndroidBanner, setShowAndroidBanner] = useState(false);
-  const [inspectorSection, setInspectorSection] = useState<"edit" | "color" | "position" | "effects">("edit");
-  const focusedInspector = panelOpen && tab === "settings" && inspectorSection !== "edit";
+  const [inspectorSection, setInspectorSection] = useState<typeof INSPECTOR_TABS[number]["id"]>("edit");
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [multiSelect, setMultiSelect] = useState(false);
   const [fitZoom, setFitZoom] = useState(1);
@@ -64,21 +90,11 @@ export default function CrosshairEditorPage() {
     }
     setTab(next);
     setLibraryTab(next);
-    setInspectorSection("edit");
-    setPanelOpen(true);
-  };
-  const openInspectorSection = (section: "edit" | "color" | "position" | "effects") => {
-    if (panelOpen && tab === "settings" && inspectorSection === section) {
-      setPanelOpen(false);
-      return;
-    }
-    setInspectorSection(section);
-    setTab("settings");
     setPanelOpen(true);
   };
   const [zoom, setZoom] = useState<number | "fit">("fit");
   const [snap, setSnap] = useState(true);
-  const [{ scene, previousScene }, setScene] = useState({ scene: "dark", previousScene: "" });
+  const [{ scene, previousScene }, setScene] = useState({ scene: "desert", previousScene: "" });
   const activeScene = SCENES.find(option => option.id === scene);
   const changeScene = (direction: -1 | 1) => setScene(({ scene }) => {
     const index = SCENES.findIndex(option => option.id === scene);
@@ -96,6 +112,7 @@ export default function CrosshairEditorPage() {
   const navigate = useNavigate();
   const seenIncoming = useRef(false);
   const selectedLayers = project.layers.filter(layer => selectedIds.includes(layer.id));
+  const visiblePanel = panelOpen && (tab !== "settings" || selectedLayers.length > 0);
   const selected = selectedLayers.length === 1 ? selectedLayers[0] : undefined;
   const editableLayers = selectedLayers.filter(layer => !layer.locked);
   const allLocked = selectedLayers.length > 0 && editableLayers.length === 0;
@@ -103,8 +120,9 @@ export default function CrosshairEditorPage() {
   const changeZoom = (delta: number) => setZoom(z => clamp(Math.round(((z === "fit" ? fitZoom : z) + delta) * 100) / 100, 0.25, 4));
   const selectLayers = (ids: string[]) => {
     setSelectedIds(ids);
-    if (ids.length > 0 && window.innerWidth >= 900) {
+    if (ids.length > 0 && window.innerWidth < 900) {
       setTab("settings");
+      setPanelOpen(true);
     }
   };
 
@@ -204,26 +222,28 @@ export default function CrosshairEditorPage() {
 
   useEffect(() => {
     const el = stageContainerRef.current;
-    if (!el) return;
+    if (!advanced || !el) return;
 
     const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        setZoom(z => {
-          const current = z === "fit" ? fitZoomRef.current : z;
-          const delta = e.deltaY < 0 ? 0.25 : -0.25;
-          const next = Math.round((current + delta) * 100) / 100;
-          return Math.max(0.25, Math.min(4, next));
-        });
-      }
+      if ((!e.ctrlKey && !e.metaKey) || e.deltaY === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const unit = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 :
+        e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? el.clientHeight : 1;
+      const pixels = clamp(e.deltaY * unit, -60, 60);
+      const factor = Math.exp(-pixels * 0.002);
+      setZoom(previous => {
+        const current = previous === "fit" ? fitZoomRef.current : previous;
+        const next = clamp(current * factor, 0.25, 4);
+        return next === current ? previous : next;
+      });
     };
 
     el.addEventListener("wheel", handleWheel, { passive: false });
     return () => {
       el.removeEventListener("wheel", handleWheel);
     };
-  }, []);
+  }, [advanced]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -238,6 +258,7 @@ export default function CrosshairEditorPage() {
       if (e.key === "Escape") { setSelectedIds([]); return; }
       if (e.key === "?" && !e.ctrlKey && !e.metaKey) { setShowShortcuts(true); return; }
 
+      if (!advanced && !((e.ctrlKey || e.metaKey) && ["z", "y"].includes(e.key.toLowerCase()))) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedIds.length > 0) {
         e.preventDefault();
         deleteSelected();
@@ -261,7 +282,7 @@ export default function CrosshairEditorPage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIds, project, ready, undo, redo, canUndo, canRedo, saved, isTr]);
+  }, [advanced, selectedIds, project, ready, undo, redo, canUndo, canRedo, saved, isTr]);
 
   useEffect(() => {
     if (!ready || seenIncoming.current) return;
@@ -332,11 +353,87 @@ export default function CrosshairEditorPage() {
     setProject(p => ({ ...p, layers: [...p.layers, ...layers] }));
     setSelectedId(layers[0]?.id ?? null);
     setInspectorSection("edit");
-    setTab("settings");
+    if (window.innerWidth < 900) {
+      setTab("settings");
+      setPanelOpen(true);
+    }
   };
   const visibleElements = elements.filter(element => tx(element.tr, element.en).toLocaleLowerCase(isTr ? "tr" : "en").includes(elementQuery.toLocaleLowerCase(isTr ? "tr" : "en")));
   const button = (label: string, icon: React.ReactNode, action: () => void, disabled = false) => <button type="button" title={label} aria-label={label} onClick={action} disabled={disabled}>{icon}</button>;
   const numeric = (key: string, label: string, value: number, min: number, max: number, step = 1, unit = "px") => <NumberField key={key} label={label} value={value} min={min} max={max} step={step} unit={unit} onChange={v => update({ [key]: v } as Partial<CrosshairLayer>)} />;
+
+  const quickLayer = ready && project.layers.length === 1 && !project.layers[0].locked && project.layers[0].visible
+    ? project.layers[0] : undefined;
+  const needsLayerEditor = ready && project.layers.length > 0 && !quickLayer;
+  const openAdvanced = () => {
+    if (needsLayerEditor) {
+      setTab("layers");
+      setLibraryTab("layers");
+      setPanelOpen(true);
+    } else if (quickLayer) {
+      setSelectedId(quickLayer.id);
+      if (window.innerWidth < 900) setTab("settings");
+      setInspectorSection("edit");
+      setPanelOpen(true);
+    }
+    setAdvanced(true);
+  };
+  const canExport = ready && project.layers.some(layer => layer.visible);
+  const downloadPng = async () => {
+    if (!canExport || exporting) return;
+    setExporting(true);
+    try {
+      await exportProjectPng(project, size);
+      trackEvent("editor_export_png", { size_px: size, layer_count: project.layers.length });
+      setShowExport(false);
+      setMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded."));
+    } catch {
+      setShowExport(false);
+      setMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again."));
+    } finally {
+      setExporting(false);
+    }
+  };
+  const choosePreset = (type: ElementType, name: string) => {
+    if (quickLayer?.type === type) return;
+    setProject(current => {
+      const [layer] = current.layers;
+      if (current.layers.length > 1 || layer?.locked || layer?.visible === false) return current;
+      const [preset] = createElements(type, name, layer?.color);
+      return { ...current, layers: layer ? [{
+        ...preset, id: layer.id, x: layer.x, y: layer.y, rotation: layer.rotation,
+        gradient: layer.gradient, opacity: layer.opacity,
+        outlineColor: layer.outlineColor, outlineWidth: layer.outlineWidth,
+        hasNeon: layer.hasNeon, neonColor: layer.neonColor, neonBlur: layer.neonBlur,
+        hasShadow: layer.hasShadow, shadowColor: layer.shadowColor, shadowBlur: layer.shadowBlur,
+      }] : [preset] };
+    });
+  };
+
+  const projectNameInput = (id: string) => <input id={id} disabled={!ready} aria-label={tx("Tasarım adı", "Design name")}
+    maxLength={80} value={project.name}
+    onChange={event => setProject(current => ({ ...current, name: event.target.value }))}
+    onBlur={() => { if (!project.name.trim()) setProject(current => ({ ...current, name: "Crosshair" })); }} />;
+  const fileActionGroups: FileAction[][] = [
+    [
+      { id: "new", icon: <Plus size={16} />, label: tx("Yeni tasarım", "New design"), run: () => setConfirmation({ title: tx("Yeni tasarım oluşturulsun mu? Mevcut çalışma saklanacak.", "Create a new design? Current work will be preserved."), action: () => replaceWith(createProject(tx("Yeni tasarım", "New design"), [])) }) },
+      { id: "saved", icon: <FolderOpen size={16} />, label: tx("Kayıtlı tasarımlar", "Saved designs"), run: () => setShowSaved(true) },
+      { id: "open", icon: <FolderOpen size={16} />, label: tx("Proje dosyası aç", "Open project file"), run: () => fileRef.current?.click() },
+    ],
+    [
+      { id: "save", icon: <Save size={16} />, label: tx("Tasarımlarıma kaydet", "Save to my designs"), shortcut: "⌘ / Ctrl S", run: () => { if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); } },
+      { id: "share", icon: <Share2 size={16} />, label: tx("Paylaşım linki kopyala", "Copy share link"), run: handleQuickShareLink },
+      { id: "download", icon: <Download size={16} />, label: tx("Düzenlenebilir proje indir", "Download editable project"), run: () => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`) },
+      { id: "shortcuts", icon: <Keyboard size={16} />, label: tx("Klavye kısayolları", "Keyboard shortcuts"), run: () => setShowShortcuts(true) },
+    ],
+    [
+      { id: "language", label: tx("Switch to English", "Türkçeye geç"), run: toggleLanguage },
+      { id: "theme", label: tx("Temayı değiştir", "Change theme"), run: toggleTheme },
+    ],
+    [
+      { id: "clear", icon: <Trash2 size={16} />, label: tx("Tuvali temizle", "Clear canvas"), disabled: !project.layers.length, danger: true, run: () => setConfirmation({ title: tx("Tuval temizlensin mi? Mevcut çalışma kayıtlı tasarımlara eklenecek.", "Clear the canvas? Current work will be added to saved designs."), action: () => replaceWith(createProject(project.name, [])) }) },
+    ],
+  ];
 
   const editorName = tx("Online Nişangâh Oluşturma Aracı", "Online Crosshair Maker");
   const editorDescription = tx(
@@ -360,26 +457,7 @@ export default function CrosshairEditorPage() {
   };
 
   return <>
-    <section className="border-b border-border bg-background px-4 py-5 sm:px-6 sm:py-7" aria-labelledby="editor-about">
-      <div className="mx-auto max-w-7xl">
-        <h1 id="editor-about" className="text-2xl font-bold tracking-tight sm:text-3xl">{editorName}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{editorDescription}</p>
-        <details className="mt-2 max-w-2xl text-sm">
-          <summary className="w-fit cursor-pointer rounded py-2 font-medium text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-            {tx("Nişangâh nasıl oluşturulur?", "How do I make a crosshair?")}
-          </summary>
-          <ol className="list-decimal space-y-1 py-2 pl-5 text-muted-foreground">
-            <li>{tx("Artı, nokta, halka veya başka bir şekil ekleyin.", "Add a cross, dot, ring, or another shape.")}</li>
-            <li>{tx("Renk, kalınlık ve konumu ayarlayın.", "Adjust the color, thickness, and position.")}</li>
-            <li>{tx("Şeffaf PNG indirin veya düzenlenebilir proje dosyasını kaydedin.", "Download a transparent PNG or save the editable project file.")}</li>
-          </ol>
-          <Link to={isTr ? "/crossio/custom-png-crosshair" : "/crossio/custom-png-crosshair?lang=en"} className="inline-flex py-2 font-medium text-primary underline underline-offset-4">
-            {tx("PNG’yi Android’de kullanma", "Use your PNG on Android")}
-          </Link>
-        </details>
-      </div>
-    </section>
-    <div className="crosshair-editor" id="editor-workspace">
+    <div className="crosshair-editor" data-mode={advanced ? "advanced" : "quick"} id="editor-workspace">
     <SEOHead 
       title={`${editorName} | Crossio`}
       description={editorDescription}
@@ -387,39 +465,48 @@ export default function CrosshairEditorPage() {
       jsonLd={webAppJsonLd}
     />
     <header className="editor-header">
-      <Link to="/crossio" className="editor-brand" aria-label={tx("Crossio ana sayfası", "Crossio home")}>
-          <ArrowLeft size={16} className="editor-brand-back-desktop" />
-          <Home size={20} className="editor-brand-home-mobile" />
+      <Link to="/crossio" className="editor-brand" aria-label={tx("Crossio’ya dön", "Back to Crossio")}>
+          <ArrowLeft size={18} aria-hidden="true" />
           <span className="editor-brand-name m-0 text-sm font-semibold leading-none">{tx("Crossio Editör", "Crossio Editor")}</span>
         </Link>
-      <div className="editor-project-name"><input disabled={!ready} aria-label={tx("Tasarım adı", "Design name")} maxLength={80} value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} onBlur={() => { if (!project.name.trim()) setProject(p => ({ ...p, name: "Crosshair" })); }} /></div>
+      <div className="editor-project-name">{projectNameInput("editor-project-name")}</div>
       <div className="editor-toolbar-actions">
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild><button type="button" className="editor-file-trigger" disabled={!ready} aria-label={tx("Dosya", "File")}><FileText size={16} /><span>{tx("Dosya", "File")}</span><ChevronDown size={14} /></button></DropdownMenu.Trigger>
           <DropdownMenu.Portal><DropdownMenu.Content className="editor-file-menu" align="end" sideOffset={8} collisionPadding={12}>
-            <DropdownMenu.Item onSelect={() => setConfirmation({ title: tx("Yeni tasarım oluşturulsun mu? Mevcut çalışma saklanacak.", "Create a new design? Current work will be preserved."), action: () => replaceWith(createProject(tx("Yeni tasarım", "New design"), [])) })}><Plus size={16} />{tx("Yeni tasarım", "New design")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => setShowSaved(true)}><FolderOpen size={16} />{tx("Kayıtlı tasarımlar", "Saved designs")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => fileRef.current?.click()}><FolderOpen size={16} />{tx("Proje dosyası aç", "Open project file")}</DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item onSelect={() => { if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); }}><Save size={16} />{tx("Tasarımlarıma kaydet", "Save to my designs")}<small>⌘ / Ctrl S</small></DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={handleQuickShareLink}><Share2 size={16} />{tx("Paylaşım linki kopyala", "Copy share link")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Download size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => setShowShortcuts(true)}><Keyboard size={16} />{tx("Klavye kısayolları", "Keyboard shortcuts")}</DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item onSelect={toggleLanguage}>{tx("Switch to English", "Türkçeye geç")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={toggleTheme}>{tx("Temayı değiştir", "Change theme")}</DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item className="editor-menu-danger" disabled={!project.layers.length} onSelect={() => setConfirmation({ title: tx("Tuval temizlensin mi? Mevcut çalışma kayıtlı tasarımlara eklenecek.", "Clear the canvas? Current work will be added to saved designs."), action: () => replaceWith(createProject(project.name, [])) })}><Trash2 size={16} />{tx("Tuvali temizle", "Clear canvas")}</DropdownMenu.Item>
+            {fileActionGroups.map((group, index) => (
+              <DropdownMenu.Group key={group[0].id}>
+                {index > 0 && <DropdownMenu.Separator />}
+                {group.map(action => <DropdownMenu.Item key={action.id} onSelect={action.run} disabled={action.disabled}
+                  className={action.danger ? "editor-menu-danger" : undefined}>
+                  {action.icon}{action.label}{action.shortcut && <small>{action.shortcut}</small>}
+                </DropdownMenu.Item>)}
+              </DropdownMenu.Group>
+            ))}
           </DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>
         <div className="editor-history-actions">
           {button(tx("Geri al (⌘ / Ctrl Z)", "Undo (⌘ / Ctrl Z)"), <Undo2 size={16} />, undo, !ready || !canUndo)}
           {button(tx("Yinele (⌘ / Ctrl Shift Z)", "Redo (⌘ / Ctrl Shift Z)"), <Redo2 size={16} />, redo, !ready || !canRedo)}
         </div>
-        <button type="button" className="editor-primary editor-export-trigger" disabled={!ready}
+        <button type="button" className="editor-mobile-file-trigger" aria-label={tx("Proje seçenekleri", "Project options")}
+          aria-haspopup="dialog" disabled={!ready} onClick={() => setShowFileSheet(true)}>
+          <MoreHorizontal size={20} aria-hidden="true" />
+        </button>
+        <button type="button" className="editor-mode-toggle" onClick={advanced ? () => setAdvanced(false) : openAdvanced}>
+          <Settings2 size={16} aria-hidden="true" />
+          {advanced
+            ? needsLayerEditor ? tx("Önizleme", "Preview") : tx("Hızlı düzenle", "Quick edit")
+            : tx("Gelişmiş", "Advanced")}
+        </button>
+        {advanced && <button type="button" className="editor-primary editor-export-trigger" disabled={!ready}
           aria-label={tx("İndir / Kullan", "Download / Use")} onClick={() => setShowExport(true)}>
           <Download size={16} /><span>{tx("İndir / Kullan", "Download / Use")}</span>
-        </button>
+        </button>}
+        {!advanced && <button type="button" className="editor-primary editor-mobile-download"
+          aria-label={tx("PNG indir", "Download PNG")} disabled={!canExport || exporting} onClick={downloadPng}>
+          <Download size={17} aria-hidden="true" />
+        </button>}
       </div>
     </header>
     <input ref={fileRef} type="file" accept=".json,.crossio.json,application/json" hidden onChange={async e => {
@@ -430,7 +517,7 @@ export default function CrosshairEditorPage() {
       catch { setMessage(tx("Geçersiz veya desteklenmeyen proje dosyası. Çalışmanız değiştirilmedi.", "Invalid or unsupported project file. Your work was not changed.")); }
     }} />
     {(message || status === "error") && <div className="editor-notice" role="status"><span>{message || tx("Yerel depolamaya erişilemiyor. Çalışmanızı proje dosyası olarak indirin; kayıtları korumak için tasarım değiştirme kapalı.", "Local storage is unavailable. Download your project file; design replacement is disabled to protect existing work.")}</span>{message && button(tx("Bildirimi kapat", "Dismiss notification"), <X size={16} />, () => setMessage(""))}</div>}
-    {showAndroidBanner && (
+    {advanced && showAndroidBanner && (
       <div className="editor-android-banner" role="region" aria-label={tx("Crossio Android uygulaması önerisi", "Crossio Android app suggestion")}>
         <div className="editor-android-banner-copy">
           <Smartphone size={18} aria-hidden="true" />
@@ -478,38 +565,30 @@ export default function CrosshairEditorPage() {
         </div>
       </div>
     )}
-    <div className="editor-workspace" data-tab={tab} data-library={libraryTab} data-panel-open={panelOpen} data-focused-inspector={focusedInspector} data-selection={selectedLayers.length > 0} aria-busy={!ready}>
+    <div className="editor-workspace" data-tab={tab} data-library={libraryTab} data-panel-open={panelOpen} data-selection={selectedLayers.length > 0} aria-busy={!ready}>
+      {advanced && <>
       <nav className="editor-tool-rail" aria-label={tx("Editör araçları", "Editor tools")}>
         <div className="editor-tool-rail-scroll">
-          {selected && (
-            <button
-              type="button"
-              aria-pressed={panelOpen && tab === "settings" && inspectorSection === "color"}
-              onClick={() => openInspectorSection("color")}
-            >
-              <span
-                className="editor-current-color"
-                style={{
-                  background: selected.gradient
-                    ? `linear-gradient(135deg, ${CROSSHAIR_GRADIENTS[selected.gradient].colors.join(", ")})`
-                    : selected.color,
-                }}
-              />
-              <span>{tx("Renk", "Color")}</span>
-            </button>
-          )}
-          <button className="editor-mobile-properties" aria-pressed={panelOpen && tab === "settings" && inspectorSection === "edit"} onClick={() => openInspectorSection("edit")}><Settings2 size={21} /><span>{tx("Düzenle", "Edit")}</span></button>
-          {selected && (
-            <>
-              <button type="button" aria-pressed={panelOpen && tab === "settings" && inspectorSection === "position"} onClick={() => openInspectorSection("position")}><Move size={20} /><span>{tx("Konum", "Position")}</span></button>
-              <button type="button" aria-pressed={panelOpen && tab === "settings" && inspectorSection === "effects"} onClick={() => openInspectorSection("effects")}><Sparkles size={20} /><span>{tx("Efektler", "Effects")}</span></button>
-            </>
-          )}
           <button aria-pressed={panelOpen && tab === "elements"} onClick={() => openPanel("elements")}><Shapes size={21} /><span>{tx("Şekiller", "Shapes")}</span></button>
           <button aria-pressed={panelOpen && tab === "layers"} onClick={() => openPanel("layers")}><Layers size={21} /><span>{tx("Katmanlar", "Layers")}</span></button>
           <button onClick={() => setShowSaved(true)} disabled={!ready}><FolderOpen size={21} /><span>{tx("Tasarımlar", "Designs")}</span></button>
         </div>
-        <button type="button" className="editor-panel-toggle" aria-label={panelOpen ? tx("Paneli gizle", "Hide panel") : tx("Paneli göster", "Show panel")} aria-expanded={panelOpen} onClick={() => setPanelOpen(value => !value)}><PanelLeftClose size={21} aria-hidden="true" style={{ transform: panelOpen ? undefined : "scaleX(-1)" }} /></button>
+        {selectedLayers.length > 0 && <button type="button" className="editor-mobile-properties" aria-pressed={panelOpen && tab === "settings"}
+          onClick={() => { setTab("settings"); setPanelOpen(true); }}>
+          <Settings2 size={18} /><span>{tx("Ayarlar", "Settings")}</span>
+        </button>}
+        <button type="button" className="editor-panel-toggle"
+          aria-label={visiblePanel ? tx("Paneli gizle", "Hide panel") : tx("Paneli göster", "Show panel")}
+          aria-expanded={visiblePanel} onClick={() => {
+            if (tab === "settings" && !selectedLayers.length) setTab(libraryTab);
+            setPanelOpen(!visiblePanel);
+          }}>
+          <PanelLeftClose className="editor-panel-toggle-desktop" size={21} aria-hidden="true"
+            style={{ transform: visiblePanel ? undefined : "scaleX(-1)" }} />
+          {visiblePanel
+            ? <ChevronDown className="editor-panel-toggle-mobile" size={21} aria-hidden="true" />
+            : <ChevronUp className="editor-panel-toggle-mobile" size={21} aria-hidden="true" />}
+        </button>
       </nav>
       <aside className="editor-left">
         <section className="editor-elements"><label className="editor-element-search"><Search size={15} /><input type="search" value={elementQuery} onChange={e => setElementQuery(e.target.value)} placeholder={tx("Şekil ara…", "Search shapes…")} aria-label={tx("Şekil ara", "Search shapes")} /></label><div className="editor-section-heading"><h2>{tx("Eleman ekle", "Add element")}</h2><Plus size={16} /></div><div className="editor-element-grid">{visibleElements.map(element => <button disabled={!ready} key={element.type} onClick={() => add(createElements(element.type, tx(element.tr, element.en)))}>{element.icon}<span>{tx(element.tr, element.en)}</span></button>)}</div>{visibleElements.length === 0 && <p className="editor-empty" role="status">{tx("Şekil bulunamadı. Başka bir ad deneyin.", "No shapes found. Try another name.")}</p>}<p className="editor-hint">{tx("Şekilleri birleştir, kendi nişangâhını oluştur.", "Combine shapes. Make your own reticle.")}</p></section>
@@ -532,7 +611,10 @@ export default function CrosshairEditorPage() {
                       setSelectedIds([layer.id]);
                     }
                   }
-                  if (!isShift) setTab("settings");
+                  if (!isShift && window.innerWidth < 900) {
+                    setTab("settings");
+                    setPanelOpen(true);
+                  }
                 }} aria-pressed={isSelected}>
                   <div className="editor-layer-swatch">
                     <svg viewBox={`${-span / 2} ${-span / 2} ${span} ${span}`} width="20" height="20">
@@ -559,21 +641,13 @@ export default function CrosshairEditorPage() {
           </div>
         </section>
       </aside>
+      </>}
       <section className="editor-stage" aria-label={tx("Çalışma alanı", "Workspace")}>
-        <div className="editor-context-toolbar" aria-label={tx("Seçim araçları", "Selection tools")}>
-          {selectedLayers.length ? <>
-            <span className="editor-selection-label">{selected ? selected.name : tx(`${selectedLayers.length} katman seçili`, `${selectedLayers.length} layers selected`)}</span>
-            {selected && <label className="editor-quick-color"><span>{tx("Renk", "Color")}</span><input type="color" aria-label={tx("Seçili şeklin rengi", "Selected shape color")} value={selected.color} disabled={selected.locked} onChange={e => update({ color: e.target.value })} /></label>}
-            {button(tx("Çoğalt", "Duplicate"), <Copy size={16} />, () => duplicateSelected(), !editableLayers.length || project.layers.length >= MAX_LAYERS)}
-            {button(allLocked ? tx("Kilidi aç", "Unlock") : tx("Kilitle", "Lock"), allLocked ? <LockKeyhole size={16} /> : <UnlockKeyhole size={16} />, toggleLockSelected)}
-            {button(tx("Sil", "Delete"), <Trash2 size={16} />, deleteSelected, !editableLayers.length)}
-            {button(tx("Seçimi kaldır", "Deselect"), <X size={16} />, () => setSelectedIds([]))}
-          </> : <span className="editor-context-hint">{tx("Bir şekil ekle veya düzenlemek için tuvalden seç.", "Add a shape or select one on the canvas to edit.")}</span>}
-        </div>
+        <h1 className={advanced ? "sr-only" : "editor-quick-title"}>{editorName}</h1>
         <div ref={stageContainerRef} className="editor-stage-preview">
           {previousScene && <div aria-hidden="true" className={`editor-scene-layer editor-scene-${previousScene}`} />}
           <div key={scene} aria-hidden="true" className={`editor-scene-layer editor-scene-${scene}${previousScene ? " editor-scene-enter" : ""}`} />
-          <EditorCanvas
+          {advanced ? <EditorCanvas
             project={project}
             selectedIds={selectedIds}
             onSelect={selectLayers}
@@ -592,9 +666,10 @@ export default function CrosshairEditorPage() {
             snap={snap}
             label={tx("Crosshair tuvali. Taşımak için sürükleyin veya ok tuşlarını kullanın.", "Crosshair canvas. Drag or use arrow keys to move.")}
             isTr={isTr}
-          />
+          /> : <div className="editor-quick-preview" role="img" aria-label={tx("Nişangâh önizlemesi", "Crosshair preview")}
+            dangerouslySetInnerHTML={{ __html: projectSvg(project) }} />}
           
-          {ready && !project.layers.length && <div className="editor-canvas-start"><Crosshair size={28} /><h2>{tx("İlk nişangâhını oluştur", "Create your first crosshair")}</h2><p>{tx("Bir şekille başla, rengini ve boyutunu ayarla.", "Start with a shape, then adjust its color and size.")}</p><button className="crosshair-editor-btn editor-primary" onClick={() => add(createElements("cross", tx("Nişangâh", "Crosshair")))}><Plus size={16} />{tx("Nişangâh ekle", "Add crosshair")}</button></div>}
+          {advanced && ready && !project.layers.length && <div className="editor-canvas-start"><Crosshair size={28} /><h2>{tx("İlk nişangâhını oluştur", "Create your first crosshair")}</h2><p>{tx("Bir şekille başla, rengini ve boyutunu ayarla.", "Start with a shape, then adjust its color and size.")}</p><button className="crosshair-editor-btn editor-primary" onClick={() => add(createElements("cross", tx("Nişangâh", "Crosshair")))}><Plus size={16} />{tx("Nişangâh ekle", "Add crosshair")}</button></div>}
           <button type="button" className="editor-scene-arrow editor-scene-arrow-prev"
             aria-label={tx("Önceki arka plan", "Previous background")} onClick={() => changeScene(-1)}>
             <ChevronLeft size={20} aria-hidden="true" />
@@ -603,35 +678,54 @@ export default function CrosshairEditorPage() {
             aria-label={tx("Sonraki arka plan", "Next background")} onClick={() => changeScene(1)}>
             <ChevronRight size={20} aria-hidden="true" />
           </button>
-          <span className="sr-only" role="status">{activeScene && tx(activeScene.tr, activeScene.en)}</span>
-          <div className="editor-stage-floating-controls">
+          <span className={advanced ? "sr-only" : "editor-quick-scene-label"} role="status">{activeScene && tx(activeScene.tr, activeScene.en)}</span>
+          {advanced && <div className="editor-stage-floating-controls">
             <label className="editor-floating-snap" title={tx("1 px yapışma", "1 px snap")}>
-              <input type="checkbox" checked={snap} onChange={e => setSnap(e.target.checked)} />
-              <span>{tx("Yapışma", "Snap")}</span>
+              <input type="checkbox" className="editor-checkbox" aria-label={tx("1 px yapışma", "1 px snap")}
+                checked={snap} onChange={e => setSnap(e.target.checked)} />
+              <span className="editor-checkbox-mark" aria-hidden="true"><Magnet size={14} /></span>
             </label>
-            <span className="editor-floating-divider" />
+            <span className="editor-floating-divider" aria-hidden="true" />
             <button type="button" className="editor-floating-btn" title={tx("Küçült", "Zoom out")} disabled={actualZoom <= 0.25} aria-label={tx("Küçült", "Zoom out")} onClick={() => changeZoom(-0.25)}>
               <Minus size={14} />
             </button>
-            <button type="button" className="editor-floating-zoom" title={tx("Sığdır veya sıfırla", "Fit or reset")} onClick={() => setZoom(z => z === "fit" ? 1 : "fit")}>
-              {zoom === "fit" ? `${tx("Sığdır", "Fit")} · ${Math.round(fitZoom * 100)}%` : `${Math.round(zoom * 100)}%`}
+            <button type="button" className="editor-floating-zoom"
+              title={zoom === "fit" ? tx("%100’e dön", "Reset to 100%") : tx("Tuvale sığdır", "Fit canvas")}
+              aria-label={`${Math.round(actualZoom * 100)}%. ${zoom === "fit" ? tx("%100’e dön", "Reset to 100%") : tx("Tuvale sığdır", "Fit canvas")}`}
+              onClick={() => setZoom(z => z === "fit" ? 1 : "fit")}>
+              {Math.round(actualZoom * 100)}%
             </button>
             <button type="button" className="editor-floating-btn" title={tx("Büyüt", "Zoom in")} disabled={actualZoom >= 4} aria-label={tx("Büyüt", "Zoom in")} onClick={() => changeZoom(0.25)}>
               <Plus size={14} />
             </button>
-            <span className="editor-floating-divider" />
-            <span style={{ fontSize: '11px', opacity: 0.7, padding: '0 4px', fontVariantNumeric: 'tabular-nums' }}>256×256</span>
-          </div>
+          </div>}
         </div>
       </section>
-      <aside className="editor-properties" data-inspector-section={panelOpen && tab === "settings" ? inspectorSection : "edit"}>
-        <div className="editor-section-heading">
-          <h2>{tx("Özellikler", "Properties")}</h2>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            {selected && <button className="crosshair-editor-btn" onClick={() => setSelectedId(null)} title={tx("Seçimi Kaldır", "Deselect")} style={{ minHeight: 'auto', padding: '4px 8px' }}><X size={14} /> {tx("Kaldır", "Clear")}</button>}
-            <Settings2 size={16} />
+      {!advanced && <QuickCrosshairPanel tx={tx} layer={quickLayer} canChoosePreset={ready && (!project.layers.length || !!quickLayer)}
+        canExport={canExport} exporting={exporting} size={size} setSize={setSize} onPreset={choosePreset}
+        onPatch={patch => { if (quickLayer) setProject(current => updateLayer(current, quickLayer.id, patch)); }}
+        onEditLayers={openAdvanced} onDownload={downloadPng} onTransfer={() => setShowExport(true)} />}
+      {advanced && <aside className="editor-properties" data-inspector-section={inspectorSection}
+        aria-label={tx("Katman ayarları", "Layer settings")}>
+        <Tabs.Root value={inspectorSection} onValueChange={value => {
+          const next = INSPECTOR_TABS.find(item => item.id === value);
+          if (next) setInspectorSection(next.id);
+        }}>
+          <div className="editor-inspector-header">
+            <div className="editor-inspector-title">
+              <h2 title={selected?.name}>{selected?.name ?? tx("Özellikler", "Properties")}</h2>
+              {selectedLayers.length > 0 && <button type="button" className="crosshair-editor-btn editor-inspector-clear" onClick={() => {
+                setSelectedIds([]);
+                setTab(libraryTab);
+                if (window.innerWidth < 900) setPanelOpen(false);
+              }}><X size={14} aria-hidden="true" />{tx("Seçimi kaldır", "Deselect")}</button>}
+            </div>
+            {selected && <Tabs.List className="editor-inspector-tabs" aria-label={tx("Katman ayarları", "Layer settings")}>
+              {INSPECTOR_TABS.map(item => <Tabs.Trigger key={item.id} value={item.id}>
+                {tx(item.tr, item.en)}
+              </Tabs.Trigger>)}
+            </Tabs.List>}
           </div>
-        </div>
         {selectedLayers.length > 1 ? <div className="editor-multi-selection">
           <Layers size={28} /><h3>{tx(`${selectedLayers.length} katman seçili`, `${selectedLayers.length} layers selected`)}</h3>
           <p className="editor-hint">{tx("Birlikte taşıyabilir, çoğaltabilir veya gruplayabilirsiniz. Ayrıntıları değiştirmek için tek katman seçin.", "Move, duplicate, or group them together. Select one layer to edit its details.")}</p>
@@ -639,7 +733,7 @@ export default function CrosshairEditorPage() {
           {selectedLayers.some(layer => layer.groupId) && <button className="editor-wide-button" disabled={editableLayers.length !== selectedLayers.length} onClick={handleUngroup}>{tx("Grubu çöz", "Ungroup")}</button>}
           <button className="editor-wide-button" onClick={toggleLockSelected}>{allLocked ? tx("Kilitleri aç", "Unlock selection") : tx("Kilitle", "Lock selection")}</button>
           <button className="editor-wide-button" onClick={() => { setMultiSelect(true); openPanel("layers"); }}>{tx("Katmanlardan seçim yap", "Choose from layers")}</button>
-        </div> : !selected ? <div className="editor-empty"><Crosshair size={32} /><p>{tx("Düzenlemek için tuvalden veya listeden bir katman seç.", "Select a layer on the canvas or in the list to edit it.")}</p></div> : <>
+        </div> : selected ? <Tabs.Content value={inspectorSection} key={inspectorSection} className="editor-inspector-content">
           {selected.locked && <p className="editor-hint">{tx("Bu katman kilitli. Düzenlemek için katman listesinden kilidi aç.", "This layer is locked. Unlock it in the layer list to edit.")}</p>}
           <fieldset disabled={selected.locked}>
             <label className="editor-text-field editor-desktop-only-field">{tx("Katman adı", "Layer name")}<input value={selected.name} maxLength={80} onChange={e => update({ name: e.target.value })} onBlur={() => { if (!selected.name.trim()) update({ name: tx("Katman", "Layer") }); }} /></label>
@@ -647,6 +741,12 @@ export default function CrosshairEditorPage() {
 
             <div className="editor-inspector-color">
               <ColorField label={tx("Renk", "Color")} value={selected.color} onChange={color => update({ color, gradient: undefined })} />
+              <fieldset className="editor-gradient-picker">
+                <legend>{tx("Hazır renkler", "Preset colors")}</legend>
+                <div className="editor-gradient-swatches">
+                  <SolidColorSwatches tx={tx} layer={selected} onChange={color => update({ color, gradient: undefined })} />
+                </div>
+              </fieldset>
               <fieldset className="editor-gradient-picker">
                 <legend>{tx("Renk geçişi", "Gradient")}</legend>
                 <div className="editor-gradient-swatches">
@@ -677,13 +777,21 @@ export default function CrosshairEditorPage() {
             </div></details>
             <details className="editor-inspector-section" data-section="shape" open><summary>{tx("Boyut ve şekil", "Size & shape")}<ChevronDown size={15} /></summary><div>
 
-            {selected.type === "line" && <>{numeric("length", tx("Uzunluk", "Length"), selected.length, 1, 256)}<label className="editor-select-field">{tx("Çizgi ucu", "Line cap")}<select value={selected.cap} onChange={e => update({ cap: e.target.value as "butt" | "round" })}><option value="butt">{tx("Düz", "Butt")}</option><option value="round">{tx("Yuvarlak", "Round")}</option></select></label></>}
+            {selected.type === "line" && numeric("length", tx("Uzunluk", "Length"), selected.length, 1, 256)}
             {(selected.type === "cross" || selected.type === "t") && <>
-              {numeric("length", tx("Uzunluk", "Length"), selected.length, 1, 128, 1)}
-              {numeric("gap", tx("Merkez Boşluğu", "Center Gap"), selected.gap, 0, 64, 1)}
-              <label className="editor-select-field">{tx("Çizgi ucu", "Line cap")}<select value={selected.cap} onChange={e => update({ cap: e.target.value as "butt" | "round" })}><option value="butt">{tx("Düz", "Butt")}</option><option value="round">{tx("Yuvarlak", "Round")}</option></select></label>
+              {numeric("length", tx("Kol uzunluğu", "Arm length"), selected.length, 1, 256, 1)}
+              {numeric("gap", tx("Merkez boşluğu", "Center gap"), selected.gap, 0, 128, 1)}
             </>}
-            {"size" in selected && numeric("size", tx("Boyut", "Size"), selected.size, 2, 128, 1)}
+            {supportsEdgeStyle(selected.type) && <label className="editor-select-field">
+              {tx("Kenar stili", "Edge style")}
+              <EditorSelect value={getEdgeStyle(selected)} onChange={event => update({ cap: event.target.value as StrokeCap })}>
+                <option value="round">{tx("Yuvarlak", "Rounded")}</option>
+                <option value="square">{tx("Köşeli", "Square")}</option>
+                <option value="butt">{tx("Düz", "Flat")}</option>
+              </EditorSelect>
+            </label>}
+            {"size" in selected && <NumberField label={tx("Boyut", "Size")} value={selected.size * 2}
+              min={2} max={256} step={1} unit="px" onChange={size => update({ size: size / 2 })} />}
             {(selected.type === "dot" || selected.type === "ring") && numeric("radius", tx("Yarıçap", "Radius"), selected.radius, 0.5, 128, 0.5)}
             {selected.type === "rectangle" && <>{numeric("width", tx("Genişlik", "Width"), selected.width, 1, 256)}{numeric("height", tx("Yükseklik", "Height"), selected.height, 1, 256)}</>}
             {(selected.type === "triangle" || selected.type === "star") && numeric("radius", tx("Yarıçap", "Radius"), selected.radius, 1, 128, 1)}
@@ -691,7 +799,14 @@ export default function CrosshairEditorPage() {
             {isAndroidCrosshairShape(selected.type) && "gap" in ANDROID_CROSSHAIR_SHAPES[selected.type] &&
               numeric("gap", selected.type === "arc" ? tx("Yay açıklığı", "Arc sweep") : tx("Şekil boşluğu", "Shape gap"), selected.gap, selected.type === "segmentedRing" ? 4 : 0, selected.type === "segmentedRing" ? 65 : 100, 1,
                 ["arc", "target", "segmentedRing"].includes(selected.type) ? "%" : "px")}
-            {selected.type === "brackets" && <>{numeric("width", tx("Genişlik", "Width"), selected.width, 1, 256, 1)}{numeric("height", tx("Yükseklik", "Height"), selected.height, 1, 256, 1)}{numeric("cornerLength", tx("Köşe Uzunluğu", "Corner Length"), selected.cornerLength, 1, 128, 1)}</>}
+            {selected.type === "brackets" && <>
+              {numeric("width", tx("Genişlik", "Width"), selected.width, 1, 256)}
+              {numeric("height", tx("Yükseklik", "Height"), selected.height, 1, 256)}
+              {numeric("cornerLength", tx("Köşe uzunluğu", "Corner length"), selected.cornerLength, 1, 128)}
+              <NumberField label={tx("Köşe boşluğu", "Corner gap")}
+                value={clamp(Math.round((selected.cornerLength / ((selected.width + selected.height) / 4) - 0.4) * 175), 0, 100)}
+                min={0} max={100} unit="%" onChange={gap => update({ gap, cornerLength: bracketCornerLength((selected.width + selected.height) / 2, gap) })} />
+            </>}
             {"thickness" in selected && numeric("thickness", tx("Kalınlık", "Thickness"), selected.thickness, 0.5, 64, 0.5)}
 
             </div></details>
@@ -757,42 +872,60 @@ export default function CrosshairEditorPage() {
               </div>
             </div>
             </div></details>
-            <details className="editor-inspector-section" data-section="effects" key={`effects-${inspectorSection}`} open={inspectorSection === "effects"}><summary>{tx("Efektler (Android Premium)", "Effects (Android Premium)")}<ChevronDown size={15} /></summary><div>
+            <details className="editor-inspector-section" data-section="effects" key={`effects-${inspectorSection}`} open={inspectorSection === "effects"}><summary>{tx("Efektler", "Effects")}<ChevronDown size={15} /></summary><div>
 
-            <label className="editor-select-field" style={{ justifyContent: 'flex-start', cursor: 'pointer' }}>
-              <input type="checkbox" checked={selected.hasNeon} onChange={e => update({ hasNeon: e.target.checked })} />
-              <span style={{flex: 1, marginLeft: 8}}>{tx("Neon Parlaması", "Neon Glow")}</span>
-            </label>
-            {selected.hasNeon && <div style={{ padding: '8px 12px', background: 'var(--editor-bg)', borderRadius: '8px', border: '1px solid var(--editor-line)' }}>
-              <ColorField label={tx("Neon Rengi", "Neon Color")} value={selected.neonColor} onChange={c => update({ neonColor: c })} />
-              {numeric("neonBlur", tx("Neon Yayılımı", "Neon Blur"), selected.neonBlur, 0, 64, 1)}
-            </div>}
-            
-            <label className="editor-select-field" style={{ justifyContent: 'flex-start', cursor: 'pointer', marginTop: 12 }}>
-              <input type="checkbox" checked={selected.hasShadow} onChange={e => update({ hasShadow: e.target.checked })} />
-              <span style={{flex: 1, marginLeft: 8}}>{tx("Gölge (Shadow)", "Shadow")}</span>
-            </label>
-            {selected.hasShadow && <div style={{ padding: '8px 12px', background: 'var(--editor-bg)', borderRadius: '8px', border: '1px solid var(--editor-line)' }}>
-              <ColorField label={tx("Gölge Rengi", "Shadow Color")} value={selected.shadowColor} onChange={c => update({ shadowColor: c })} />
-              {numeric("shadowBlur", tx("Gölge Yayılımı", "Shadow Blur"), selected.shadowBlur, 0, 64, 1)}
-            </div>}
+            <p className="editor-effects-note">{tx("Efektler web önizlemesinde çalışır. Android uygulamasında Premium gerekir.", "Effects work in the web preview. Premium is required in the Android app.")}</p>
+            <div className="editor-effects-list">
+              <EffectControl label={tx("Neon parlaması", "Neon glow")} icon={<Sparkles size={17} />}
+                checked={selected.hasNeon} onChange={hasNeon => update({ hasNeon })}>
+                <ColorField label={tx("Neon rengi", "Glow color")} value={selected.neonColor} onChange={neonColor => update({ neonColor })} />
+                {numeric("neonBlur", tx("Yayılım", "Spread"), selected.neonBlur, 0, 64, 1)}
+              </EffectControl>
+              <EffectControl label={tx("Gölge", "Shadow")} icon={<Layers size={17} />}
+                checked={selected.hasShadow} onChange={hasShadow => update({ hasShadow })}>
+                <ColorField label={tx("Gölge rengi", "Shadow color")} value={selected.shadowColor} onChange={shadowColor => update({ shadowColor })} />
+                {numeric("shadowBlur", tx("Yayılım", "Spread"), selected.shadowBlur, 0, 64, 1)}
+              </EffectControl>
+            </div>
 
             </div></details>
             {selected.type === "line" && <div className="editor-symmetry-settings"><h3>{tx("Simetrik kopyalar", "Symmetric copies")}</h3><div className="editor-symmetry"><button onClick={() => add(symmetryCopies(selected, 2))}>{tx("2 yön", "2 directions")}</button><button onClick={() => add(symmetryCopies(selected, 4))}>{tx("4 yön", "4 directions")}</button></div><p className="editor-hint">{tx("Tuval merkezi etrafında bağımsız çizgiler oluşturur.", "Creates independent lines around the canvas center.")}</p></div>}
           </fieldset>
-        </>}
-      </aside>
+        </Tabs.Content> : <div className="editor-empty">
+          <Crosshair size={24} aria-hidden="true" />
+          <p>{tx("Ayarlarını görmek için tuvalden veya listeden bir katman seç.", "Select a layer on the canvas or in the list to view its settings.")}</p>
+        </div>}
+        </Tabs.Root>
+      </aside>}
     </div>
-    {showExport && <EditorDialog title={tx("Tasarımını kullan", "Use your design")} close={() => { if (!exporting) setShowExport(false); }}>
+    {showFileSheet && <EditorDialog sheet title={tx("Proje seçenekleri", "Project options")} close={() => setShowFileSheet(false)}>
+      <label className="editor-text-field" htmlFor="editor-sheet-project-name">
+        {tx("Tasarım adı", "Design name")}{projectNameInput("editor-sheet-project-name")}
+      </label>
+      {!advanced && <label className="editor-select-field">
+        {tx("PNG boyutu", "PNG size")}
+        <EditorSelect value={size} onChange={event => setSize(Number(event.target.value) as typeof size)}>
+          {[256, 512, 1024].map(value => <option key={value} value={value}>{value} × {value}</option>)}
+        </EditorSelect>
+      </label>}
+      {fileActionGroups.map(group => <div className="editor-file-sheet-group" key={group[0].id}>
+        {group.map(action => <button type="button" key={action.id} disabled={action.disabled}
+          className={action.danger ? "editor-menu-danger" : undefined} onClick={() => {
+            setShowFileSheet(false);
+            action.run();
+          }}>{action.icon}{action.label}</button>)}
+      </div>)}
+    </EditorDialog>}
+    {showExport && <EditorDialog title={advanced ? tx("Tasarımını kullan", "Use your design") : tx("Android’e aktar", "Transfer to Android")} close={() => { if (!exporting) setShowExport(false); }}>
       <ExportCrosshairContent
         project={project}
         size={size}
         setSize={setSize}
         exporting={exporting}
-        setExporting={setExporting}
+        onDownloadPng={downloadPng}
+        androidOnly={!advanced}
         isTr={isTr}
         tx={tx}
-        onClose={() => setShowExport(false)}
         onMessage={setMessage}
       />
     </EditorDialog>}
@@ -810,5 +943,24 @@ export default function CrosshairEditorPage() {
     {showSaved && <EditorDialog title={tx("Kayıtlı tasarımlar", "Saved designs")} close={() => setShowSaved(false)}><p className="editor-hint">{tx("Yalnızca bu tarayıcıda saklanır. Kalıcı bir kopya için proje dosyasını indirin.", "Stored only in this browser. Download a project file for a portable copy.")}</p>{!saved.length && <p className="editor-empty">{tx("Henüz kayıtlı tasarım yok.", "No saved designs yet.")}</p>}{[...saved].reverse().map(item => <div className="editor-saved-row" key={item.id}><span>{item.name}<small>{item.layers.length} {tx("katman", "layers")}</small></span><button onClick={() => { if (replaceWith({ ...item, id: uid() })) setShowSaved(false); }}>{tx("Aç", "Open")}</button>{button(tx("Kaydı sil", "Delete saved design"), <Trash2 size={16} />, () => setConfirmation({ title: tx(`“${item.name}” kaydı silinsin mi?`, `Delete saved design “${item.name}”?`), action: () => { if (!deleteSaved(item.id)) failedSave(); } }))}</div>)}</EditorDialog>}
     {confirmation && <EditorDialog title={tx("İşlemi onayla", "Confirm action")} close={() => setConfirmation(null)}><p>{confirmation.title}</p><div className="editor-dialog-actions"><button onClick={() => setConfirmation(null)}>{tx("Vazgeç", "Cancel")}</button><button className="editor-primary" onClick={() => { confirmation.action(); setConfirmation(null); }}>{tx("Onayla", "Confirm")}</button></div></EditorDialog>}
     </div>
+    <section className="border-t border-border bg-background px-4 py-5 sm:px-6 sm:py-7" aria-labelledby="editor-about">
+      <div className="mx-auto max-w-7xl">
+        <h2 id="editor-about" className="text-xl font-semibold tracking-tight">{tx("Editör hakkında", "About the editor")}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{editorDescription}</p>
+        <details className="mt-2 max-w-2xl text-sm">
+          <summary className="w-fit cursor-pointer rounded py-2 font-medium text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            {tx("Nişangâh nasıl oluşturulur?", "How do I make a crosshair?")}
+          </summary>
+          <ol className="list-decimal space-y-1 py-2 pl-5 text-muted-foreground">
+            <li>{tx("Artı, nokta, halka veya başka bir hazır şekil seçin.", "Choose a cross, dot, ring, or another preset.")}</li>
+            <li>{tx("Renk, kalınlık ve konumu ayarlayın.", "Adjust the color, thickness, and position.")}</li>
+            <li>{tx("Şeffaf PNG indirin veya düzenlenebilir proje dosyasını kaydedin.", "Download a transparent PNG or save the editable project file.")}</li>
+          </ol>
+          <Link to={isTr ? "/crossio/custom-png-crosshair" : "/crossio/custom-png-crosshair?lang=en"} className="inline-flex py-2 font-medium text-primary underline underline-offset-4">
+            {tx("PNG’yi Android’de kullanma", "Use your PNG on Android")}
+          </Link>
+        </details>
+      </div>
+    </section>
   </>;
 }

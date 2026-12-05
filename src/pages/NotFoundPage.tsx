@@ -46,9 +46,9 @@ export const NotFoundPage: React.FC = () => {
             <div className="space-y-2">
               <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-foreground leading-[1.08]">
                 {t("notFound.title1")} <br />
-                <span className="text-[#6366F1] dark:text-[#818CF8]">{t("notFound.titleWrong")}</span>{" "}
-                <span className="text-[#6366F1] dark:text-[#818CF8]">{t("notFound.titleWent")}</span>
-                <span className="text-[#10B981] dark:text-[#34D399]">.</span>
+                <span className="text-primary">{t("notFound.titleWrong")}</span>{" "}
+                <span className="text-primary">{t("notFound.titleWent")}</span>
+                <span className="text-primary">.</span>
               </h1>
             </div>
 
@@ -59,7 +59,7 @@ export const NotFoundPage: React.FC = () => {
             <div className="pt-2 space-y-4">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111218] dark:bg-white text-white dark:text-[#111218] font-bold text-sm sm:text-base hover:opacity-90 active:scale-[0.98] transition-all shadow-xl hover:shadow-2xl group"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-primary text-primary-foreground font-bold text-sm sm:text-base hover:opacity-90 active:scale-[0.98] transition-all group"
               >
                 <span>{t("notFound.backHome")}</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />

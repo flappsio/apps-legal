@@ -17,7 +17,7 @@ export const CrosshairScreenshots: React.FC = () => {
     {
       title: t("screenshots.screen2Title"),
       category: t("screenshots.screen2Category"),
-      icon: <Sliders className="w-4 h-4 text-[#00E5FF]" />,
+      icon: <Sliders className="w-4 h-4 text-primary" />,
       description: t("screenshots.screen2Desc"),
       previewType: "editor",
     },
@@ -50,7 +50,7 @@ export const CrosshairScreenshots: React.FC = () => {
           {screens.map((s, idx) => (
             <div
               key={idx}
-              className="group flex flex-col rounded-3xl bg-card/60 border border-border/80 overflow-hidden backdrop-blur-md hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300"
+              className="group motion-card flex flex-col rounded-2xl bg-card border border-border overflow-hidden hover:border-primary/40"
             >
               {/* Simulated Phone Screen Mockup Header */}
               <div className="p-4 bg-secondary/40 border-b border-border/60 flex items-center justify-between">

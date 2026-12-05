@@ -193,3 +193,18 @@
 .crossio-landing > section:nth-of-type(even),
 .crossio-sections > section:nth-of-type(even) { background-color: hsl(var(--card) / .18); }
 .crossio-landing h2 { letter-spacing: -.035em; }
+
+.motion-card {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+.motion-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

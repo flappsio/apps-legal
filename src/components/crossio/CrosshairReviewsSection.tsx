@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Star, ExternalLink, Download, Check, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import { Button } from "@/components/ui/button";
 
 interface PlayReview {
@@ -39,12 +40,14 @@ const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.hasan.
 
 export const CrosshairReviewsSection: React.FC = () => {
   const { t, isTr } = useLanguage();
+  const sectionRef = useRef<HTMLElement>(null);
+  usePageMotion(sectionRef);
 
   return (
-    <section className="border-b border-border/40 py-12 sm:py-16">
+    <section ref={sectionRef} className="border-b border-border/40 py-12 sm:py-16">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
         {/* Google Play Store Summary Card */}
-        <div className="rounded-3xl border border-border/80 bg-card/70 p-5 sm:p-7 shadow-sm backdrop-blur-sm">
+        <div data-motion-reveal className="rounded-2xl border border-border bg-card p-5 sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between pb-6 border-b border-border/60">
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl border border-border/80 bg-secondary/70 p-2 overflow-hidden">

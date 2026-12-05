@@ -6,6 +6,8 @@ export const MAX_LAYERS = 100;
 export const MAX_FILE_BYTES = 1024 * 1024;
 export const STORAGE_KEY = "crossio.editor.v1";
 
+export type StrokeCap = "butt" | "round" | "square";
+
 interface LayerBase {
   id: string;
   name: string;
@@ -26,10 +28,11 @@ interface LayerBase {
   neonColor: string;
   neonBlur: number;
   gap: number;
+  cap?: StrokeCap;
   groupId?: string;
 }
 export type CrosshairLayer = LayerBase & (
-  | { type: "line"; length: number; thickness: number; cap: "butt" | "round" }
+  | { type: "line"; length: number; thickness: number; cap: StrokeCap }
   | { type: "dot"; radius: number }
   | { type: "ring"; radius: number; thickness: number }
   | { type: "rectangle"; width: number; height: number; thickness: number }
@@ -37,11 +40,28 @@ export type CrosshairLayer = LayerBase & (
   | { type: "star"; radius: number; points: number; innerRadius: number; thickness: number }
   | { type: "brackets"; width: number; height: number; thickness: number; cornerLength: number }
   | { type: "diamond"; size: number; thickness: number }
-  | { type: "cross"; length: number; thickness: number; gap: number; cap: "butt" | "round" }
+  | { type: "cross"; length: number; thickness: number; gap: number; cap: StrokeCap }
   | { type: AndroidCrosshairShape; size: number; thickness: number }
-  | { type: "t"; length: number; thickness: number; gap: number; cap: "butt" | "round" }
+  | { type: "t"; length: number; thickness: number; gap: number; cap: StrokeCap }
 );
 export type ElementType = CrosshairLayer["type"];
+const EDGE_STYLE_TYPES: ReadonlySet<ElementType> = new Set([
+  "line", "cross", "t", "brackets", "arc", "arrow", "plus", "minus", "hash",
+  "spiral", "wave", "crosshair", "scope", "chevron", "segmentedRing", "milDot", "inwardChevrons",
+]);
+
+export function supportsEdgeStyle(type: ElementType) {
+  return EDGE_STYLE_TYPES.has(type);
+}
+
+export function getEdgeStyle(layer: CrosshairLayer): StrokeCap {
+  return layer.cap ?? (layer.type === "brackets" ? "butt" : "round");
+}
+
+export function bracketCornerLength(size: number, gap: number) {
+  return clamp(size / 2 * (0.4 + gap / 175), 1, 128);
+}
+
 export interface CrosshairProject {
   version: 1;
   id: string;
@@ -193,6 +213,8 @@ export function parseProject(input: unknown): CrosshairProject {
     ids.add(id);
     const gradient = layer.gradient;
     if (gradient !== undefined && !isCrosshairGradientId(gradient)) throw new Error("Invalid gradient preset");
+    const cap = layer.cap;
+    if (cap !== undefined && cap !== "butt" && cap !== "round" && cap !== "square") throw new Error("Invalid cap");
     const base: LayerBase = { 
       id, name: str(layer.name), visible: bool(layer.visible), locked: bool(layer.locked), 
       x: num(layer.x, -128, 128), y: num(layer.y, -128, 128), rotation: num(layer.rotation, -360, 360), 
@@ -205,12 +227,13 @@ export function parseProject(input: unknown): CrosshairProject {
       neonColor: typeof layer.neonColor === 'string' && isColor(layer.neonColor) ? layer.neonColor : (typeof layer.color === 'string' && isColor(layer.color) ? layer.color : "#10b981"),
       neonBlur: typeof layer.neonBlur === 'number' ? num(layer.neonBlur, 0, 64) : 8,
       gap: typeof layer.gap === 'number' ? num(layer.gap, 0, 128) : 10,
+      ...(cap === undefined ? {} : { cap }),
       groupId: typeof layer.groupId === 'string' ? str(layer.groupId, 100) : undefined,
     };
     switch (layer.type) {
       case "line": {
-        if (layer.cap !== "butt" && layer.cap !== "round") throw new Error("Invalid cap");
-        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), cap: layer.cap };
+        if (cap === undefined) throw new Error("Invalid cap");
+        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), cap };
       }
       case "dot": return { ...base, type: layer.type, radius: num(layer.radius, 0.5, 128) };
       case "ring": return { ...base, type: layer.type, radius: num(layer.radius, 0.5, 128), thickness: num(layer.thickness, 0.5, 64) };
@@ -220,12 +243,12 @@ export function parseProject(input: unknown): CrosshairProject {
       case "brackets": return { ...base, type: layer.type, width: num(layer.width, 1, 256), height: num(layer.height, 1, 256), thickness: num(layer.thickness, 0.5, 64), cornerLength: num(layer.cornerLength, 1, 128) };
       case "diamond": return { ...base, type: layer.type, size: num(layer.size, 1, 128), thickness: num(layer.thickness, 0.5, 64) };
       case "cross": {
-        if (layer.cap !== "butt" && layer.cap !== "round") throw new Error("Invalid cap");
-        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), gap: num(layer.gap, 0, 128), cap: layer.cap };
+        if (cap === undefined) throw new Error("Invalid cap");
+        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), gap: num(layer.gap, 0, 128), cap };
       }
       case "t": {
-        if (layer.cap !== "butt" && layer.cap !== "round") throw new Error("Invalid cap");
-        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), gap: num(layer.gap, 0, 128), cap: layer.cap };
+        if (cap === undefined) throw new Error("Invalid cap");
+        return { ...base, type: layer.type, length: num(layer.length, 1, 256), thickness: num(layer.thickness, 0.5, 64), gap: num(layer.gap, 0, 128), cap };
       }
       default:
         if (!isAndroidCrosshairShape(layer.type)) throw new Error("Invalid layer type");
@@ -259,9 +282,11 @@ export function layerBounds(layer: CrosshairLayer) {
     case "dot":
     case "ring":
     case "triangle":
-    case "star":
       width = layer.radius * 2;
       height = layer.radius * 2;
+      break;
+    case "star":
+      width = height = Math.max(layer.radius, layer.innerRadius) * 2;
       break;
     case "diamond":
       width = layer.size * 2;
@@ -290,9 +315,11 @@ export function layerSvg(layer: CrosshairLayer, scope = "art"): string {
   const shape = (color: string, extra = 0) => {
     if (layer.type === "dot") return `<circle r="${layer.radius + extra}" fill="${color}"/>`;
     
-    const stroke = `fill="none" stroke="${color}" stroke-width="${layer.thickness + extra * 2}" stroke-linejoin="round"`;
+    const cap = getEdgeStyle(layer);
+    const join = cap === "square" ? "miter" : "round";
+    const stroke = `fill="none" stroke="${color}" stroke-width="${layer.thickness + extra * 2}" stroke-linejoin="${join}" stroke-linecap="${cap}"`;
     
-    if (layer.type === "line") return `<path d="M ${-layer.length / 2} 0 H ${layer.length / 2}" ${stroke} stroke-linecap="${layer.cap}"/>`;
+    if (layer.type === "line") return `<path d="M ${-layer.length / 2} 0 H ${layer.length / 2}" ${stroke}/>`;
     if (layer.type === "ring") return `<circle r="${layer.radius}" ${stroke}/>`;
     if (layer.type === "rectangle") return `<rect x="${-layer.width / 2}" y="${-layer.height / 2}" width="${layer.width}" height="${layer.height}" ${stroke}/>`;
     
@@ -333,10 +360,10 @@ export function layerSvg(layer: CrosshairLayer, scope = "art"): string {
       const g = layer.gap;
       const l = layer.length;
       return `
-        <path d="M 0 ${-g} V ${-g - l}" ${stroke} stroke-linecap="${layer.cap}"/>
-        <path d="M 0 ${g} V ${g + l}" ${stroke} stroke-linecap="${layer.cap}"/>
-        <path d="M ${-g} 0 H ${-g - l}" ${stroke} stroke-linecap="${layer.cap}"/>
-        <path d="M ${g} 0 H ${g + l}" ${stroke} stroke-linecap="${layer.cap}"/>
+        <path d="M 0 ${-g} V ${-g - l}" ${stroke}/>
+        <path d="M 0 ${g} V ${g + l}" ${stroke}/>
+        <path d="M ${-g} 0 H ${-g - l}" ${stroke}/>
+        <path d="M ${g} 0 H ${g + l}" ${stroke}/>
       `;
     }
 
@@ -344,14 +371,14 @@ export function layerSvg(layer: CrosshairLayer, scope = "art"): string {
       const g = layer.gap;
       const l = layer.length;
       return `
-        <path d="M 0 ${g} V ${g + l}" ${stroke} stroke-linecap="${layer.cap}"/>
-        <path d="M ${-g} 0 H ${-g - l}" ${stroke} stroke-linecap="${layer.cap}"/>
-        <path d="M ${g} 0 H ${g + l}" ${stroke} stroke-linecap="${layer.cap}"/>
+        <path d="M 0 ${g} V ${g + l}" ${stroke}/>
+        <path d="M ${-g} 0 H ${-g - l}" ${stroke}/>
+        <path d="M ${g} 0 H ${g + l}" ${stroke}/>
       `;
     }
     
     if (isAndroidCrosshairShape(layer.type) && "size" in layer) {
-      return `<path d="${androidCrosshairPath(layer.type, layer.size, layer.gap)}" ${stroke} stroke-linecap="round"/>`;
+      return `<path d="${androidCrosshairPath(layer.type, layer.size, layer.gap)}" ${stroke}/>`;
     }
     return "";
   };
@@ -380,12 +407,22 @@ export function layerSvg(layer: CrosshairLayer, scope = "art"): string {
   }
 
   const filterId = `${scope}-glow-${layerId}`;
-  const filter = (layer.hasNeon || layer.hasShadow) ? `
-    <filter id="${filterId}" x="-50%" y="-50%" width="200%" height="200%">
+  let filter = "";
+  if (layer.hasNeon || layer.hasShadow) {
+    const bounds = layerBounds(layer);
+    const shadowSigma = layer.hasShadow ? layer.shadowBlur / 2 : 0;
+    const neonSigma = layer.hasNeon ? layer.neonBlur / 2 : 0;
+    // Leave room for both blur passes beyond the painted stroke.
+    const spread = Math.ceil(3 * (shadowSigma + neonSigma));
+    filter = `
+    <filter id="${filterId}" filterUnits="userSpaceOnUse"
+      x="${bounds.x - spread}" y="${bounds.y - spread}"
+      width="${bounds.width + 2 * spread}" height="${bounds.height + 2 * spread}">
       ${layer.hasShadow ? `<feDropShadow dx="0" dy="0" stdDeviation="${layer.shadowBlur/2}" flood-color="${layer.shadowColor}" />` : ''}
       ${layer.hasNeon ? `<feDropShadow dx="0" dy="0" stdDeviation="${layer.neonBlur/2}" flood-color="${layer.neonColor}" />` : ''}
     </filter>
-  ` : '';
+    `;
+  }
 
   return `
     ${filter || gradient ? `<defs>${filter}${gradient}</defs>` : ""}

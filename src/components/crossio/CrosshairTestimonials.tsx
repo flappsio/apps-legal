@@ -28,7 +28,7 @@ export const CrosshairTestimonials: React.FC = () => {
           {TESTIMONIALS_DATA.map((t, i) => (
             <TiltCard key={i} className="rounded-3xl">
               <div
-                className="p-6 sm:p-7 rounded-3xl bg-card/60 border border-border/80 backdrop-blur-sm hover:border-primary/40 hover:shadow-xl transition-colors duration-300 flex flex-col justify-between"
+                className="motion-card p-6 sm:p-7 rounded-2xl bg-card border border-border hover:border-primary/40 flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">

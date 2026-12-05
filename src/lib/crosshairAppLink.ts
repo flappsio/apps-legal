@@ -1,4 +1,4 @@
-import { MAX_FILE_BYTES, parseProject, type CrosshairLayer, type CrosshairProject } from "./crosshairEditor.ts";
+import { getEdgeStyle, MAX_FILE_BYTES, parseProject, supportsEdgeStyle, type CrosshairLayer, type CrosshairProject } from "./crosshairEditor.ts";
 
 export const CROSSIO_APP_IMPORT_URL = "https://flappsio.com/crossio/import";
 export const CROSSIO_WEB_EDITOR_URL = "https://flappsio.com/crossio/editor";
@@ -16,6 +16,10 @@ function compactLayer(layer: CrosshairLayer): CompactLayer {
     opacity: layer.opacity,
   };
 
+  if (supportsEdgeStyle(layer.type)) {
+    const cap = getEdgeStyle(layer);
+    base.cap = cap === "butt" ? "flat" : cap;
+  }
   if (layer.gradient) base.gradient = layer.gradient;
   if (layer.outlineWidth > 0) {
     base.outlineWidth = layer.outlineWidth;
@@ -36,7 +40,6 @@ function compactLayer(layer: CrosshairLayer): CompactLayer {
     case "line":
       base.length = layer.length;
       base.thickness = layer.thickness;
-      base.cap = layer.cap;
       break;
     case "dot":
       base.radius = layer.radius;
@@ -72,7 +75,6 @@ function compactLayer(layer: CrosshairLayer): CompactLayer {
       base.length = layer.length;
       base.thickness = layer.thickness;
       base.gap = layer.gap;
-      base.cap = layer.cap;
       break;
     default:
       base.size = layer.size;
@@ -225,6 +227,7 @@ export async function parseCrossioShareLink(search: string): Promise<CrosshairPr
       neonColor: "#00e5ff",
       neonBlur: 8,
       ...layer,
+      ...(layer.cap === "flat" ? { cap: "butt" } : {}),
     };
   });
   return parseProject({

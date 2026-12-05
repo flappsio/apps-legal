@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePageMotion } from "@/hooks/usePageMotion";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { CrosshairDisclaimer } from "@/components/crossio/CrosshairDisclaimer";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +8,8 @@ import { ShieldCheck, Lock, Zap } from "lucide-react";
 
 export const CrosshairAboutPage: React.FC = () => {
   const { t } = useLanguage();
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePageMotion(pageRef);
 
   const title = t("aboutPage.metaTitle");
   const description = t("aboutPage.metaDesc");
@@ -18,7 +21,7 @@ export const CrosshairAboutPage: React.FC = () => {
       desc: t("aboutPage.val1Desc"),
     },
     {
-      icon: <ShieldCheck className="w-5 h-5 text-[#00E5FF]" />,
+      icon: <ShieldCheck className="w-5 h-5 text-primary" />,
       title: t("aboutPage.val2Title"),
       desc: t("aboutPage.val2Desc"),
     },
@@ -30,7 +33,7 @@ export const CrosshairAboutPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen py-10 sm:py-16">
+    <div ref={pageRef} className="min-h-screen py-10 sm:py-16">
       <SEOHead
         title={title}
         description={description}
@@ -51,13 +54,15 @@ export const CrosshairAboutPage: React.FC = () => {
       <div className="container max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-          <Badge variant="brand" className="text-xs px-3 py-1 font-semibold">
-            {t("aboutPage.badge")}
-          </Badge>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
+          <div data-motion-intro>
+            <Badge variant="brand" className="text-xs px-3 py-1 font-semibold">
+              {t("aboutPage.badge")}
+            </Badge>
+          </div>
+          <h1 data-motion-intro data-motion-title className="text-3xl sm:text-4xl font-extrabold text-foreground tracking-tight">
             {t("aboutPage.title")}
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground">
+          <p data-motion-intro className="text-sm sm:text-base text-muted-foreground">
             {t("aboutPage.subtitle")}
           </p>
         </div>

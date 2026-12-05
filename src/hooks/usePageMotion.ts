@@ -38,7 +38,7 @@ export function usePageMotion(ref: RefObject<HTMLElement>) {
         });
       }
 
-      const pending = root.querySelectorAll<HTMLElement>("[data-motion-reveal]");
+      const pending = root.querySelectorAll<HTMLElement>("[data-motion-reveal], [data-motion-stagger]");
       if (!pending.length) return;
       const observer = new IntersectionObserver((entries) => {
         context.add(() => {
@@ -48,6 +48,23 @@ export function usePageMotion(ref: RefObject<HTMLElement>) {
             const activeElement = document.activeElement;
             const anchor = document.getElementById(window.location.hash.slice(1));
             if (target.contains(activeElement) || target.contains(anchor)) continue;
+
+            if (target.hasAttribute("data-motion-stagger")) {
+              const items = target.querySelectorAll<HTMLElement>("[data-motion-item]");
+              const targets = items.length ? items : Array.from(target.children);
+              if (targets.length) {
+                gsap.from(targets, {
+                  y: 18,
+                  opacity: 0.01,
+                  scale: 0.985,
+                  duration: 0.55,
+                  stagger: 0.06,
+                  ease: "power3.out",
+                  clearProps: "transform,opacity",
+                });
+              }
+              continue;
+            }
 
             if (target.hasAttribute("data-motion-title")) {
               revealTitle(target);

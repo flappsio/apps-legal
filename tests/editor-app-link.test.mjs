@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { createLayer, createProject, parseProject } from '../src/lib/crosshairEditor.ts';
+import { createLayer, createProject, layerSvg, parseProject } from '../src/lib/crosshairEditor.ts';
 import {
   buildCrossioAppLink,
   buildCrossioWebShareLink,
@@ -92,4 +92,30 @@ test('round-trips a web share link and rejects corrupt or oversized payloads', a
     () => parseCrossioShareLink(`?v=1&d=${'a'.repeat(MAX_APP_LINK_ENCODED_CHARS + 1)}`),
     /too large/,
   );
+});
+
+test('shares editable Android shape geometry and converts flat caps to the wire format', async () => {
+  const project = createProject('Custom geometry', [
+    { ...createLayer('rectangle'), width: 68, height: 31 },
+    { ...createLayer('brackets'), width: 80, height: 36, cornerLength: 9, cap: 'butt' },
+    { ...createLayer('star'), radius: 22, innerRadius: 8, points: 7 },
+    { ...createLayer('arc'), size: 26, gap: 75, cap: 'square' },
+  ]);
+  const appUrl = new URL(await buildCrossioAppLink(project));
+  const z = appUrl.searchParams.get('z');
+  const d = appUrl.searchParams.get('d');
+  const payload = JSON.parse((z ? gunzipSync(fromBase64Url(z)) : fromBase64Url(d)).toString('utf8'));
+  assert.equal(payload.layers[1].cap, 'flat');
+  assert.equal(payload.layers[3].cap, 'square');
+
+  const webUrl = new URL(await buildCrossioWebShareLink(project));
+  const { layers: [rectangle, brackets, star, arc] } = await parseCrossioShareLink(webUrl.search);
+  assert.deepEqual([rectangle.width, rectangle.height], [68, 31]);
+  assert.deepEqual([brackets.width, brackets.height, brackets.cornerLength, brackets.cap], [80, 36, 9, 'butt']);
+  assert.deepEqual([star.radius, star.innerRadius, star.points], [22, 8, 7]);
+  assert.deepEqual([arc.size, arc.gap, arc.cap], [26, 75, 'square']);
+  assert.match(layerSvg(brackets), /M -31 -18 H -40 V -9/);
+  assert.match(layerSvg(brackets), /stroke-linecap="butt"/);
+  assert.match(layerSvg(arc), /stroke-linecap="square"/);
+  assert.match(layerSvg(createLayer('brackets')), /stroke-linecap="butt"/);
 });
