@@ -19,7 +19,6 @@ interface Props {
   onCenterAlign: () => void;
   zoom: number | "fit";
   snap: boolean;
-  scene: string;
   label: string;
   isTr?: boolean;
   multiSelect?: boolean;
@@ -41,7 +40,6 @@ export function EditorCanvas({
   onCenterAlign,
   zoom,
   snap,
-  scene,
   label,
   isTr = true,
   multiSelect = false,
@@ -148,7 +146,7 @@ export function EditorCanvas({
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
-        <div ref={host} className={`editor-canvas editor-scene-${scene}`}>
+        <div ref={host} className="editor-canvas">
           <div className="editor-artboard" style={{ width: 256 * scale, height: 256 * scale, position: 'relative' }}>
             <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256" tabIndex={0} role="group" aria-label={label}
               onPointerDown={() => onSelect([])}

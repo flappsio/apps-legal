@@ -3,8 +3,9 @@ import { ANDROID_CROSSHAIR_SHAPES, androidCrosshairPath, isAndroidCrosshairShape
 import { useEffect, useRef, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, FileText, Home, Keyboard, Layers, MoreHorizontal, Move, PanelLeftClose, Redo2, Search, Share2, Shapes, Smartphone, Sparkles, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, FileText, Home, Keyboard, Layers, Move, PanelLeftClose, Redo2, Search, Share2, Shapes, Smartphone, Sparkles, Undo2, Copy, Crosshair, Download, Eye, EyeOff, FolderOpen, LockKeyhole, Minus, Plus, Save, Settings2, Square, Trash2, UnlockKeyhole, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useTheme } from "@/context/ThemeContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { trackEvent } from "@/lib/analytics";
 import { buildCrossioAppLink, buildCrossioWebShareLink, CROSSIO_APP_IMPORT_URL, parseCrossioShareLink } from "@/lib/crosshairAppLink";
@@ -36,7 +37,8 @@ function EditorDialog({ title, close, children }: { title: string; close: () => 
 }
 
 export default function CrosshairEditorPage() {
-  const { isTr } = useLanguage();
+  const { isTr, toggleLanguage } = useLanguage();
+  const { toggleTheme } = useTheme();
   const tx = (tr: string, en: string) => isTr ? tr : en;
   const { project, setProject, saved, ready, status, replace, saveNamed, deleteSaved, undo, redo, canUndo, canRedo } = useEditorProject();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -76,11 +78,11 @@ export default function CrosshairEditorPage() {
   };
   const [zoom, setZoom] = useState<number | "fit">("fit");
   const [snap, setSnap] = useState(true);
-  const [scene, setScene] = useState("dark");
+  const [{ scene, previousScene }, setScene] = useState({ scene: "dark", previousScene: "" });
   const activeScene = SCENES.find(option => option.id === scene);
-  const changeScene = (direction: -1 | 1) => setScene(current => {
-    const index = SCENES.findIndex(option => option.id === current);
-    return SCENES[(index + direction + SCENES.length) % SCENES.length].id;
+  const changeScene = (direction: -1 | 1) => setScene(({ scene }) => {
+    const index = SCENES.findIndex(option => option.id === scene);
+    return { scene: SCENES[(index + direction + SCENES.length) % SCENES.length].id, previousScene: scene };
   });
   const [size, setSize] = useState<256 | 512 | 1024>(512);
   const [message, setMessage] = useState("");
@@ -385,52 +387,16 @@ export default function CrosshairEditorPage() {
       jsonLd={webAppJsonLd}
     />
     <header className="editor-header">
-      <div className="editor-header-left">
-        <Link to="/crossio" className="editor-brand" aria-label={tx("Crossio ana sayfası", "Crossio home")}>
+      <Link to="/crossio" className="editor-brand" aria-label={tx("Crossio ana sayfası", "Crossio home")}>
           <ArrowLeft size={16} className="editor-brand-back-desktop" />
           <Home size={20} className="editor-brand-home-mobile" />
           <span className="editor-brand-name m-0 text-sm font-semibold leading-none">{tx("Crossio Editör", "Crossio Editor")}</span>
         </Link>
-        <div className="editor-mobile-top-history">
-          {button(tx("Geri al", "Undo"), <Undo2 size={18} />, undo, !ready || !canUndo)}
-          {button(tx("Yinele", "Redo"), <Redo2 size={18} />, redo, !ready || !canRedo)}
-        </div>
-      </div>
       <div className="editor-project-name"><input disabled={!ready} aria-label={tx("Tasarım adı", "Design name")} maxLength={80} value={project.name} onChange={e => setProject(p => ({ ...p, name: e.target.value }))} onBlur={() => { if (!project.name.trim()) setProject(p => ({ ...p, name: "Crosshair" })); }} /></div>
-      <div className="editor-header-actions">
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
-            <button type="button" className="editor-mobile-menu-trigger" disabled={!ready} aria-label={tx("Menü", "Menu")}>
-              <MoreHorizontal size={20} />
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal><DropdownMenu.Content className="editor-file-menu" align="end" sideOffset={8} collisionPadding={12}>
-            <DropdownMenu.Item onSelect={() => setConfirmation({ title: tx("Yeni tasarım oluşturulsun mu? Mevcut çalışma saklanacak.", "Create a new design? Current work will be preserved."), action: () => replaceWith(createProject(tx("Yeni tasarım", "New design"), [])) })}><Plus size={16} />{tx("Yeni tasarım", "New design")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => setShowSaved(true)}><FolderOpen size={16} />{tx("Kayıtlı tasarımlar", "Saved designs")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => fileRef.current?.click()}><FolderOpen size={16} />{tx("Proje dosyası aç", "Open project file")}</DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item onSelect={() => { if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); }}><Save size={16} />{tx("Tasarımlarıma kaydet", "Save to my designs")}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Download size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</DropdownMenu.Item>
-            <DropdownMenu.Separator />
-            <DropdownMenu.Item className="editor-menu-danger" disabled={!project.layers.length} onSelect={() => setConfirmation({ title: tx("Tuval temizlensin mi? Mevcut çalışma kayıtlı tasarımlara eklenecek.", "Clear the canvas? Current work will be added to saved designs."), action: () => replaceWith(createProject(project.name, [])) })}><Trash2 size={16} />{tx("Tuvali temizle", "Clear canvas")}</DropdownMenu.Item>
-          </DropdownMenu.Content></DropdownMenu.Portal>
-        </DropdownMenu.Root>
-        <button
-          type="button"
-          className="editor-primary editor-mobile-export-btn"
-          disabled={!ready}
-          aria-label={tx("İndir / Kullan", "Download / Use")}
-          onClick={() => setShowExport(true)}
-        >
-          <Download size={18} />
-        </button>
-      </div>
-    </header>
-    <div className="editor-toolbar">
       <div className="editor-toolbar-actions">
         <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild><button disabled={!ready}><FileText size={16} />{tx("Dosya", "File")}<ChevronDown size={14} /></button></DropdownMenu.Trigger>
-          <DropdownMenu.Portal><DropdownMenu.Content className="editor-file-menu" align="start" sideOffset={8} collisionPadding={12}>
+          <DropdownMenu.Trigger asChild><button type="button" className="editor-file-trigger" disabled={!ready} aria-label={tx("Dosya", "File")}><FileText size={16} /><span>{tx("Dosya", "File")}</span><ChevronDown size={14} /></button></DropdownMenu.Trigger>
+          <DropdownMenu.Portal><DropdownMenu.Content className="editor-file-menu" align="end" sideOffset={8} collisionPadding={12}>
             <DropdownMenu.Item onSelect={() => setConfirmation({ title: tx("Yeni tasarım oluşturulsun mu? Mevcut çalışma saklanacak.", "Create a new design? Current work will be preserved."), action: () => replaceWith(createProject(tx("Yeni tasarım", "New design"), [])) })}><Plus size={16} />{tx("Yeni tasarım", "New design")}</DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => setShowSaved(true)}><FolderOpen size={16} />{tx("Kayıtlı tasarımlar", "Saved designs")}</DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => fileRef.current?.click()}><FolderOpen size={16} />{tx("Proje dosyası aç", "Open project file")}</DropdownMenu.Item>
@@ -440,6 +406,9 @@ export default function CrosshairEditorPage() {
             <DropdownMenu.Item onSelect={() => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`)}><Download size={16} />{tx("Düzenlenebilir proje indir", "Download editable project")}</DropdownMenu.Item>
             <DropdownMenu.Item onSelect={() => setShowShortcuts(true)}><Keyboard size={16} />{tx("Klavye kısayolları", "Keyboard shortcuts")}</DropdownMenu.Item>
             <DropdownMenu.Separator />
+            <DropdownMenu.Item onSelect={toggleLanguage}>{tx("Switch to English", "Türkçeye geç")}</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={toggleTheme}>{tx("Temayı değiştir", "Change theme")}</DropdownMenu.Item>
+            <DropdownMenu.Separator />
             <DropdownMenu.Item className="editor-menu-danger" disabled={!project.layers.length} onSelect={() => setConfirmation({ title: tx("Tuval temizlensin mi? Mevcut çalışma kayıtlı tasarımlara eklenecek.", "Clear the canvas? Current work will be added to saved designs."), action: () => replaceWith(createProject(project.name, [])) })}><Trash2 size={16} />{tx("Tuvali temizle", "Clear canvas")}</DropdownMenu.Item>
           </DropdownMenu.Content></DropdownMenu.Portal>
         </DropdownMenu.Root>
@@ -447,12 +416,12 @@ export default function CrosshairEditorPage() {
           {button(tx("Geri al (⌘ / Ctrl Z)", "Undo (⌘ / Ctrl Z)"), <Undo2 size={16} />, undo, !ready || !canUndo)}
           {button(tx("Yinele (⌘ / Ctrl Shift Z)", "Redo (⌘ / Ctrl Shift Z)"), <Redo2 size={16} />, redo, !ready || !canRedo)}
         </div>
-        <button className="editor-help-button" onClick={() => setShowShortcuts(true)}><Keyboard size={16} /><span>{tx("Kısayollar", "Shortcuts")}</span></button>
+        <button type="button" className="editor-primary editor-export-trigger" disabled={!ready}
+          aria-label={tx("İndir / Kullan", "Download / Use")} onClick={() => setShowExport(true)}>
+          <Download size={16} /><span>{tx("İndir / Kullan", "Download / Use")}</span>
+        </button>
       </div>
-      <div className="editor-toolbar-actions">
-        <button className="editor-primary" disabled={!ready} onClick={() => setShowExport(true)}><Download size={16} />{tx("İndir / Kullan", "Download / Use")}</button>
-      </div>
-    </div>
+    </header>
     <input ref={fileRef} type="file" accept=".json,.crossio.json,application/json" hidden onChange={async e => {
       const file = e.target.files?.[0]; e.target.value = "";
       if (!file) return;
@@ -601,7 +570,9 @@ export default function CrosshairEditorPage() {
             {button(tx("Seçimi kaldır", "Deselect"), <X size={16} />, () => setSelectedIds([]))}
           </> : <span className="editor-context-hint">{tx("Bir şekil ekle veya düzenlemek için tuvalden seç.", "Add a shape or select one on the canvas to edit.")}</span>}
         </div>
-        <div ref={stageContainerRef} style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex', overflow: 'hidden' }}>
+        <div ref={stageContainerRef} className="editor-stage-preview">
+          {previousScene && <div aria-hidden="true" className={`editor-scene-layer editor-scene-${previousScene}`} />}
+          <div key={scene} aria-hidden="true" className={`editor-scene-layer editor-scene-${scene}${previousScene ? " editor-scene-enter" : ""}`} />
           <EditorCanvas
             project={project}
             selectedIds={selectedIds}
@@ -619,7 +590,6 @@ export default function CrosshairEditorPage() {
             onCenterAlign={() => selected && !selected.locked && update({ x: 0, y: 0 })}
             zoom={zoom}
             snap={snap}
-            scene={scene}
             label={tx("Crosshair tuvali. Taşımak için sürükleyin veya ok tuşlarını kullanın.", "Crosshair canvas. Drag or use arrow keys to move.")}
             isTr={isTr}
           />
