@@ -199,16 +199,23 @@ async function shortenCrossioShareLink(longLink: string): Promise<string> {
   if (!payload) return longLink;
 
   const key = `${encoding}:${payload}`;
-  if (lastShortLink?.payload !== key) {
-    const code = import("./crosshairShareStore.ts").then(store => store.saveSharePayload(encoding, payload));
-    lastShortLink = { payload: key, code };
-  }
-  const { code } = lastShortLink;
   try {
+    const store = await import("./crosshairShareStore.ts");
+    const cached = lastShortLink;
+    let code: Promise<string>;
+    if (cached?.payload === key) {
+      if (!(await store.isShortLinkSharingEnabled())) return longLink;
+      code = cached.code;
+    } else {
+      code = store.saveSharePayload(encoding, payload);
+      lastShortLink = { payload: key, code };
+      void code.catch(() => {
+        if (lastShortLink?.code === code) lastShortLink = undefined;
+      });
+    }
     url.search = new URLSearchParams({ s: await code }).toString();
     return url.toString();
   } catch {
-    if (lastShortLink?.code === code) lastShortLink = undefined;
     return longLink;
   }
 }

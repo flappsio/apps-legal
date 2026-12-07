@@ -28,6 +28,11 @@ async function getUser(): Promise<User> {
   return withTimeout(signIn);
 }
 
+export async function isShortLinkSharingEnabled(): Promise<boolean> {
+  const settings = await withTimeout(getDoc(doc(db, "Config", "ConfigParams")));
+  return settings.data()?.crosshairShortLinksEnabled !== false;
+}
+
 export async function saveSharePayload(encoding: "z" | "d", payload: string): Promise<string> {
   const user = await getUser();
   const bytes = crypto.getRandomValues(new Uint8Array(9));
