@@ -7,3 +7,19 @@ premium-frontend-design
 .cursor
 .codex
 docs/*
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.AppleDB
+.AppleDesktop
+.LSOverride
+._*
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+.DocumentRevisions-V100/
+.TemporaryItems/
+.VolumeIcon.icns
+.apdisk

@@ -60,6 +60,16 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/crossio/gallery" className="hover:text-primary transition-colors">
+                  {t("common.gallery")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/crossio/pro-crosshairs" className="hover:text-primary transition-colors">
+                  {t("common.proCrosshairs", { defaultValue: "Pro Crosshair Profilleri" })}
+                </Link>
+              </li>
+              <li>
                 <Link to="/crossio/crosshair-overlay-android" className="hover:text-primary transition-colors">
                   {t("overlayPage.navTitle")}
                 </Link>

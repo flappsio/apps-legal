@@ -24,6 +24,8 @@ import { CrosshairChangelogPage } from "@/pages/crossio/CrosshairChangelogPage";
 import { CrosshairImportPage } from "@/pages/crossio/CrosshairImportPage";
 
 const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPage"));
+const CrosshairGalleryPage = lazy(() => import("@/pages/crossio/CrosshairGalleryPage"));
+const CrosshairProProfilesPage = lazy(() => import("@/pages/crossio/CrosshairProProfilesPage"));
 const ModelPreviewPage = lazy(() => import("@/pages/ModelPreviewPage"));
 
 export const App: React.FC = () => {
@@ -58,6 +60,8 @@ export const App: React.FC = () => {
           <Route path="/" element={<HomePage />} />
           <Route path="/crossio" element={<CrosshairLandingPage />} />
           <Route path="/crossio/editor" element={<Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}><CrosshairEditorPage /></Suspense>} />
+          <Route path="/crossio/gallery" element={<Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}><CrosshairGalleryPage /></Suspense>} />
+          <Route path="/crossio/pro-crosshairs" element={<Suspense fallback={<div className="min-h-screen bg-background" aria-busy="true" />}><CrosshairProProfilesPage /></Suspense>} />
           <Route path="/crossio/import" element={<CrosshairImportPage />} />
           <Route path="/crossio/how-to-use" element={<CrosshairHowToUsePage />} />
           <Route path="/crossio/faq" element={<CrosshairFAQPage />} />

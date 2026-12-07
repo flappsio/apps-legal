@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCrosshairState, CrosshairShape } from "@/context/CrosshairStateContext";
 import { Button } from "@/components/ui/button";
@@ -202,7 +203,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 export const CrosshairGallerySection: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, isTr } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -495,6 +496,15 @@ export const CrosshairGallerySection: React.FC = () => {
               </TiltCard>
             );
           })}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Button asChild size="lg" variant="outline" className="min-h-11 gap-2 rounded-xl px-6 font-semibold">
+            <Link to="/crossio/gallery">
+              <span>{isTr ? "Tüm 304 Hazır Crosshair’ı Keşfet" : "Browse All 304 Ready-Made Crosshairs"}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>

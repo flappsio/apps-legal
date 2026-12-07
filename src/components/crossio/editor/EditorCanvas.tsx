@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, LockKeyhole, MoreHorizontal, Trash2, UnlockKeyhole, Layers, ArrowUp, ArrowDown, ChevronsUp, ChevronsDown, Crosshair } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as ContextMenu from "@radix-ui/react-context-menu";
-import { CrosshairLayer, CrosshairProject, layerBounds, layerSvg, moveLayerPositions } from "@/lib/crosshairEditor";
+import { CrosshairLayer, CrosshairProject, layerBounds, layerSvg, moveLayerPositions, snapLayerDrag, type SnapGuide } from "@/lib/crosshairEditor";
 
 interface Props {
   project: CrosshairProject;
@@ -17,11 +17,12 @@ interface Props {
   onReorder: (direction: -1 | 1) => void;
   onMoveTo: (target: "front" | "back") => void;
   onCenterAlign: () => void;
+  canBringForward: boolean;
+  canSendBackward: boolean;
   zoom: number | "fit";
   snap: boolean;
   label: string;
   isTr?: boolean;
-  multiSelect?: boolean;
   onFitChange?: (value: number) => void;
 }
 
@@ -38,11 +39,12 @@ export function EditorCanvas({
   onReorder,
   onMoveTo,
   onCenterAlign,
+  canBringForward,
+  canSendBackward,
   zoom,
   snap,
   label,
   isTr = true,
-  multiSelect = false,
   onFitChange,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -52,11 +54,14 @@ export function EditorCanvas({
     startX: number;
     startY: number;
     matrix: DOMMatrix;
-    layers: { id: string; x: number; y: number }[];
-    deselectOnClick?: string;
+    layers: CrosshairLayer[];
+    others: CrosshairLayer[];
+    deselectOnClick?: string[];
     moved: boolean;
   } | null>(null);
   const [fit, setFit] = useState(1);
+  const [guides, setGuides] = useState<SnapGuide[]>([]);
+  const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     const element = host.current;
@@ -68,23 +73,29 @@ export function EditorCanvas({
 
   useEffect(() => { onFitChange?.(fit); }, [fit, onFitChange]);
 
+  const groupIds = (layer: CrosshairLayer) => layer.groupId
+    ? project.layers.filter(item => item.groupId === layer.groupId).map(item => item.id)
+    : [layer.id];
+
   const start = (e: React.PointerEvent<SVGGElement>, layer: CrosshairLayer) => {
     if (e.button !== 0 || drag.current) return;
     e.stopPropagation();
 
-    const additive = multiSelect || e.shiftKey || e.metaKey || e.ctrlKey;
+    const additive = e.shiftKey || e.metaKey || e.ctrlKey;
+    const ids = groupIds(layer);
     const alreadySelected = selectedIds.includes(layer.id);
-    const nextIds = alreadySelected ? selectedIds : additive ? [...selectedIds, layer.id] :
-      layer.groupId ? project.layers.filter(item => item.groupId === layer.groupId).map(item => item.id) : [layer.id];
-    const deselectOnClick = additive && alreadySelected ? layer.id : undefined;
+    const nextIds = alreadySelected ? selectedIds : additive ? [...new Set([...selectedIds, ...ids])] : ids;
+    const deselectOnClick = additive && alreadySelected
+      ? ids.every(id => selectedIds.includes(id)) ? ids : [layer.id]
+      : undefined;
 
     const canvas = svg.current;
     const matrix = canvas?.getScreenCTM()?.inverse();
     if (!alreadySelected) onSelect(nextIds);
     canvas?.focus({ preventScroll: true });
-    const activeLayers = project.layers
-      .filter(l => nextIds.includes(l.id) && !l.locked)
-      .map(l => ({ id: l.id, x: l.x, y: l.y }));
+    const activeLayers = project.layers.filter(l => nextIds.includes(l.id) && !l.locked);
+    const activeIds = new Set(activeLayers.map(l => l.id));
+    const otherLayers = project.layers.filter(l => l.visible && !activeIds.has(l.id));
     if (!canvas || !matrix || (layer.locked && !deselectOnClick)) return;
 
     drag.current = {
@@ -93,11 +104,14 @@ export function EditorCanvas({
       startY: e.clientY,
       matrix,
       layers: layer.locked ? [] : activeLayers,
+      others: otherLayers,
       deselectOnClick,
       moved: false,
     };
     canvas.setPointerCapture(e.pointerId);
   };
+
+  const scale = zoom === "fit" ? fit : zoom;
 
   const move = (e: React.PointerEvent<SVGSVGElement>, final: boolean) => {
     const current = drag.current;
@@ -105,13 +119,28 @@ export function EditorCanvas({
     const dx = e.clientX - current.startX;
     const dy = e.clientY - current.startY;
     current.moved ||= Math.hypot(dx, dy) >= 3;
-    if (final) drag.current = null;
+    if (final) {
+      drag.current = null;
+      setGuides([]);
+      setDragging(false);
+    }
     if (current.moved && current.layers.length) {
+      if (!final) setDragging(true);
       // Keep the gesture in its original coordinate space if the inspector opens.
       const { a, b, c, d } = current.matrix;
-      onMove(moveLayerPositions(current.layers, a * dx + c * dy, b * dx + d * dy, snap), final);
+      const threshold = Math.max(2, Math.min(6, 6 / scale));
+      const { moves, guides: nextGuides } = snapLayerDrag(
+        current.layers,
+        current.others,
+        a * dx + c * dy,
+        b * dx + d * dy,
+        snap,
+        threshold,
+      );
+      if (!final) setGuides(nextGuides);
+      onMove(moves, final);
     } else if (final && !current.moved && current.deselectOnClick) {
-      onSelect(selectedIds.filter(id => id !== current.deselectOnClick));
+      onSelect(selectedIds.filter(id => !current.deselectOnClick?.includes(id)));
     }
   };
 
@@ -119,11 +148,13 @@ export function EditorCanvas({
     if (drag.current?.pointer !== e.pointerId) return;
     if (drag.current.moved && drag.current.layers.length) onMove([], true);
     drag.current = null;
+    setGuides([]);
+    setDragging(false);
   };
-  const scale = zoom === "fit" ? fit : zoom;
 
   // Selected layers calculation for collective bounding box
-  const selectedLayers = project.layers.filter(l => selectedIds.includes(l.id) && l.visible);
+  const selection = project.layers.filter(layer => selectedIds.includes(layer.id));
+  const selectedLayers = selection.filter(layer => layer.visible);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const layer of selectedLayers) {
     const b = layerBounds(layer);
@@ -143,17 +174,18 @@ export function EditorCanvas({
   const isPopoverBelow = rawPopoverY < 48;
   const popoverY = isPopoverBelow && hasSelection ? (128 + maxY) * scale + 14 : rawPopoverY;
 
-  const allLocked = selectedLayers.length > 0 && selectedLayers.every(l => l.locked);
-  const canEditAll = selectedLayers.every(layer => !layer.locked);
-  const canArrange = selectedLayers.length === 1 && canEditAll;
-  const canGroup = selectedLayers.length >= 2 && canEditAll;
-  const canUngroup = canEditAll && selectedLayers.some(l => l.groupId);
+  const allLocked = selection.length > 0 && selection.every(layer => layer.locked);
+  const canEditAll = selection.every(layer => !layer.locked);
+  const firstGroupId = selection[0]?.groupId;
+  const alreadySingleGroup = Boolean(firstGroupId) && selection.every(layer => layer.groupId === firstGroupId);
+  const canGroup = selection.length >= 2 && canEditAll && !alreadySingleGroup;
+  const canUngroup = canEditAll && selection.some(layer => layer.groupId);
 
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger asChild>
         <div ref={host} className="editor-canvas">
-          <div className="editor-artboard" style={{ width: 256 * scale, height: 256 * scale, position: 'relative' }}>
+          <div className="editor-artboard" data-dragging={dragging || undefined} style={{ width: 256 * scale, height: 256 * scale, position: 'relative' }}>
             <svg ref={svg} xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256" tabIndex={0} role="group" aria-label={label}
               onPointerDown={e => { if (e.button === 0 && e.target === e.currentTarget && !drag.current) onSelect([]); }}
               onPointerMove={e => move(e, false)}
@@ -178,13 +210,40 @@ export function EditorCanvas({
                 <g key={layer.id} transform={`translate(${layer.x} ${layer.y}) rotate(${layer.rotation})`}
                   onPointerDown={e => start(e, layer)}
                   onContextMenu={() => {
-                    if (!selectedIds.includes(layer.id)) onSelect([layer.id]);
+                    if (!selectedIds.includes(layer.id)) onSelect(groupIds(layer));
                   }}
                   style={{ cursor: layer.locked ? "default" : "move" }}>
                   <g pointerEvents="none" dangerouslySetInnerHTML={{ __html: layerSvg(layer) }} />
                   <rect {...layerBounds(layer)} fill="transparent" stroke="transparent" strokeWidth={8 / scale} pointerEvents="all" />
                 </g>
               ))}
+
+              {/* Smart Snap Alignment Guides */}
+              {guides.length > 0 && (
+                <g pointerEvents="none" className="editor-snap-guides">
+                  {guides.map((guide, index) => (
+                    guide.axis === "x" ? (
+                      <line
+                        key={`x-${index}`}
+                        x1={guide.position} y1={guide.from}
+                        x2={guide.position} y2={guide.to}
+                        stroke="#ec4899"
+                        strokeWidth={(guide.kind === "center" ? 1.25 : 1) / scale}
+                        strokeDasharray={guide.kind === "layer" ? `${3 / scale} ${2 / scale}` : undefined}
+                      />
+                    ) : (
+                      <line
+                        key={`y-${index}`}
+                        x1={guide.from} y1={guide.position}
+                        x2={guide.to} y2={guide.position}
+                        stroke="#ec4899"
+                        strokeWidth={(guide.kind === "center" ? 1.25 : 1) / scale}
+                        strokeDasharray={guide.kind === "layer" ? `${3 / scale} ${2 / scale}` : undefined}
+                      />
+                    )
+                  ))}
+                </g>
+              )}
 
               {/* Collective Selection Bounding Box with Corner Dots (Canva Style) */}
               {hasSelection && (
@@ -254,26 +313,26 @@ export function EditorCanvas({
                         <span>{isTr ? "Çoğalt" : "Duplicate"}</span>
                         <small>Ctrl+D</small>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onCenterAlign()}>
+                      <DropdownMenu.Item disabled={allLocked} className="canva-menu-item" onSelect={() => onCenterAlign()}>
                         <Crosshair size={14} />
                         <span>{isTr ? "Merkeze Hizala" : "Center on Canvas"}</span>
                       </DropdownMenu.Item>
 
                       <DropdownMenu.Separator className="canva-menu-separator" />
 
-                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
+                      <DropdownMenu.Item disabled={!canBringForward} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
                         <ChevronsUp size={14} />
                         <span>{isTr ? "En öne getir" : "Bring to Front"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(1)}>
+                      <DropdownMenu.Item disabled={!canBringForward} className="canva-menu-item" onSelect={() => onReorder(1)}>
                         <ArrowUp size={14} />
                         <span>{isTr ? "Bir öne getir" : "Bring Forward"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(-1)}>
+                      <DropdownMenu.Item disabled={!canSendBackward} className="canva-menu-item" onSelect={() => onReorder(-1)}>
                         <ArrowDown size={14} />
                         <span>{isTr ? "Bir arkaya gönder" : "Send Backward"}</span>
                       </DropdownMenu.Item>
-                      <DropdownMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
+                      <DropdownMenu.Item disabled={!canSendBackward} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
                         <ChevronsDown size={14} />
                         <span>{isTr ? "En arkaya gönder" : "Send to Back"}</span>
                       </DropdownMenu.Item>
@@ -330,26 +389,26 @@ export function EditorCanvas({
                 <span>{isTr ? "Çoğalt" : "Duplicate"}</span>
                 <small>Ctrl+D</small>
               </ContextMenu.Item>
-              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onCenterAlign()}>
+              <ContextMenu.Item disabled={allLocked} className="canva-menu-item" onSelect={() => onCenterAlign()}>
                 <Crosshair size={14} />
                 <span>{isTr ? "Merkeze Hizala" : "Center on Canvas"}</span>
               </ContextMenu.Item>
 
               <ContextMenu.Separator className="canva-menu-separator" />
 
-              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
+              <ContextMenu.Item disabled={!canBringForward} className="canva-menu-item" onSelect={() => onMoveTo("front")}>
                 <ChevronsUp size={14} />
                 <span>{isTr ? "En öne getir" : "Bring to Front"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(1)}>
+              <ContextMenu.Item disabled={!canBringForward} className="canva-menu-item" onSelect={() => onReorder(1)}>
                 <ArrowUp size={14} />
                 <span>{isTr ? "Bir öne getir" : "Bring Forward"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onReorder(-1)}>
+              <ContextMenu.Item disabled={!canSendBackward} className="canva-menu-item" onSelect={() => onReorder(-1)}>
                 <ArrowDown size={14} />
                 <span>{isTr ? "Bir arkaya gönder" : "Send Backward"}</span>
               </ContextMenu.Item>
-              <ContextMenu.Item disabled={!canArrange} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
+              <ContextMenu.Item disabled={!canSendBackward} className="canva-menu-item" onSelect={() => onMoveTo("back")}>
                 <ChevronsDown size={14} />
                 <span>{isTr ? "En arkaya gönder" : "Send to Back"}</span>
               </ContextMenu.Item>

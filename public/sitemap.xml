@@ -22,6 +22,48 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/editor"/>
   </url>
 
+  <!-- Crossio 300+ Ready-Made Crosshair Gallery -->
+  <url>
+    <loc>https://flappsio.com/crossio/gallery</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/gallery"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/gallery?lang=en</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/gallery"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/gallery?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/gallery"/>
+  </url>
+
+  <!-- Crossio 53 Pro FPS & Valorant-Style Crosshair Profiles -->
+  <url>
+    <loc>https://flappsio.com/crossio/pro-crosshairs</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/pro-crosshairs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/pro-crosshairs?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/pro-crosshairs"/>
+  </url>
+
+  <url>
+    <loc>https://flappsio.com/crossio/pro-crosshairs?lang=en</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://flappsio.com/crossio/pro-crosshairs"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://flappsio.com/crossio/pro-crosshairs?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://flappsio.com/crossio/pro-crosshairs"/>
+  </url>
+
   <!-- 1. Crossio Main Landing Showcase -->
   <url>
     <loc>https://flappsio.com/crossio</loc>

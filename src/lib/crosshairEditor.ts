@@ -102,6 +102,181 @@ export function createLayer(type: CrosshairLayer["type"], name: string, color = 
   }
 }
 
+export interface SnapGuide {
+  axis: "x" | "y";
+  position: number;
+  from: number;
+  to: number;
+  kind: "center" | "layer";
+}
+
+function layerVisualBox(layer: CrosshairLayer, dx = 0, dy = 0) {
+  const pad = layer.outlineWidth + ("thickness" in layer ? layer.thickness / 2 : 0);
+  let width = 0;
+  let height = 0;
+  switch (layer.type) {
+    case "line":
+      width = layer.length;
+      height = layer.thickness;
+      break;
+    case "rectangle":
+    case "brackets":
+      width = layer.width;
+      height = layer.height;
+      break;
+    case "dot":
+    case "ring":
+    case "triangle":
+      width = layer.radius * 2;
+      height = layer.radius * 2;
+      break;
+    case "star":
+      width = height = Math.max(layer.radius, layer.innerRadius) * 2;
+      break;
+    case "diamond":
+      width = layer.size * 2;
+      height = layer.size * 2;
+      break;
+    case "cross":
+    case "t": {
+      const span = (layer.gap + layer.length) * 2;
+      width = span;
+      height = span;
+      break;
+    }
+    default:
+      width = height = 2 * (layer.type === "crosshair" || layer.type === "milDot" ? Math.max(layer.size, layer.gap) : layer.size);
+  }
+  const hw = width / 2 + pad;
+  const hh = height / 2 + pad;
+  const angle = (layer.rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  const halfW = hw * cos + hh * sin;
+  const halfH = hw * sin + hh * cos;
+  const cx = layer.x + dx;
+  const cy = layer.y + dy;
+  return { minX: cx - halfW, midX: cx, maxX: cx + halfW, minY: cy - halfH, midY: cy, maxY: cy + halfH };
+}
+
+function groupVisualBox(layers: readonly CrosshairLayer[], dx = 0, dy = 0) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const layer of layers) {
+    const b = layerVisualBox(layer, dx, dy);
+    if (b.minX < minX) minX = b.minX;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.minY < minY) minY = b.minY;
+    if (b.maxY > maxY) maxY = b.maxY;
+  }
+  return { minX, midX: (minX + maxX) / 2, maxX, minY, midY: (minY + maxY) / 2, maxY };
+}
+
+export function snapLayerDrag(
+  movingLayers: readonly CrosshairLayer[],
+  otherLayers: readonly CrosshairLayer[],
+  dx: number,
+  dy: number,
+  snap: boolean,
+  threshold = 4,
+): { moves: { id: string; x: number; y: number }[]; guides: SnapGuide[] } {
+  if (movingLayers.length === 0) return { moves: [], guides: [] };
+  if (!snap) return { moves: moveLayerPositions(movingLayers, dx, dy, false), guides: [] };
+
+  const half = PROJECT_SIZE / 2;
+  const xs = movingLayers.map(l => l.x);
+  const ys = movingLayers.map(l => l.y);
+  const minDx = -half - Math.min(...xs);
+  const maxDx = half - Math.max(...xs);
+  const minDy = -half - Math.min(...ys);
+  const maxDy = half - Math.max(...ys);
+
+  const rawDx = clamp(dx, minDx, maxDx);
+  const rawDy = clamp(dy, minDy, maxDy);
+  const movingBox = groupVisualBox(movingLayers, rawDx, rawDy);
+  const otherBoxes = otherLayers.filter(l => l.visible).map(l => layerVisualBox(l));
+
+  type Target = { value: number; kind: "center" | "layer"; priority: number; otherMin?: number; otherMax?: number };
+  const xTargets: Target[] = [
+    { value: 0, kind: "center", priority: 0 },
+    { value: -half, kind: "center", priority: 1 },
+    { value: half, kind: "center", priority: 1 },
+  ];
+  const yTargets: Target[] = [
+    { value: 0, kind: "center", priority: 0 },
+    { value: -half, kind: "center", priority: 1 },
+    { value: half, kind: "center", priority: 1 },
+  ];
+  for (const box of otherBoxes) {
+    xTargets.push(
+      { value: box.midX, kind: "layer", priority: 1, otherMin: box.minY, otherMax: box.maxY },
+      { value: box.minX, kind: "layer", priority: 2, otherMin: box.minY, otherMax: box.maxY },
+      { value: box.maxX, kind: "layer", priority: 2, otherMin: box.minY, otherMax: box.maxY },
+    );
+    yTargets.push(
+      { value: box.midY, kind: "layer", priority: 1, otherMin: box.minX, otherMax: box.maxX },
+      { value: box.minY, kind: "layer", priority: 2, otherMin: box.minX, otherMax: box.maxX },
+      { value: box.maxY, kind: "layer", priority: 2, otherMin: box.minX, otherMax: box.maxX },
+    );
+  }
+
+  const findBest = (anchors: number[], targets: Target[], raw: number, minAllowed: number, maxAllowed: number) => {
+    let best: { diff: number; dist: number; target: Target } | null = null;
+    for (const anchor of anchors) {
+      for (const target of targets) {
+        const diff = target.value - anchor;
+        const dist = Math.abs(diff);
+        if (dist > threshold) continue;
+        const candidate = raw + diff;
+        if (candidate < minAllowed - 1e-6 || candidate > maxAllowed + 1e-6) continue;
+        if (!best || dist < best.dist - 1e-6 || (Math.abs(dist - best.dist) <= 1e-6 && target.priority < best.target.priority)) {
+          best = { diff, dist, target };
+        }
+      }
+    }
+    return best;
+  };
+
+  const bestX = findBest([movingBox.midX, movingBox.minX, movingBox.maxX], xTargets, rawDx, minDx, maxDx);
+  const bestY = findBest([movingBox.midY, movingBox.minY, movingBox.maxY], yTargets, rawDy, minDy, maxDy);
+
+  const normalize = (v: number) => {
+    const rounded = Math.round(v * 100) / 100;
+    return Object.is(rounded, -0) ? 0 : rounded;
+  };
+  const finalDx = bestX ? clamp(normalize(rawDx + bestX.diff), minDx, maxDx) : clamp(Math.round(rawDx), minDx, maxDx);
+  const finalDy = bestY ? clamp(normalize(rawDy + bestY.diff), minDy, maxDy) : clamp(Math.round(rawDy), minDy, maxDy);
+  const finalBox = groupVisualBox(movingLayers, finalDx, finalDy);
+
+  const guides: SnapGuide[] = [];
+  if (bestX) {
+    guides.push({
+      axis: "x",
+      position: bestX.target.value,
+      from: bestX.target.kind === "center" ? -half : Math.min(finalBox.minY, bestX.target.otherMin ?? finalBox.minY),
+      to: bestX.target.kind === "center" ? half : Math.max(finalBox.maxY, bestX.target.otherMax ?? finalBox.maxY),
+      kind: bestX.target.kind,
+    });
+  }
+  if (bestY) {
+    guides.push({
+      axis: "y",
+      position: bestY.target.value,
+      from: bestY.target.kind === "center" ? -half : Math.min(finalBox.minX, bestY.target.otherMin ?? finalBox.minX),
+      to: bestY.target.kind === "center" ? half : Math.max(finalBox.maxX, bestY.target.otherMax ?? finalBox.maxX),
+      kind: bestY.target.kind,
+    });
+  }
+
+  return {
+    moves: movingLayers.map(layer => ({
+      id: layer.id,
+      x: normalize(layer.x + finalDx),
+      y: normalize(layer.y + finalDy),
+    })),
+    guides,
+  };
+}
+
 export function moveLayerPositions(
   layers: readonly Pick<CrosshairLayer, "id" | "x" | "y">[],
   dx: number,
@@ -140,25 +315,49 @@ export function createProject(name = "Crosshair", layers = createElements("cross
   return { version: 1, id: uid(), name, width: 256, height: 256, layers };
 }
 
+export function updateLayers(
+  project: CrosshairProject,
+  ids: readonly string[],
+  patch: Partial<CrosshairLayer> | ((layer: CrosshairLayer) => Partial<CrosshairLayer>),
+): CrosshairProject {
+  const selected = new Set(ids);
+  return {
+    ...project,
+    layers: project.layers.map(layer => selected.has(layer.id) && !layer.locked
+      ? { ...layer, ...(typeof patch === "function" ? patch(layer) : patch), id: layer.id, type: layer.type } as CrosshairLayer
+      : layer),
+  };
+}
+
 export function updateLayer(project: CrosshairProject, id: string, patch: Partial<CrosshairLayer>): CrosshairProject {
-  return { ...project, layers: project.layers.map(layer => layer.id === id && !layer.locked ? { ...layer, ...patch, id: layer.id, type: layer.type } as CrosshairLayer : layer) };
+  return updateLayers(project, [id], patch);
+}
+export function arrangeLayers(project: CrosshairProject, ids: readonly string[], action: -1 | 1 | "front" | "back"): CrosshairProject {
+  const selected = new Set(ids);
+  const isMoving = (layer: CrosshairLayer) => selected.has(layer.id) && !layer.locked;
+  if (action === "front" || action === "back") {
+    const moving = project.layers.filter(isMoving);
+    if (!moving.length) return project;
+    const others = project.layers.filter(layer => !isMoving(layer));
+    return { ...project, layers: action === "front" ? [...others, ...moving] : [...moving, ...others] };
+  }
+
+  // Walk in the direction opposite to the swaps so each selected layer moves only one step.
+  const layers = [...project.layers];
+  let changed = false;
+  for (let index = action === 1 ? layers.length - 2 : 1; index >= 0 && index < layers.length; index -= action) {
+    const next = index + action;
+    if (!isMoving(layers[index]) || isMoving(layers[next])) continue;
+    [layers[index], layers[next]] = [layers[next], layers[index]];
+    changed = true;
+  }
+  return changed ? { ...project, layers } : project;
 }
 export function reorderLayer(project: CrosshairProject, id: string, direction: -1 | 1): CrosshairProject {
-  const index = project.layers.findIndex(layer => layer.id === id);
-  const next = index + direction;
-  if (index < 0 || next < 0 || next >= project.layers.length || project.layers[index].locked) return project;
-  const layers = [...project.layers];
-  [layers[index], layers[next]] = [layers[next], layers[index]];
-  return { ...project, layers };
+  return arrangeLayers(project, [id], direction);
 }
 export function moveLayerTo(project: CrosshairProject, id: string, target: "front" | "back"): CrosshairProject {
-  const index = project.layers.findIndex(layer => layer.id === id);
-  if (index < 0 || project.layers[index].locked) return project;
-  const layers = [...project.layers];
-  const [layer] = layers.splice(index, 1);
-  if (target === "front") layers.push(layer);
-  else layers.unshift(layer);
-  return { ...project, layers };
+  return arrangeLayers(project, [id], target);
 }
 export function duplicateLayer(project: CrosshairProject, id: string): CrosshairProject {
   const index = project.layers.findIndex(layer => layer.id === id);

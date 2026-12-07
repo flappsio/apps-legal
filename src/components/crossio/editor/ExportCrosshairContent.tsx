@@ -69,9 +69,9 @@ export function ExportCrosshairContent({
         }
 
         const dataUrl = await QRCode.toDataURL(url, {
-          errorCorrectionLevel: url.length > 260 ? "L" : "M",
-          margin: 1,
-          width: 288,
+          errorCorrectionLevel: url.length > 220 ? "L" : "M",
+          margin: 2,
+          width: 440,
           color: { dark: "#12131a", light: "#ffffff" },
         });
         if (!active) return;
@@ -128,6 +128,10 @@ export function ExportCrosshairContent({
     <div className="editor-export-sections">
       <section className="editor-export-card editor-export-android" aria-label={tx("Android'e aktar", "Transfer to Android")}>
         <div className="editor-export-android-body">
+          <div className="editor-export-section-title">{tx("Crossio’da aç (Android)", "Open in Crossio (Android)")}</div>
+          <p className="editor-hint">
+            {tx("QR kodu telefonunla okut veya bağlantıyı kopyalayıp uygulamada aç.", "Scan the QR code with your phone or copy the link to open in the app.")}
+          </p>
           <div className="editor-export-app-actions">
             <button
               type="button"
@@ -145,7 +149,7 @@ export function ExportCrosshairContent({
               onClick={handleCopyLink}
             >
               {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-              {copied ? tx("Kopyalandı", "Copied") : tx("Linki kopyala", "Copy link")}
+              {copied ? tx("Kopyalandı", "Copied") : tx("Uygulama linkini kopyala", "Copy app link")}
             </button>
           </div>
 
@@ -164,19 +168,19 @@ export function ExportCrosshairContent({
           <div className="editor-export-qr-box">
             {qrLoading ? (
               <div className="editor-export-qr-placeholder" aria-busy="true">
-                <QrCode size={28} aria-hidden="true" />
+                <QrCode size={32} aria-hidden="true" />
               </div>
             ) : qrDataUrl ? (
               <img
                 src={qrDataUrl}
                 alt={tx("Tasarımı Android Crossio editöründe açmak için QR kod", "QR code to open this design in the Crossio Android editor")}
-                width={136}
-                height={136}
+                width={200}
+                height={200}
                 className="editor-export-qr-img"
               />
             ) : (
               <div className="editor-export-qr-placeholder">
-                <QrCode size={24} aria-hidden="true" />
+                <QrCode size={28} aria-hidden="true" />
                 <span>
                   {!hasVisibleLayers
                     ? tx("Görünür şekil ekleyin", "Add a visible shape")
@@ -187,7 +191,7 @@ export function ExportCrosshairContent({
               </div>
             )}
           </div>
-          <figcaption>{tx("Başka bir telefondan okut", "Scan with another phone")}</figcaption>
+          <figcaption>{tx("Telefon kamerasıyla okut", "Scan with phone camera")}</figcaption>
         </figure>
       </section>
 
@@ -219,15 +223,14 @@ export function ExportCrosshairContent({
         </div>
         <button
           type="button"
-          className="editor-secondary-btn editor-export-btn"
-          style={{ width: "100%", marginTop: 8 }}
+          className="editor-secondary-btn editor-export-btn editor-export-full editor-export-share-btn"
           disabled={exporting || !hasVisibleLayers}
           onClick={handleCopyWebShareLink}
         >
           {webShareCopied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
           {webShareCopied
-            ? tx("Paylaşım linki kopyalandı", "Share link copied")
-            : tx("Paylaşım linki kopyala (Web)", "Copy shareable web link")}
+            ? tx("Web paylaşım linki kopyalandı", "Web share link copied")
+            : tx("Web paylaşım linkini kopyala", "Copy web share link")}
         </button>
         <p className="editor-hint editor-export-subhint">
           {!hasVisibleLayers

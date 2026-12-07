@@ -14,6 +14,6 @@ export const NavigationMenuTrigger = React.forwardRef<React.ElementRef<typeof Pr
 ));
 NavigationMenuTrigger.displayName = "NavigationMenuTrigger";
 export const NavigationMenuContent = React.forwardRef<React.ElementRef<typeof Primitive.Content>, React.ComponentPropsWithoutRef<typeof Primitive.Content>>(({ className, ...props }, ref) => (
-  <Primitive.Content ref={ref} className={cn("absolute left-0 top-full mt-2 w-[540px] rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg", className)} {...props} />
+  <Primitive.Content ref={ref} className={cn("absolute left-0 top-full mt-2 w-max min-w-48 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg", className)} {...props} />
 ));
 NavigationMenuContent.displayName = "NavigationMenuContent";
