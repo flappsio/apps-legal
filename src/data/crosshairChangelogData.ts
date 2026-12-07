@@ -20,18 +20,17 @@ export interface ChangelogRelease {
 export const CROSSIO_CHANGELOG_DATA: ChangelogRelease[] = [
   {
     version: "v1.9.4",
-    buildNumber: "Build 50 - 51",
-    date: { tr: "2 Aralık 2026", en: "December 2, 2026" },
-    isLatest: true,
-    type: { tr: "Büyük Güncelleme", en: "Major Release" },
+    buildNumber: "Build 50–53",
+    date: { tr: "30 Kasım – 3 Aralık 2026", en: "November 30 – December 3, 2026" },
+    type: { tr: "Kapalı Test", en: "Closed Testing" },
     category: ["major", "features", "improvements", "fixes"],
     title: {
       tr: "Quick Settings Tile, 37 Renkli Vektör Nişangah, Canlı Oyun İçi Panel ve 17 Dil",
       en: "Quick Settings Tile, 37 Multicolor Crosshairs, Live In-Game Panel & 17 Languages",
     },
     description: {
-      tr: "Uygulamayı açmadan Android Hızlı Ayarlar panelinden tek dokunuşla nişangah kontrolü, yenilenen canlı oyun içi kontrol paneli, tüm nişangahlar için siyah dış çizgi (Outline), 37 hazır çok renkli vektör nişangah, 7 yeni PRO şekil ve 17 dil desteği yayında.",
-      en: "Toggle your crosshair directly from Android Quick Settings without opening the app, customize live with the redesigned in-game panel, enable global black outlines, explore 37 multicolor vector crosshairs and 7 new PRO shapes, now localized in 17 languages.",
+      tr: "Uygulamayı açmadan Android Hızlı Ayarlar panelinden tek dokunuşla nişangah kontrolü, yenilenen canlı oyun içi kontrol paneli, tüm nişangahlar için siyah dış çizgi (Outline), 37 hazır çok renkli vektör nişangah, 7 yeni PRO şekil ve 17 dil desteği kapalı testte.",
+      en: "Toggle your crosshair directly from Android Quick Settings without opening the app, customize live with the redesigned in-game panel, enable global black outlines, explore 37 multicolor vector crosshairs and 7 new PRO shapes in closed testing, localized in 17 languages.",
     },
     highlights: [
       { tr: "Android Quick Settings Tile ile Tek Dokunuşla Kontrol", en: "One-Tap Android Quick Settings Tile" },
@@ -83,13 +82,18 @@ export const CROSSIO_CHANGELOG_DATA: ChangelogRelease[] = [
             tr: "Quick Settings Tile Soğuk Başlangıç: Tüm sekmelerin ve güncel X/Y konumunun doğru yüklenmesi sağlandı; izin eksikliğinde otomatik sabitleme akışı eklendi.",
             en: "Quick Settings Cold Start: Ensured accurate X/Y coordinates and tab state on cold launch, with automatic pin flow if permission is needed.",
           },
+          {
+            tr: "Oyun İçi Panel Hotfix’leri: Uygulama kapalıyken profil kaydetme, nişangâh listelerinin anlık eşitlenmesi ve panelin altındaki gereksiz dokunma alanının kaldırılması.",
+            en: "In-game panel hotfixes: Save presets while the app is closed, sync crosshair lists immediately, and remove the touch-blocking area beneath the panel.",
+          },
         ],
       },
     ],
   },
   {
     version: "v1.9.2 & v1.9.3",
-    buildNumber: "Build 44 - 49",
+    buildNumber: "Build 44–49",
+    isLatest: true,
     date: { tr: "14 - 28 Kasım 2026", en: "November 14 - 28, 2026" },
     type: { tr: "Hız, Tablet & Küresel Dil", en: "Speed, Tablet & Localization" },
     category: ["features", "improvements", "fixes"],

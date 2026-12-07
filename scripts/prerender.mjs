@@ -12,29 +12,7 @@ function seoTags(path, seo, language) {
   const basePageUrl = baseUrl + path;
   const englishUrl = basePageUrl + "?lang=en";
   const url = seo.localized && language === "en" ? englishUrl : basePageUrl;
-  const schemas = [{
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": url + "#webpage",
-    url,
-    name: seo.title,
-    description: seo.description,
-    inLanguage: language,
-  }];
-  if (seo.breadcrumbs.length) {
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: seo.breadcrumbs.map(({ name, url: item }, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name,
-        item: item.startsWith("/") ? baseUrl + item : item,
-      })),
-    });
-  }
-  if (seo.jsonLd) schemas.push(...[seo.jsonLd].flat());
-  const schemaJson = JSON.stringify(schemas).replaceAll("<", "\\u003c");
+  const schemaJson = JSON.stringify(seo.jsonLd).replaceAll("<", "\\u003c");
 
   return `
     <meta name="description" content="${escapeHtml(seo.description)}" />
@@ -46,6 +24,10 @@ function seoTags(path, seo, language) {
     <meta property="og:description" content="${escapeHtml(seo.description)}" />
     <meta property="og:url" content="${url}" />
     <meta property="og:type" content="${seo.ogType}" />
+    <meta property="og:image" content="${escapeHtml(seo.ogImage)}" />
+    <meta name="twitter:title" content="${escapeHtml(seo.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(seo.description)}" />
+    <meta name="twitter:image" content="${escapeHtml(seo.ogImage)}" />
     <meta property="og:locale" content="${language === "en" ? "en_US" : "tr_TR"}" />
     <meta property="og:locale:alternate" content="${language === "en" ? "tr_TR" : "en_US"}" />
     <script type="application/ld+json" id="json-ld-structured-data">${schemaJson}</script>`;
@@ -78,7 +60,8 @@ try {
         .replace(/<meta\s+name="description"[^>]*>/gi, "")
         .replace(/<link\s+rel="canonical"[^>]*>/gi, "")
         .replace(/<link\s+rel="alternate"\s+hreflang="[^"]+"[^>]*>/gi, "")
-        .replace(/<meta\s+property="og:(title|description|url|type|locale|locale:alternate)"[^>]*>/gi, "")
+        .replace(/<meta\s+property="og:(title|description|url|type|image|locale|locale:alternate)"[^>]*>/gi, "")
+        .replace(/<meta\s+name="twitter:(title|description|image)"[^>]*>/gi, "")
         .replace("</head>", () => `${seoTags(path, seo, language)}\n  </head>`)
         .replace(/<!-- prerendered-app:start -->[\s\S]*?<!-- prerendered-app:end -->/, () => `<!-- prerendered-app:start -->${html}<!-- prerendered-app:end -->`);
 

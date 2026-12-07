@@ -2,6 +2,8 @@ import React, { Suspense, lazy, useRef } from "react";
 import { usePageMotion } from "@/hooks/usePageMotion";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { CROSSIO_APP_NAME, CROSSIO_PLAY_URL, CROSSIO_PRODUCT_CONTENT, CROSSIO_PUBLIC_VERSION } from "@/data/crossioProduct";
+import { CrossioProductFeatures } from "@/components/crossio/CrossioProductFeatures";
 import { CrosshairHero } from "@/components/crossio/CrosshairHero";
 import { CrosshairReviewsSection } from "@/components/crossio/CrosshairReviewsSection";
 
@@ -48,31 +50,31 @@ function CrosshairSections() {
 }
 
 export const CrosshairLandingPage: React.FC = () => {
-  const { t } = useLanguage();
-
-  const title = t("landingPage.metaTitle");
-  const description = t("landingPage.metaDesc");
-
-  const keywords = [
-    "crosshair app",
-    "crosshair app Android",
-    "custom crosshair Android",
-    "crosshair overlay Android",
-    "crosshair designer",
-    "mobile crosshair",
-    "passive visual overlay",
-    "crosshair overlay",
-    "click-through overlay",
-    "custom crosshair app",
-  ];
+  const { language, t } = useLanguage();
+  const content = CROSSIO_PRODUCT_CONTENT[language];
 
   return (
     <div className="crossio-landing min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary">
       <SEOHead
-        title={title}
-        description={description}
+        title={content.title}
+        description={content.description}
         canonicalPath="/crossio"
-        keywords={keywords}
+        ogImage={`/assets/images/playstore/${language}/feature.webp`}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "@id": "https://flappsio.com/crossio#app",
+          name: CROSSIO_APP_NAME,
+          description: content.description,
+          softwareVersion: CROSSIO_PUBLIC_VERSION,
+          operatingSystem: "Android",
+          applicationCategory: "UtilitiesApplication",
+          inLanguage: language,
+          downloadUrl: CROSSIO_PLAY_URL,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          featureList: content.features.map(({ name }) => name),
+          author: { "@id": "https://flappsio.com/#organization" },
+        }}
         breadcrumbs={[
           { name: t("common.home"), url: "/" },
           { name: "Crossio", url: "/crossio" },
@@ -80,6 +82,7 @@ export const CrosshairLandingPage: React.FC = () => {
       />
 
       <CrosshairHero />
+      <CrossioProductFeatures />
       <CrosshairReviewsSection />
 
       <Suspense fallback={<SectionSkeleton />}>

@@ -2,6 +2,8 @@
 
 Crossio displays a user-selected crosshair as a customizable Android visual layer. Users can select built-in designs, adjust color, size, thickness, gap, outline and opacity, import a transparent PNG locally, save designs, and control the overlay.
 
+The public Android release includes over 300 designs, saved profiles, animated crosshairs, a layered editor, gallery image import, PNG export, and 16 app languages. Some designs, effects, and export options require Premium. The optional mini control adjusts visibility and position. See the release notes for features in closed testing.
+
 ## Overlay architecture
 
 The main crosshair uses Android's `SYSTEM_ALERT_WINDOW` capability and a foreground service. It is configured as click-through and cannot receive touch or key input. A separate optional mini control overlay is touchable because it provides user controls for visibility and position. Users can enable optional auto-start inside the app; when enabled, Crossio may restart the selected overlay when the app opens. The active service can be stopped from its persistent notification.
@@ -33,6 +35,11 @@ The Crossio website includes a free browser-based crosshair creator. It previews
 
 - [Crossio overview (EN)](https://flappsio.com/crossio?lang=en): mobile crosshair for Android and live browser preview.
 - [Crossio overview (TR)](https://flappsio.com/crossio)
+- [Android features (EN)](https://flappsio.com/crossio?lang=en#features)
+- [Android features (TR)](https://flappsio.com/crossio#features)
+- [Release notes (EN)](https://flappsio.com/crossio/changelog?lang=en)
+- [Release notes (TR)](https://flappsio.com/crossio/changelog)
+- [Google Play](https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair)
 - [Display over other apps (EN)](https://flappsio.com/crossio/guides/android-overlay-permission?lang=en): what the Android permission does, how to turn it on or off, and Samsung Galaxy's Appear on top setting.
 - [Android overlay permission (TR)](https://flappsio.com/crossio/guides/android-overlay-permission)
 - [Best crosshair colors (EN)](https://flappsio.com/crossio/guides/best-crosshair-color?lang=en): light and dark background comparisons.

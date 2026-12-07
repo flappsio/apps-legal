@@ -2,6 +2,8 @@
 
 Crossio is an Android utility for choosing, customizing, locally importing, and displaying a crosshair as a visual overlay.
 
+The public Android release includes over 300 designs, saved profiles, animated crosshairs, a layered editor, gallery image import, PNG export, and 16 app languages. Some designs, effects, and export options require Premium. The optional mini control adjusts visibility and position. See the release notes for features in closed testing.
+
 ## Verified behavior
 
 - The main crosshair overlay is passive and click-through; it cannot receive touch or key input.
@@ -24,6 +26,11 @@ Some games and competitive platforms may restrict visual overlays. Users must ch
 
 - [Crossio overview (EN)](https://flappsio.com/crossio?lang=en): mobile crosshair for Android and live browser preview.
 - [Crossio overview (TR)](https://flappsio.com/crossio)
+- [Android features (EN)](https://flappsio.com/crossio?lang=en#features)
+- [Android features (TR)](https://flappsio.com/crossio#features)
+- [Release notes (EN)](https://flappsio.com/crossio/changelog?lang=en)
+- [Release notes (TR)](https://flappsio.com/crossio/changelog)
+- [Google Play](https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair)
 - [Display over other apps (EN)](https://flappsio.com/crossio/guides/android-overlay-permission?lang=en): what the Android permission does, how to turn it on or off, and Samsung Galaxy's Appear on top setting.
 - [Android overlay permission (TR)](https://flappsio.com/crossio/guides/android-overlay-permission)
 - [Best crosshair colors (EN)](https://flappsio.com/crossio/guides/best-crosshair-color?lang=en): light and dark background comparisons.

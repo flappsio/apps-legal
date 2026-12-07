@@ -21,11 +21,18 @@ export const CrosshairImportPage: React.FC = () => {
 
   const [isAndroid, setIsAndroid] = useState(false);
   const intentUrl = buildAndroidIntentUrl(location.search, location.hash);
+  const editorParams = new URLSearchParams(location.search);
+  const isShortLink = editorParams.has("s");
+  const fragmentParams = new URLSearchParams(location.hash.slice(1));
+  for (const key of ["z", "d"]) {
+    const value = fragmentParams.get(key);
+    if (value && !editorParams.has(key)) editorParams.set(key, value);
+  }
 
   useEffect(() => {
     const android = /android/i.test(navigator.userAgent);
     setIsAndroid(android);
-    if (!android) return;
+    if (!android || isShortLink) return;
 
     trackEvent("import_fallback_android_redirect", {
       has_payload: Boolean(location.search || location.hash),
@@ -37,7 +44,7 @@ export const CrosshairImportPage: React.FC = () => {
     }, 150);
 
     return () => window.clearTimeout(timer);
-  }, [location.search, location.hash, language]);
+  }, [location.search, location.hash, language, isShortLink]);
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-16">
@@ -60,7 +67,12 @@ export const CrosshairImportPage: React.FC = () => {
         </h1>
 
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          {isAndroid
+          {isShortLink
+            ? tx(
+                "Bu nişangâhı Crossio’da veya web editöründe açabilirsin.",
+                "Open this crosshair in Crossio or in the web editor.",
+              )
+            : isAndroid
             ? tx(
                 "Crossio yüklüyse uygulama açılacak; yüklü değilse otomatik olarak Google Play’e yönlendirileceksin.",
                 "If Crossio is installed, the app will open; otherwise you will be redirected to Google Play.",
@@ -87,12 +99,12 @@ export const CrosshairImportPage: React.FC = () => {
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Smartphone className="h-4 w-4" aria-hidden="true" />
-              <span>{tx("Crossio uygulamasında tekrar dene", "Try opening in Crossio again")}</span>
+              <span>{tx("Crossio uygulamasında aç", "Open in Crossio")}</span>
             </a>
           )}
 
           <Link
-            to="/crossio/editor"
+            to={{ pathname: "/crossio/editor", search: editorParams.toString() }}
             className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <span>{tx("Web editörüne git", "Go to web editor")}</span>

@@ -190,8 +190,57 @@ export async function buildCrossioWebShareLink(
   return `${baseUrl}?${query}`;
 }
 
-export async function parseCrossioShareLink(search: string): Promise<CrosshairProject | null> {
-  const params = new URLSearchParams(search);
+let lastShortLink: { payload: string; code: Promise<string> } | undefined;
+
+async function shortenCrossioShareLink(longLink: string): Promise<string> {
+  const url = new URL(longLink);
+  const encoding = url.searchParams.has("z") ? "z" : "d";
+  const payload = url.searchParams.get(encoding);
+  if (!payload) return longLink;
+
+  const key = `${encoding}:${payload}`;
+  if (lastShortLink?.payload !== key) {
+    const code = import("./crosshairShareStore.ts").then(store => store.saveSharePayload(encoding, payload));
+    lastShortLink = { payload: key, code };
+  }
+  const { code } = lastShortLink;
+  try {
+    url.search = new URLSearchParams({ s: await code }).toString();
+    return url.toString();
+  } catch {
+    if (lastShortLink?.code === code) lastShortLink = undefined;
+    return longLink;
+  }
+}
+
+export async function copyCrossioShareLink(longLink: string | Promise<string>): Promise<void> {
+  const clipboard = navigator.clipboard;
+  if (!clipboard) {
+    // A caller may already be encoding the project.
+    await longLink;
+    throw new Error("Clipboard unavailable");
+  }
+  const shortLink = Promise.resolve(longLink).then(shortenCrossioShareLink);
+  if (typeof ClipboardItem !== "undefined" && clipboard.write) {
+    // Start the clipboard write while the click still grants user activation.
+    await clipboard.write([new ClipboardItem({
+      "text/plain": shortLink.then(url => new Blob([url], { type: "text/plain" })),
+    })]);
+    return;
+  }
+  await clipboard.writeText(await shortLink);
+}
+
+export async function parseCrossioShareLink(
+  search: string,
+  resolveShortCode = async (code: string) => (await import("./crosshairShareStore.ts")).loadSharePayload(code),
+): Promise<CrosshairProject | null> {
+  let params = new URLSearchParams(search);
+  const shortCode = params.get("s");
+  if (shortCode !== null && !params.has("z") && !params.has("d")) {
+    if (!/^[A-Za-z0-9_-]{12}$/.test(shortCode)) throw new Error("Invalid crosshair share code");
+    params = await resolveShortCode(shortCode);
+  }
   const z = params.get("z");
   const d = params.get("d");
   const encoded = z ?? d;
@@ -236,6 +285,7 @@ export async function parseCrossioShareLink(search: string): Promise<CrosshairPr
     height: 256,
     updatedAt: new Date().toISOString(),
     ...obj,
+    name: typeof obj.name === "string" && obj.name.trim() ? obj.name.slice(0, 80) : "Shared crosshair",
     layers: hydratedLayers,
   });
 }

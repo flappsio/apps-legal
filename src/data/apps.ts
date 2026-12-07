@@ -1,3 +1,5 @@
+import { CROSSIO_APP_NAME, CROSSIO_PLAY_URL, CROSSIO_PUBLIC_VERSION } from "./crossioProduct";
+
 export interface LegalApp {
   id: string;
   name: string;
@@ -23,7 +25,7 @@ export interface LegalApp {
 export const APPS_DATA: LegalApp[] = [
   {
     id: "crossio-custom-crosshair",
-    name: "Crossio: Custom Crosshair",
+    name: CROSSIO_APP_NAME,
     shortName: "Crossio",
     category: "Araçlar & Kişiselleştirme",
     description:
@@ -33,13 +35,13 @@ export const APPS_DATA: LegalApp[] = [
       text: "Aktif • Google Play",
       variant: "brand",
     },
-    lastUpdated: "Aralık 2026",
-    version: "v1.9.4",
+    lastUpdated: "Kasım 2026",
+    version: `v${CROSSIO_PUBLIC_VERSION}`,
     links: {
       showcase: "/crossio",
       privacyPolicy: "/crossio/privacy-policy",
       termsOfUse: "/crossio/terms-of-use",
-      storeUrl: "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair",
+      storeUrl: CROSSIO_PLAY_URL,
     },
     highlights: [
       "Kişisel verileriniz satılmaz veya yetkisiz paylaşılmaz.",

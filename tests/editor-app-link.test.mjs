@@ -94,6 +94,22 @@ test('round-trips a web share link and rejects corrupt or oversized payloads', a
   );
 });
 
+test('resolves a short link to a mobile design with no saved name', async () => {
+  const payload = Buffer.from(JSON.stringify({
+    version: 1,
+    layers: [{ type: 'dot', x: 0, y: 0, rotation: 0, color: '#ffffff', opacity: 1, radius: 3 }],
+  })).toString('base64url');
+  const resolve = async (code) => {
+    assert.equal(code, 'AbCdEfGh12_-');
+    return new URLSearchParams({ d: payload });
+  };
+  const project = await parseCrossioShareLink('?s=AbCdEfGh12_-', resolve);
+  assert.equal(project.name, 'Shared crosshair');
+  assert.equal(project.layers[0].type, 'dot');
+  assert.equal(project.layers[0].radius, 3);
+  await assert.rejects(() => parseCrossioShareLink('?s=bad/code', resolve), /Invalid crosshair share code/);
+});
+
 test('shares editable Android shape geometry and converts flat caps to the wire format', async () => {
   const project = createProject('Custom geometry', [
     { ...createLayer('rectangle'), width: 68, height: 31 },

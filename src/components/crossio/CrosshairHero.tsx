@@ -4,10 +4,12 @@ import { usePageMotion } from "@/hooks/usePageMotion";
 import { Download, Sliders, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CrosshairPhone } from "./CrosshairPhone";
+import { CROSSIO_PLAY_URL, CROSSIO_PRESET_COUNT_LABEL } from "@/data/crossioProduct";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
 export function CrosshairHero() {
-  const { t, isTr } = useLanguage();
+  const { t, isTr, language } = useLanguage();
   const heroRef = useRef<HTMLElement>(null);
   usePageMotion(heroRef);
 
@@ -30,7 +32,8 @@ export function CrosshairHero() {
           <div data-motion-intro className="flex flex-wrap gap-3 pt-2">
             <Button asChild size="lg" className="min-h-11 gap-2 rounded-lg px-4">
               <a
-                href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
+                href={CROSSIO_PLAY_URL}
+                onClick={() => trackEvent("play_store_click", { placement: "crossio_hero", language })}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -39,7 +42,7 @@ export function CrosshairHero() {
               </a>
             </Button>
             <Button asChild variant="outline" size="lg" className="min-h-11 gap-2 rounded-lg px-4">
-              <Link to="/crossio/editor">
+              <Link to={isTr ? "/crossio/editor" : "/crossio/editor?lang=en"}>
                 <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {isTr ? "Editörde Tasarla" : "Open Editor"}
               </Link>
@@ -48,17 +51,17 @@ export function CrosshairHero() {
           <div data-motion-intro className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 font-medium text-foreground/90">
               <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden="true" />
-              {isTr ? "v1.9.4 · 17 Dil · Root Gerektirmez" : "v1.9.4 · 17 Languages · No Root"}
+              {isTr ? `${CROSSIO_PRESET_COUNT_LABEL} hazır nişangâh` : `${CROSSIO_PRESET_COUNT_LABEL} ready-made crosshairs`}
             </span>
             <span aria-hidden="true">·</span>
             <span>
               {isTr
-                ? "37 renkli vektör, dış çizgi ve Quick Settings Tile"
-                : "37 multicolor vectors, black outline & Quick Settings Tile"}
+                ? "Katmanlı editör ve animasyonlar"
+                : "Layered editor and animations"}
             </span>
             <span aria-hidden="true">·</span>
             <Link
-              to="/crossio/guides/is-android-crosshair-safe"
+              to={isTr ? "/crossio/guides/is-android-crosshair-safe" : "/crossio/guides/is-android-crosshair-safe?lang=en"}
               className="text-primary underline underline-offset-4 hover:text-primary/80"
             >
               {isTr ? "Güvenli mi?" : "Is it safe?"}

@@ -9,7 +9,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { trackEvent } from "@/lib/analytics";
-import { buildCrossioAppLink, buildCrossioWebShareLink, CROSSIO_APP_IMPORT_URL, parseCrossioShareLink } from "@/lib/crosshairAppLink";
+import { buildCrossioAppLink, buildCrossioWebShareLink, copyCrossioShareLink, CROSSIO_APP_IMPORT_URL, parseCrossioShareLink } from "@/lib/crosshairAppLink";
 import { QuickCrosshairPanel } from "@/components/crossio/editor/QuickCrosshairPanel";
 import { EditorCanvas } from "@/components/crossio/editor/EditorCanvas";
 import { EditorLayerPanel } from "@/components/crossio/editor/EditorLayerPanel";
@@ -403,20 +403,20 @@ export default function CrosshairEditorPage() {
       return;
     }
     const params = new URLSearchParams(location.search);
-    if (!params.has("z") && !params.has("d")) return;
+    if (!params.has("z") && !params.has("d") && !params.has("s")) return;
     seenIncoming.current = true;
     (async () => {
       try {
         const shared = await parseCrossioShareLink(location.search);
         if (shared) setIncoming({ project: shared, source: "shared" });
-      } catch {
-        setMessage(isTr ? "Paylaşılan tasarım linki geçersiz veya bozuk." : "Shared crosshair link is invalid or corrupted.");
-      } finally {
         params.delete("v");
         params.delete("z");
         params.delete("d");
+        params.delete("s");
         const cleanSearch = params.toString();
-        navigate(location.pathname + (cleanSearch ? `?${cleanSearch}` : ""), { replace: true });
+        navigate(location.pathname + (cleanSearch ? `?${cleanSearch}` : "") + location.hash, { replace: true });
+      } catch {
+        setMessage(isTr ? "Paylaşılan tasarım açılamadı. Bağlantıyı kontrol edip tekrar deneyin." : "Could not open the shared design. Check the link and try again.");
       }
     })();
   }, [ready, location, navigate, isTr]);
@@ -428,8 +428,7 @@ export default function CrosshairEditorPage() {
     }
     try {
       const origin = typeof window !== "undefined" ? `${window.location.origin}/crossio/editor` : undefined;
-      const shareUrl = await buildCrossioWebShareLink(project, origin);
-      await navigator.clipboard.writeText(shareUrl);
+      await copyCrossioShareLink(buildCrossioWebShareLink(project, origin));
       trackEvent("editor_copy_web_share_link", { layer_count: project.layers.filter(l => l.visible).length });
       setMessage(tx("Paylaşım linki kopyalandı! Arkadaşın bu linkle tasarımı açabilir.", "Share link copied! Anyone with this link can open your crosshair."));
     } catch {

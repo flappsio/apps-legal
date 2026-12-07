@@ -29,7 +29,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   localized = true,
   ogType = "website",
   ogImage = "/assets/images/flappsio_black.png",
-  keywords = [],
   breadcrumbs = [],
   jsonLd,
 }) => {
@@ -38,8 +37,53 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   const basePageUrl = `${BASE_URL}${currentPath}`;
   const fullUrl = localized && language === "en" ? `${basePageUrl}?lang=en` : basePageUrl;
   const captureSEO = useContext(PrerenderSEOContext);
-  captureSEO?.({ title, description, canonicalPath: currentPath, localized, ogType, ogImage, breadcrumbs, jsonLd });
   const fullImageUrl = ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`;
+
+  const schemas: Record<string, any>[] = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": `${fullUrl}#webpage`,
+      url: fullUrl,
+      name: title,
+      description,
+      inLanguage: language,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": `${BASE_URL}/#organization`,
+      "name": "flappsio",
+      "url": BASE_URL,
+      "description": "flappsio develops Crossio, an Android app for creating and displaying customizable visual crosshair overlays.",
+      "logo": `${BASE_URL}/assets/images/flappsio_black.png`,
+      "sameAs": [
+        "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "info@flappsio.com",
+        "contactType": "customer support"
+      }
+    },
+  ];
+  if (breadcrumbs.length > 0) {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": breadcrumbs.map((crumb, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "name": crumb.name,
+        "item": crumb.url.startsWith("http") ? crumb.url : `${BASE_URL}${crumb.url}`
+      }))
+    });
+  }
+
+  if (jsonLd) schemas.push(...[jsonLd].flat());
+  const schemaJson = JSON.stringify(schemas);
+
+  captureSEO?.({ title, description, canonicalPath: currentPath, localized, ogType, ogImage: fullImageUrl, jsonLd: schemas });
 
   useEffect(() => {
     // 1. Update document title
@@ -112,80 +156,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
     }
 
-    // 6. JSON-LD Structured Data
-    const defaultSchemas: Record<string, any>[] = [
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "@id": `${BASE_URL}/#organization`,
-        "name": "flappsio",
-        "url": BASE_URL,
-        "description": "flappsio develops Crossio, an Android app for creating and displaying customizable visual crosshair overlays.",
-        "logo": `${BASE_URL}/assets/images/flappsio_black.png`,
-        "sameAs": [
-          "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
-        ],
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "email": "info@flappsio.com",
-          "contactType": "customer support"
-        }
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Crossio: Custom Crosshair",
-        "softwareVersion": "1.9.4",
-        "operatingSystem": "Android",
-        "applicationCategory": "UtilitiesApplication, GameApplication",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-          "availability": "https://schema.org/InStock"
-        },
-        "description": description,
-        "downloadUrl": "https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair",
-        "screenshot": `${BASE_URL}/assets/images/logo.png`,
-        "featureList": [
-          "Android Quick Settings Tile to toggle the crosshair overlay without opening the app",
-          "Redesigned live in-game floating control panel with double-tap hide and instant preset/color switching",
-          "37 ready-to-use multicolor vector crosshairs and 7 PRO editor shapes (Chevron, Segmented Ring, T-Cross, Mil-Dot, Concave Arrows, Shuriken, Sparkle)",
-          "Animated crosshair effects (Pulse, Breathing, Spin, Glow)",
-          "Global high-contrast black outline mode for visibility across light and dark game maps",
-          "Import custom images (JPG and transparent PNG) from device gallery as reticles",
-          "Built-in Overlay Watchdog auto-recovery and smart battery diagnostics",
-          "Full localization in 17 languages with Android phone and tablet support",
-          "Passive visual overlay with zero code injection, no root required, using standard Android SYSTEM_ALERT_WINDOW"
-        ],
-        "author": {
-          "@type": "Organization",
-          "name": "flappsio"
-        }
-      }
-    ];
-
-    if (breadcrumbs.length > 0) {
-      defaultSchemas.push({
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": breadcrumbs.map((crumb, idx) => ({
-          "@type": "ListItem",
-          "position": idx + 1,
-          "name": crumb.name,
-          "item": crumb.url.startsWith("http") ? crumb.url : `${BASE_URL}${crumb.url}`
-        }))
-      });
-    }
-
-    if (jsonLd) {
-      if (Array.isArray(jsonLd)) {
-        defaultSchemas.push(...jsonLd);
-      } else {
-        defaultSchemas.push(jsonLd);
-      }
-    }
-
     // Inject JSON-LD
     let scriptTag = document.getElementById("json-ld-structured-data") as HTMLScriptElement | null;
     if (!scriptTag) {
@@ -194,12 +164,12 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
       scriptTag.type = "application/ld+json";
       document.head.appendChild(scriptTag);
     }
-    scriptTag.textContent = JSON.stringify(defaultSchemas, null, 2);
-  }, [title, description, canonicalPath, localized, ogType, ogImage, keywords, breadcrumbs, jsonLd, language, fullUrl, fullImageUrl, currentPath]);
+    scriptTag.textContent = schemaJson;
+  }, [title, description, localized, ogType, language, fullUrl, fullImageUrl, basePageUrl, schemaJson]);
 
   // Scroll to top upon page navigation (only when canonicalPath changes, not on language/state changes)
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "instant" });
   }, [currentPath]);
 
   return null;

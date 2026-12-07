@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, QrCode, Share2, Smartphone } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { buildCrossioAppLink, buildCrossioWebShareLink } from "@/lib/crosshairAppLink";
+import { buildCrossioAppLink, buildCrossioWebShareLink, copyCrossioShareLink } from "@/lib/crosshairAppLink";
 import { CrosshairProject } from "@/lib/crosshairEditor";
 
 import { EditorSelect } from "./EditorFields";
@@ -99,7 +99,7 @@ export function ExportCrosshairContent({
   const handleCopyLink = async () => {
     if (!appUrl) return;
     try {
-      await navigator.clipboard.writeText(appUrl);
+      await copyCrossioShareLink(appUrl);
       trackEvent("editor_copy_app_link", { layer_count: visibleLayers.length });
       setCopied(true);
       onMessage(tx("Uygulama bağlantısı kopyalandı.", "App link copied."));
@@ -113,8 +113,7 @@ export function ExportCrosshairContent({
     if (!hasVisibleLayers) return;
     try {
       const origin = typeof window !== "undefined" ? `${window.location.origin}/crossio/editor` : undefined;
-      const shareUrl = await buildCrossioWebShareLink(project, origin);
-      await navigator.clipboard.writeText(shareUrl);
+      await copyCrossioShareLink(buildCrossioWebShareLink(project, origin));
       trackEvent("editor_copy_web_share_link", { layer_count: visibleLayers.length });
       setWebShareCopied(true);
       onMessage(tx("Paylaşım linki kopyalandı! Arkadaşın bu linkle tasarımı tarayıcıda açabilir.", "Share link copied! Anyone with this link can open the design in the editor."));

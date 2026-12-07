@@ -104,6 +104,24 @@ export const FAQS_DATA: FAQItem[] = [
     directAnswer: { tr: "Evet. Editör üzerinden nişangahın boyutunu, rengini, kalınlığını, opaklığını ve merkez boşluğunu serbestçe değiştirebilirsiniz.", en: "Yes. You can freely change the size, color, thickness, opacity, and center gap of the crosshair via the editor." },
     detailedAnswer: { tr: "Tüm değişiklikler anında kaydedilir ve katman açıkken eşzamanlı olarak ekranınızda güncellenir.", en: "All changes are saved instantly and update synchronously on your screen while the overlay is active." },
   },
+  {
+    id: "animate-crosshair", category: "general",
+    question: { tr: "Android’de animasyonlu nişangâh kullanabilir miyim?", en: "Can I use an animated crosshair on Android?" },
+    directAnswer: { tr: "Evet. Crossio, Nabız, Nefes, Dönüş ve Parlama gibi nişangâh animasyonları sunar.", en: "Yes. Crossio offers crosshair effects such as Pulse, Breathing, Spin, and Glow." },
+    detailedAnswer: { tr: "Efektleri animasyon panelinden seçebilirsin. Bazı efektler Premium erişim gerektirir.", en: "Choose an effect in the animation panel. Some effects require Premium access." },
+  },
+  {
+    id: "save-crosshair-profiles", category: "general",
+    question: { tr: "Farklı oyunlar için nişangâh ayarlarımı kaydedebilir miyim?", en: "Can I save crosshair settings for different games?" },
+    directAnswer: { tr: "Evet. Crossio, nişangâh tasarımını ve ayarlarını profil olarak kaydetmene olanak tanır.", en: "Yes. Crossio lets you save the design and settings as a profile." },
+    detailedAnswer: { tr: "Bir oyun değiştiğinde kullanmak istediğin kayıtlı profili seçebilirsin.", en: "When you change games, select the saved profile you want to use." },
+  },
+  {
+    id: "export-crosshair-png", category: "import",
+    question: { tr: "Nişangâhımı şeffaf PNG olarak kaydedebilir miyim?", en: "Can I export my crosshair as a transparent PNG?" },
+    directAnswer: { tr: "Evet. Android editöründe oluşturduğun tasarımları PNG olarak kaydedebilirsin.", en: "Yes. You can save designs made in the Android editor as PNG files." },
+    detailedAnswer: { tr: "Android uygulamasında şeffaf arka plan ve daha yüksek çözünürlükte dışa aktarma için Premium gerekir.", en: "Transparent background and higher resolution exports in the Android app require Premium." },
+  },
 ];
 
 export const GUIDES_DATA: GuideArticle[] = [
@@ -226,20 +244,20 @@ export const GUIDES_DATA: GuideArticle[] = [
   {
     slug: "animated-outline-crosshair-android", readTime: "4 min read", publishedDate: "2026-12-03", category: "Visual Design",
     title: { tr: "Dış Çizgili ve Animasyonlu Crosshair", en: "Animated & Outline Crosshair on Android" },
-    description: { tr: "Android'de siyah dış çizgi (Outline), Nabız/Nefes/Parlama animasyonlu nişangahlar, 37 renkli vektör tasarım ve Quick Settings Tile kurulum rehberi.", en: "How to use black outlines, animated crosshair effects (Pulse, Breathing, Glow, Spin), 37 multicolor reticles, and Quick Settings Tile on Android." },
-    summary: { tr: "Crossio v1.9.4 ile tüm nişangahlara siyah dış çizgi (Outline), 37 çok renkli vektör tasarım, 7 yeni PRO şekil (Chevron, Mil-Dot, T-Cross, Shuriken vb.) ve Nabız/Parlama animasyon efektleri eklendi.", en: "Crossio v1.9.4 brings global black outlines for every crosshair, 37 multicolor vector reticles, 7 new PRO shapes (Chevron, Mil-Dot, T-Cross, Shuriken), and animated effects like Pulse, Breathing, Spin, and Glow." },
+    description: { tr: "Android’de animasyonlu nişangâh kullanımı ve Crossio v1.9.4 kapalı testindeki dış çizgi ile Hızlı Ayarlar yenilikleri.", en: "How to use animated crosshairs on Android, plus a look at the outline and Quick Settings features in Crossio’s v1.9.4 closed test." },
+    summary: { tr: "Crossio’da Nabız, Nefes, Dönüş ve Parlama gibi animasyon efektlerini kullanabilirsin. Siyah dış çizgi, 37 renkli vektör ve Android Hızlı Ayarlar kutucuğu v1.9.4 kapalı testinde.", en: "Crossio supports animated effects such as Pulse, Breathing, Spin, and Glow. Black outlines, 37 multicolor vectors, and an Android Quick Settings tile are in the v1.9.4 closed test." },
     sections: [
       {
         title: { tr: "Siyah dış çizgi (Outline) ne zaman açılmalı?", en: "When to enable Global Black Outline" },
-        content: { tr: "Açık gökyüzü, kar haritaları ve parlak patlama efektlerinde renkli nişangahlar arka planla karışabilir. Crossio’da tek dokunuşla siyah dış çizgiyi açtığınızda hem açık hem karanlık sahnelerde anında yüksek kontrast elde edersiniz.", en: "Bright skies, snow maps, and muzzle flashes can hide bright reticles. Enabling Crossio’s global black outline adds a crisp dark border around any shape so your crosshair stays readable on every surface." },
+        content: { tr: "Açık gökyüzü, kar haritaları ve parlak patlama efektlerinde renkli nişangahlar arka planla karışabilir. v1.9.4 kapalı testindeki siyah dış çizgi, nişangâhın etrafına koyu bir kenar ekleyerek açık sahnelerde kontrastı artırır. Özellik PRO erişim gerektirir.", en: "Bright skies, snow maps, and muzzle flashes can hide bright reticles. The global black outline in the v1.9.4 closed test adds a dark border for contrast on bright scenes. It requires PRO access." },
       },
       {
         title: { tr: "Animasyonlu nişangah efektleri ve çok renkli paketler", en: "Animated crosshair effects & multicolor packs" },
-        content: { tr: "Nabız (Pulse) ve Nefes (Breathing) efektleri dikkat dağıtmadan odak noktasını canlı tutar; 37 hazır çok renkli vektör nişangahı ise şablondan düzenleyip PNG olarak dışa aktarabilirsiniz.", en: "Subtle Pulse or Breathing animations keep your focal point easy to track without blocking vision, while the 37 multicolor vector presets can be customized and exported as transparent PNGs." },
+        content: { tr: "Nabız (Pulse) ve Nefes (Breathing) efektleri dikkat dağıtmadan odak noktasını canlı tutar; v1.9.4 kapalı testindeki 37 çok renkli nişangâhı ise şablondan düzenleyebilirsin.", en: "Subtle Pulse or Breathing animations keep your focal point easy to track without blocking vision, while the v1.9.4 closed test includes 37 editable multicolor crosshair presets." },
       },
       {
         title: { tr: "Quick Settings Tile ile tek dokunuşla aç/kapat", en: "One-tap toggle with Android Quick Settings Tile" },
-        content: { tr: "Android bildirim panelini aşağı çekip Crossio Quick Settings kutucuğunu eklediğinizde, uygulamayı açmadan oyuna girerken nişangahı tek dokunuşla aktif edebilir veya kapatabilirsiniz.", en: "Add the Crossio tile to your Android Quick Settings shade to toggle your crosshair overlay on or off in one tap—without ever opening the app." },
+        content: { tr: "v1.9.4 kapalı testinde PRO erişimin varsa Android Hızlı Ayarlar’a Crossio kutucuğunu ekleyip nişangâhı tek dokunuşla açıp kapatabilirsin.", en: "With PRO access in the v1.9.4 closed test, add the Crossio tile to Android Quick Settings to toggle the overlay with one tap." },
       },
     ],
   }

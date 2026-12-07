@@ -6,6 +6,7 @@ import ReleaseTimeLine from "@/components/ui/release-time-line";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CROSSIO_PLAY_URL, CROSSIO_PUBLIC_VERSION } from "@/data/crossioProduct";
 import { CROSSIO_CHANGELOG_DATA } from "@/data/crosshairChangelogData";
 import { 
   Sparkles, 
@@ -59,7 +60,7 @@ export const CrosshairChangelogPage: React.FC = () => {
   }, [searchQuery, selectedCategory, isTr]);
 
   const handleCopyLink = (version: string) => {
-    const url = `${window.location.origin}/crossio/changelog#${version.replace(/\s+/g, "-")}`;
+    const url = `${window.location.origin}/crossio/changelog${isTr ? "" : "?lang=en"}#${encodeURIComponent(version.replace(/\s+/g, "-"))}`;
     navigator.clipboard.writeText(url).then(() => {
       setCopiedVersion(version);
       setTimeout(() => setCopiedVersion(null), 2000);
@@ -98,7 +99,6 @@ export const CrosshairChangelogPage: React.FC = () => {
         keywords={[
           "crossio changelog",
           "crossio sürüm notları",
-          "crossio v1.8.0",
           "crosshair updates",
           "android overlay updates",
           "flappsio crossio changelog",
@@ -125,17 +125,17 @@ export const CrosshairChangelogPage: React.FC = () => {
           
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
             {isTr
-              ? "İlk prototipimizden v1.8.0 Özel Nişangah Stüdyosu'na kadar Crossio'ya eklenen tüm yenilikler, optimizasyonlar ve sürüm geliştirmeleri."
-              : "From the earliest overlay prototype to the v1.8.0 Custom Crosshair Studio, explore all major milestones and updates."}
+              ? "Crossio’nun Google Play güncellemelerini, hata düzeltmelerini ve kapalı testteki yenilikleri keşfet."
+              : "Explore Crossio’s Google Play updates, bug fixes, and new features in closed testing."}
           </p>
 
           <div className="pt-2 flex items-center flex-wrap gap-3">
             <Badge variant="secondary" className="font-mono text-xs px-3 py-1">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse mr-2 inline-block"></span>
-              {isTr ? "En Son Sürüm: v1.8.0" : "Latest: v1.8.0"}
+              {isTr ? `Google Play sürümü v${CROSSIO_PUBLIC_VERSION}` : `Google Play release v${CROSSIO_PUBLIC_VERSION}`}
             </Badge>
             <a
-              href="https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair"
+              href={CROSSIO_PLAY_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
@@ -210,7 +210,7 @@ export const CrosshairChangelogPage: React.FC = () => {
               description: isTr ? release.description.tr : release.description.en,
               metadata: (
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                  {release.isLatest && <Badge variant="brand">{isTr ? "En Son Sürüm" : "Latest Release"}</Badge>}
+                  {release.isLatest && <Badge variant="brand">{isTr ? "Son üretim güncellemesi" : "Latest production update"}</Badge>}
                   <Badge variant="outline">{release.buildNumber}</Badge>
                   <Badge variant="secondary">{isTr ? release.type.tr : release.type.en}</Badge>
                   <Button variant="ghost" size="icon" className="ml-auto" aria-label={isTr ? "Bağlantıyı kopyala" : "Copy release link"} onClick={() => handleCopyLink(release.version)}>

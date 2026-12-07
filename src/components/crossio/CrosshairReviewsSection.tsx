@@ -1,3 +1,4 @@
+import { CROSSIO_PUBLIC_VERSION } from "@/data/crossioProduct";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Star, ExternalLink, Download, Check, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -128,7 +129,7 @@ export const CrosshairReviewsSection: React.FC = () => {
                   <span className="text-muted-foreground">·</span>
                   <span className="text-muted-foreground">{t("store.appCategory")}</span>
                   <span className="text-muted-foreground">·</span>
-                  <span className="text-muted-foreground">v1.9.4</span>
+                  <span className="text-muted-foreground">v{CROSSIO_PUBLIC_VERSION}</span>
                 </div>
                 <p className="text-xs text-muted-foreground line-clamp-1">
                   {t("store.appDesc")}
