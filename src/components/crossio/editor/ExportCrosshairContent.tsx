@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, Download, ExternalLink, QrCode, Share2, Smartphone } from "lucide-react";
+import { Check, Download, ExternalLink, LoaderCircle, QrCode, Share2, Smartphone } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
-import { buildCrossioAppLink, buildCrossioWebShareLink, copyCrossioShareLink } from "@/lib/crosshairAppLink";
+import { buildCrossioAppLink } from "@/lib/crosshairAppLink";
 import { CrosshairProject } from "@/lib/crosshairEditor";
 
 import { EditorSelect } from "./EditorFields";
@@ -15,11 +15,11 @@ interface ExportCrosshairContentProps {
   size: 256 | 512 | 1024;
   setSize: (size: 256 | 512 | 1024) => void;
   exporting: boolean;
+  sharing: boolean;
   onDownloadPng: () => void;
-  androidOnly: boolean;
+  onShareLink: () => Promise<boolean>;
   isTr: boolean;
   tx: (tr: string, en: string) => string;
-  onMessage: (message: string) => void;
 }
 
 export function ExportCrosshairContent({
@@ -27,11 +27,11 @@ export function ExportCrosshairContent({
   size,
   setSize,
   exporting,
+  sharing,
   onDownloadPng,
-  androidOnly,
+  onShareLink,
   isTr,
   tx,
-  onMessage,
 }: ExportCrosshairContentProps) {
   const visibleLayers = project.layers.filter((layer) => layer.visible);
   const hasVisibleLayers = visibleLayers.length > 0;
@@ -40,8 +40,7 @@ export function ExportCrosshairContent({
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrTooLarge, setQrTooLarge] = useState(false);
   const [qrLoading, setQrLoading] = useState(hasVisibleLayers);
-  const [copied, setCopied] = useState(false);
-  const [webShareCopied, setWebShareCopied] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -96,40 +95,13 @@ export function ExportCrosshairContent({
     window.location.href = appUrl;
   };
 
-  const handleCopyLink = async () => {
-    if (!appUrl) return;
-    try {
-      await copyCrossioShareLink(appUrl);
-      trackEvent("editor_copy_app_link", { layer_count: visibleLayers.length });
-      setCopied(true);
-      onMessage(tx("Uygulama bağlantısı kopyalandı.", "App link copied."));
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      onMessage(tx("Bağlantı kopyalanamadı.", "Could not copy app link."));
-    }
-  };
-
-  const handleCopyWebShareLink = async () => {
-    if (!hasVisibleLayers) return;
-    try {
-      const origin = typeof window !== "undefined" ? `${window.location.origin}/crossio/editor` : undefined;
-      await copyCrossioShareLink(buildCrossioWebShareLink(project, origin));
-      trackEvent("editor_copy_web_share_link", { layer_count: visibleLayers.length });
-      setWebShareCopied(true);
-      onMessage(tx("Paylaşım linki kopyalandı! Arkadaşın bu linkle tasarımı tarayıcıda açabilir.", "Share link copied! Anyone with this link can open the design in the editor."));
-      window.setTimeout(() => setWebShareCopied(false), 2000);
-    } catch {
-      onMessage(tx("Paylaşım linki oluşturulamadı.", "Could not create share link."));
-    }
-  };
-
   return (
     <div className="editor-export-sections">
       <section className="editor-export-card editor-export-android" aria-label={tx("Android'e aktar", "Transfer to Android")}>
         <div className="editor-export-android-body">
           <div className="editor-export-section-title">{tx("Crossio’da aç (Android)", "Open in Crossio (Android)")}</div>
           <p className="editor-hint">
-            {tx("QR kodu telefonunla okut veya bağlantıyı kopyalayıp uygulamada aç.", "Scan the QR code with your phone or copy the link to open in the app.")}
+            {tx("QR kodu telefonunla okut veya tasarımı doğrudan uygulamada aç.", "Scan the QR code with your phone or open the design directly in the app.")}
           </p>
           <div className="editor-export-app-actions">
             <button
@@ -140,15 +112,6 @@ export function ExportCrosshairContent({
             >
               <Smartphone size={15} aria-hidden="true" />
               {tx("Crossio’da aç", "Open in Crossio")}
-            </button>
-            <button
-              type="button"
-              className="editor-secondary-btn editor-export-btn"
-              disabled={exporting || !appUrl}
-              onClick={handleCopyLink}
-            >
-              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-              {copied ? tx("Kopyalandı", "Copied") : tx("Uygulama linkini kopyala", "Copy app link")}
             </button>
           </div>
 
@@ -194,8 +157,8 @@ export function ExportCrosshairContent({
         </figure>
       </section>
 
-      {!androidOnly && <section className="editor-export-card" aria-label={tx("Dosya olarak indir", "Download files")}>
-        <div className="editor-export-section-title">{tx("Dosya olarak indir & paylaş", "Download & share")}</div>
+      <section className="editor-export-card" aria-label={tx("İndir ve paylaş", "Download and share")}>
+        <div className="editor-export-section-title">{tx("İndir ve paylaş", "Download & share")}</div>
 
         <div className="editor-export-png-row">
           <EditorSelect
@@ -222,21 +185,29 @@ export function ExportCrosshairContent({
         </div>
         <button
           type="button"
-          className="editor-secondary-btn editor-export-btn editor-export-full editor-export-share-btn"
-          disabled={exporting || !hasVisibleLayers}
-          onClick={handleCopyWebShareLink}
+          className="editor-secondary-btn editor-export-btn editor-export-import"
+          disabled={exporting || sharing || !hasVisibleLayers}
+          aria-busy={sharing}
+          onClick={async () => {
+            const ok = await onShareLink();
+            if (ok) {
+              setShareCopied(true);
+              window.setTimeout(() => setShareCopied(false), 2000);
+            }
+          }}
         >
-          {webShareCopied ? <Check size={15} aria-hidden="true" /> : <Share2 size={15} aria-hidden="true" />}
-          {webShareCopied
-            ? tx("Web paylaşım linki kopyalandı", "Web share link copied")
-            : tx("Web paylaşım linkini kopyala", "Copy web share link")}
+          {sharing ? (
+            <LoaderCircle size={15} className="motion-safe:animate-spin" aria-hidden="true" />
+          ) : shareCopied ? (
+            <Check size={15} aria-hidden="true" />
+          ) : (
+            <Share2 size={15} aria-hidden="true" />
+          )}
+          {shareCopied
+            ? tx("Paylaşım linki kopyalandı", "Share link copied")
+            : tx("Paylaşım linkini kopyala", "Copy share link")}
         </button>
-        <p className="editor-hint editor-export-subhint">
-          {!hasVisibleLayers
-            ? tx("PNG indirmek veya paylaşmak için görünür bir şekil ekleyin.", "Add a visible shape to download or share.")
-            : tx("Şeffaf PNG indir veya Discord/WhatsApp'ta paylaşmak için tarayıcı linkini kopyala.", "Download a transparent PNG or copy a web link to share on Discord/WhatsApp.")}
-        </p>
-      </section>}
+      </section>
     </div>
   );
 }

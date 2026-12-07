@@ -9,6 +9,7 @@ import {
   CROSSIO_APP_IMPORT_URL,
   CROSSIO_WEB_EDITOR_URL,
   MAX_APP_LINK_ENCODED_CHARS,
+  parseCrossioImportUrl,
   parseCrossioShareLink,
 } from '../src/lib/crosshairAppLink.ts';
 
@@ -108,6 +109,24 @@ test('resolves a short link to a mobile design with no saved name', async () => 
   assert.equal(project.layers[0].type, 'dot');
   assert.equal(project.layers[0].radius, 3);
   await assert.rejects(() => parseCrossioShareLink('?s=bad/code', resolve), /Invalid crosshair share code/);
+});
+
+test('imports web and mobile share URLs and rejects other sites and routes', async () => {
+  const project = createProject('From another editor', [createLayer('dot', 'Dot')]);
+  const origin = 'http://localhost:3000';
+  const editorLink = await buildCrossioWebShareLink(project);
+  const appLink = new URL(await buildCrossioAppLink(project));
+  appLink.hash = appLink.search.slice(1);
+  appLink.search = '';
+
+  for (const url of [editorLink, appLink.href, editorLink.replace('https://flappsio.com', origin)]) {
+    const imported = await parseCrossioImportUrl(url, origin);
+    assert.equal(imported.name, project.name);
+    assert.equal(imported.layers[0].type, 'dot');
+  }
+  await assert.rejects(() => parseCrossioImportUrl(editorLink.replace('flappsio.com', 'example.com'), origin));
+  await assert.rejects(() => parseCrossioImportUrl(editorLink.replace('/editor?', '/gallery?'), origin));
+  await assert.rejects(() => parseCrossioImportUrl(CROSSIO_WEB_EDITOR_URL, origin));
 });
 
 test('shares editable Android shape geometry and converts flat caps to the wire format', async () => {

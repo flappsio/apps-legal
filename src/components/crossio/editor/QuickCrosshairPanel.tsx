@@ -1,4 +1,4 @@
-import { Circle, Diamond, Dot, Download, Layers, Plus, RotateCw, Scan, SlidersHorizontal, Smartphone, Sparkles, Type } from "lucide-react";
+import { Circle, Diamond, Dot, Download, Layers, Plus, RotateCw, Scan, SlidersHorizontal, Sparkles, Type } from "lucide-react";
 import type { CrosshairLayer } from "@/lib/crosshairEditor";
 import { EditorSelect, NumberField, SolidColorSwatches } from "./EditorFields";
 
@@ -22,13 +22,13 @@ interface Props {
   onPreset: (type: typeof QUICK_PRESETS[number]["type"], name: string) => void;
   onPatch: (patch: Partial<CrosshairLayer>) => void;
   onDownload: () => void;
-  onTransfer: () => void;
+  onExport?: () => void;
   onEditLayers: () => void;
   onNewQuick: () => void;
 }
 
 export function QuickCrosshairPanel({
-  tx, layer, canChoosePreset, canExport, exporting, size, setSize, onPreset, onPatch, onDownload, onTransfer, onEditLayers, onNewQuick,
+  tx, layer, canChoosePreset, canExport, exporting, size, setSize, onPreset, onPatch, onDownload, onExport, onEditLayers, onNewQuick,
 }: Props) {
   const colorLabel = tx("Özel renk", "Custom color");
   const supportsQuickRotate = Boolean(layer && layer.type !== "dot" && layer.type !== "ring");
@@ -134,8 +134,8 @@ export function QuickCrosshairPanel({
 
       <div className="editor-quick-output">
         <QuickPngActions tx={tx} canExport={canExport} exporting={exporting} size={size} setSize={setSize} onDownload={onDownload} />
-        <button type="button" className="crosshair-editor-btn" disabled={!canExport} onClick={onTransfer}>
-          <Smartphone size={17} aria-hidden="true" />{tx("Android’e aktar & Paylaş", "Transfer to Android & Share")}
+        <button type="button" className="crosshair-editor-btn editor-quick-export-trigger" aria-haspopup="dialog" disabled={!onExport} onClick={onExport}>
+          <Download size={17} aria-hidden="true" />{tx("İndir / Kullan", "Download / Use")}
         </button>
       </div>
     </section>

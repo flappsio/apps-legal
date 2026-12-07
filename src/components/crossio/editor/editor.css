@@ -708,6 +708,7 @@
 }
 
 .editor-toolbar-actions { flex-wrap: nowrap; gap: 6px; }
+.editor-toolbar-actions .editor-share-trigger { border-color: var(--editor-line); white-space: nowrap; }
 .editor-history-actions { display: flex; border-left: 1px solid var(--editor-line); padding-left: 6px; gap: 2px; }
 .editor-history-actions button { background: transparent; }
 .editor-notice { flex: none; padding: 8px 20px; font-size: 12px; }
@@ -956,21 +957,11 @@
 .editor-export-png-row > button {
   flex: 1;
 }
-.editor-export-share-btn {
-  margin-top: 8px;
-}
-.editor-export-subhint {
-  margin: 6px 0 0;
-  font-size: 11.5px;
-  line-height: 1.4;
-}
+.editor-export-import { width: 100%; margin-top: 8px; }
 .editor-export-divider {
   height: 1px;
   background: var(--editor-line);
   margin: 12px 0;
-}
-.editor-export-full {
-  width: 100%;
 }
 @media (max-width: 540px) {
   .editor-export-android {
@@ -1104,7 +1095,7 @@
 @media (max-width: 480px) {
   .editor-toolbar-actions button { padding: 6px 8px; gap: 5px; }
   .editor-history-actions button { width: 34px; padding: 6px; }
-
+  .editor-share-trigger > span { display: none; }
 }
 
 .crosshair-editor[data-mode="quick"] {
@@ -1342,7 +1333,7 @@
 .editor-quick-output button, .editor-quick-png-actions button { justify-content: center; min-height: 44px; }
 
 @media (width < 900px) {
-  .crosshair-editor .editor-desktop-png { display: none; }
+  .crosshair-editor :is(.editor-desktop-png, .editor-quick-export-trigger) { display: none; }
 }
 @media (width < 900px) {
   .crosshair-editor[data-mode="quick"] {
@@ -1384,6 +1375,16 @@
   .editor-quick-presets button { min-height: 50px; gap: 3px; }
   .editor-quick-output { padding-top: 10px; }
   .editor-header .editor-mode-toggle > svg { display: none; }
+}
+
+@media (max-width: 380px) {
+  .editor-header .editor-mode-toggle > span { display: none; }
+  .editor-header .editor-mode-toggle > svg { display: block; }
+}
+
+@media (max-width: 340px) {
+  .crosshair-editor[data-mode] .editor-header { padding-inline: 6px; gap: 4px; }
+  .editor-header .editor-toolbar-actions { gap: 2px; }
 }
 
 @media (width <= 360px) {

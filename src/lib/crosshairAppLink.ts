@@ -220,7 +220,7 @@ async function shortenCrossioShareLink(longLink: string): Promise<string> {
   }
 }
 
-export async function copyCrossioShareLink(longLink: string | Promise<string>): Promise<void> {
+export async function copyCrossioShareLink(longLink: string | Promise<string>): Promise<string> {
   const clipboard = navigator.clipboard;
   if (!clipboard) {
     // A caller may already be encoding the project.
@@ -233,9 +233,29 @@ export async function copyCrossioShareLink(longLink: string | Promise<string>): 
     await clipboard.write([new ClipboardItem({
       "text/plain": shortLink.then(url => new Blob([url], { type: "text/plain" })),
     })]);
-    return;
+  } else {
+    await clipboard.writeText(await shortLink);
   }
-  await clipboard.writeText(await shortLink);
+  return shortLink;
+}
+
+export async function parseCrossioImportUrl(link: string, origin: string): Promise<CrosshairProject> {
+  const url = new URL(link.trim());
+  const pathname = url.pathname.replace(/\/$/, "");
+  const allowedOrigin = url.origin === origin || url.origin === "https://flappsio.com" || url.origin === "https://www.flappsio.com";
+  if (!allowedOrigin || url.username || url.password || !["/crossio/import", "/crossio/editor"].includes(pathname)) {
+    throw new Error("Invalid Crossio import URL");
+  }
+
+  const params = url.searchParams;
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  for (const key of ["z", "d"]) {
+    const value = fragment.get(key);
+    if (value) params.set(key, value);
+  }
+  const project = await parseCrossioShareLink(params.toString());
+  if (!project?.layers.length) throw new Error("No crosshair in the import URL");
+  return project;
 }
 
 export async function parseCrossioShareLink(

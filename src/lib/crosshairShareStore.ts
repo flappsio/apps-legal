@@ -13,6 +13,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const collection = "crosshair_share_links";
 let signIn: Promise<User> | undefined;
+let nextShareAt = 0;
 
 function withTimeout<T>(request: Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -35,12 +36,17 @@ export async function isShortLinkSharingEnabled(): Promise<boolean> {
 
 export async function saveSharePayload(encoding: "z" | "d", payload: string): Promise<string> {
   const user = await getUser();
+  // Firestore permits a new link five seconds after the last creation.
+  const delay = nextShareAt - performance.now();
+  if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+
   const bytes = crypto.getRandomValues(new Uint8Array(9));
   const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_");
   const batch = writeBatch(db);
   batch.set(doc(db, collection, code), { encoding, payload, createdAt: serverTimestamp() });
   batch.set(doc(db, "crosshair_share_limits", user.uid), { code, createdAt: serverTimestamp() });
   await withTimeout(batch.commit());
+  nextShareAt = performance.now() + 5000;
   return code;
 }
 

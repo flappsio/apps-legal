@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, FileText, Keyboard, Layers, Magnet, MoreHorizontal, PanelLeftClose, Pencil, Redo2, Search, Share2, Shapes, Smartphone, Sparkles, Undo2, Crosshair, Download, FolderOpen, Minus, Plus, Save, Settings2, Square, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, FileText, Keyboard, Layers, Magnet, MoreHorizontal, PanelLeftClose, Pencil, Redo2, Search, Shapes, Smartphone, Sparkles, Undo2, Crosshair, Download, FolderOpen, Minus, Plus, Save, Settings2, Square, Trash2, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { SEOHead } from "@/components/seo/SEOHead";
@@ -83,6 +83,7 @@ export default function CrosshairEditorPage() {
   const panelLayout = useEditorPanelLayout(advanced, panelOpen);
   const [showFileSheet, setShowFileSheet] = useState(false);
   const [showExport, setShowExport] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [showAndroidBanner, setShowAndroidBanner] = useState(false);
   const [inspectorSection, setInspectorSection] = useState<typeof INSPECTOR_TABS[number]["id"]>("edit");
   const [showShortcuts, setShowShortcuts] = useState(false);
@@ -421,18 +422,26 @@ export default function CrosshairEditorPage() {
     })();
   }, [ready, location, navigate, isTr]);
 
-  const handleQuickShareLink = async () => {
+  const handleShareLink = async (): Promise<boolean> => {
+    if (sharing) return false;
     if (!project.layers.some(l => l.visible)) {
       setMessage(tx("Paylaşmak için en az bir görünür şekil ekleyin.", "Add at least one visible shape to share."));
-      return;
+      return false;
     }
+    setSharing(true);
     try {
-      const origin = typeof window !== "undefined" ? `${window.location.origin}/crossio/editor` : undefined;
-      await copyCrossioShareLink(buildCrossioWebShareLink(project, origin));
-      trackEvent("editor_copy_web_share_link", { layer_count: project.layers.filter(l => l.visible).length });
-      setMessage(tx("Paylaşım linki kopyalandı! Arkadaşın bu linkle tasarımı açabilir.", "Share link copied! Anyone with this link can open your crosshair."));
+      const url = await copyCrossioShareLink(buildCrossioWebShareLink(project));
+      const shortened = new URL(url).searchParams.has("s");
+      trackEvent("editor_copy_web_share_link", { layer_count: project.layers.filter(l => l.visible).length, shortened });
+      setMessage(shortened
+        ? tx("Kısa paylaşım linki kopyalandı.", "Short share link copied.")
+        : tx("Uzun paylaşım linki kopyalandı.", "Long share link copied."));
+      return true;
     } catch {
       setMessage(tx("Paylaşım linki oluşturulamadı.", "Could not copy share link."));
+      return false;
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -473,6 +482,9 @@ export default function CrosshairEditorPage() {
   const quickLayer = ready && project.layers.length === 1 && !project.layers[0].locked && project.layers[0].visible
     ? project.layers[0] : undefined;
   const needsLayerEditor = ready && project.layers.length > 0 && !quickLayer;
+  const modeLabel = advanced
+    ? needsLayerEditor ? tx("Önizleme", "Preview") : tx("Hızlı düzenle", "Quick edit")
+    : tx("Gelişmiş", "Advanced");
   const openAdvanced = () => {
     if (needsLayerEditor) {
       setTab("layers");
@@ -542,7 +554,6 @@ export default function CrosshairEditorPage() {
     ],
     [
       { id: "save", icon: <Save size={16} />, label: tx("Tasarımlarıma kaydet", "Save to my designs"), shortcut: "⌘ / Ctrl S", run: () => { if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); } },
-      { id: "share", icon: <Share2 size={16} />, label: tx("Paylaşım linki kopyala", "Copy share link"), run: handleQuickShareLink },
       { id: "download", icon: <Download size={16} />, label: tx("Düzenlenebilir proje indir", "Download editable project"), run: () => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`) },
       { id: "shortcuts", icon: <Keyboard size={16} />, label: tx("Klavye kısayolları", "Keyboard shortcuts"), run: () => setShowShortcuts(true) },
     ],
@@ -721,20 +732,14 @@ export default function CrosshairEditorPage() {
           aria-haspopup="dialog" disabled={!ready} onClick={() => setShowFileSheet(true)}>
           <MoreHorizontal size={20} aria-hidden="true" />
         </button>
-        <button type="button" className="editor-mode-toggle" onClick={advanced ? closeAdvanced : openAdvanced}>
+        <button type="button" className="editor-mode-toggle" aria-label={modeLabel} title={modeLabel} onClick={advanced ? closeAdvanced : openAdvanced}>
           <Settings2 size={16} aria-hidden="true" />
-          {advanced
-            ? needsLayerEditor ? tx("Önizleme", "Preview") : tx("Hızlı düzenle", "Quick edit")
-            : tx("Gelişmiş", "Advanced")}
+          <span>{modeLabel}</span>
         </button>
-        {advanced && <button type="button" className="editor-primary editor-export-trigger" disabled={!ready}
-          aria-label={tx("İndir / Kullan", "Download / Use")} onClick={() => setShowExport(true)}>
-          <Download size={16} /><span>{tx("İndir / Kullan", "Download / Use")}</span>
-        </button>}
-        {!advanced && <button type="button" className="editor-primary editor-mobile-download"
-          aria-label={tx("PNG indir", "Download PNG")} disabled={!canExport || exporting} onClick={downloadPng}>
-          <Download size={17} aria-hidden="true" />
-        </button>}
+        <button type="button" className={`editor-primary editor-export-trigger${advanced ? "" : " editor-mobile-download"}`} disabled={!ready}
+          aria-label={tx("İndir / Kullan", "Download / Use")} aria-haspopup="dialog" onClick={() => setShowExport(true)}>
+          <Download size={16} aria-hidden="true" /><span>{tx("İndir / Kullan", "Download / Use")}</span>
+        </button>
       </div>
     </header>
     <input ref={fileRef} type="file" accept=".json,.crossio.json,application/json" hidden onChange={async e => {
@@ -931,7 +936,7 @@ export default function CrosshairEditorPage() {
         onPatch={patch => { if (quickLayer) setProject(current => updateLayer(current, quickLayer.id, patch)); }}
         onEditLayers={openAdvanced}
         onNewQuick={() => replaceWith(createProject(tx("Yeni tasarım", "New design"), createElements("cross", tx("Artı", "Cross"))))}
-        onDownload={downloadPng} onTransfer={() => setShowExport(true)} />}
+        onDownload={downloadPng} onExport={ready ? () => setShowExport(true) : undefined} />}
       {advanced && panelLayout.layout && <EditorPanelResizer side="right" {...panelLayout.layout.right}
         panelId="editor-inspector" label={tx("Sağ panel genişliği", "Right panel width")}
         resetHint={tx("Varsayılan genişlik için çift tıkla", "Double-click to reset width")}
@@ -1184,17 +1189,17 @@ export default function CrosshairEditorPage() {
           }}>{action.icon}{action.label}</button>)}
       </div>)}
     </EditorDialog>}
-    {showExport && <EditorDialog title={advanced ? tx("Tasarımını kullan", "Use your design") : tx("Android’e aktar", "Transfer to Android")} close={() => { if (!exporting) setShowExport(false); }}>
+    {showExport && <EditorDialog title={tx("İndir / Kullan", "Download / Use")} close={() => { if (!exporting) setShowExport(false); }}>
       <ExportCrosshairContent
         project={project}
         size={size}
         setSize={setSize}
         exporting={exporting}
+        sharing={sharing}
         onDownloadPng={downloadPng}
-        androidOnly={!advanced}
+        onShareLink={handleShareLink}
         isTr={isTr}
         tx={tx}
-        onMessage={setMessage}
       />
     </EditorDialog>}
     {showShortcuts && <EditorDialog title={tx("Daha hızlı düzenle", "Edit faster")} close={() => setShowShortcuts(false)}>
