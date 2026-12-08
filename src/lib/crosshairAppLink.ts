@@ -201,10 +201,10 @@ async function shortenCrossioShareLink(longLink: string): Promise<string> {
   const key = `${encoding}:${payload}`;
   try {
     const store = await import("./crosshairShareStore.ts");
+    if (!(await store.isShortLinkSharingEnabled())) return longLink;
     const cached = lastShortLink;
     let code: Promise<string>;
     if (cached?.payload === key) {
-      if (!(await store.isShortLinkSharingEnabled())) return longLink;
       code = cached.code;
     } else {
       code = store.saveSharePayload(encoding, payload);
