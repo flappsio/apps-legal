@@ -43,3 +43,11 @@ Some games and competitive platforms may restrict visual overlays. Users must ch
 - [FAQ](https://flappsio.com/crossio/faq)
 - [Privacy Policy](https://flappsio.com/crossio/privacy-policy)
 - [Terms of Use](https://flappsio.com/crossio/terms-of-use)
+
+## AI & MCP Integration
+
+AI assistants (Claude, ChatGPT, Gemini, Cursor) can design custom crosshairs, convert crosshair screenshots into Crossio layers, and decode existing Crossio links using our stateless endpoints:
+
+- Remote MCP Server (Streamable HTTP): `https://mcp.flappsio.com/mcp`
+- OpenAPI 3.1 Spec (ChatGPT Actions): `https://mcp.flappsio.com/openapi.json`
+- Editor Capabilities Schema: `https://mcp.flappsio.com/api/capabilities`

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.flappsio/crossio",
+  "title": "Crossio Crosshair Designer",
+  "description": "Design FPS crosshairs from text or images and create Crossio app & web editor links.",
+  "websiteUrl": "https://flappsio.com/crossio",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.flappsio.com/mcp"
+    }
+  ]
+}
