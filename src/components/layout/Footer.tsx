@@ -102,6 +102,11 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/crossio/mcp" className="hover:text-primary transition-colors">
+                  {t("common.mcpServer", { defaultValue: "AI & MCP Server" })}
+                </Link>
+              </li>
+              <li>
                 <Link to="/crossio/changelog" className="hover:text-primary transition-colors">
                   {t("common.changelog", { defaultValue: "Sürüm Notları (Changelog)" })}
                 </Link>

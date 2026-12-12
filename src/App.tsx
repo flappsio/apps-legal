@@ -23,6 +23,7 @@ import { CrosshairOverlayAndroidPage } from "@/pages/crossio/CrosshairOverlayAnd
 import { CrosshairCustomPngPage } from "@/pages/crossio/CrosshairCustomPngPage";
 import { CrosshairChangelogPage } from "@/pages/crossio/CrosshairChangelogPage";
 import { CrosshairImportPage } from "@/pages/crossio/CrosshairImportPage";
+import { CrosshairMcpPage } from "@/pages/crossio/CrosshairMcpPage";
 
 const CrosshairEditorPage = lazy(() => import("@/pages/crossio/CrosshairEditorPage"));
 const CrosshairGalleryPage = lazy(() => import("@/pages/crossio/CrosshairGalleryPage"));
@@ -72,6 +73,7 @@ export const App: React.FC = () => {
           <Route path="/crossio/support" element={<CrosshairSupportPage />} />
           <Route path="/crossio/crosshair-overlay-android" element={<CrosshairOverlayAndroidPage />} />
           <Route path="/crossio/custom-png-crosshair" element={<CrosshairCustomPngPage />} />
+          <Route path="/crossio/mcp" element={<CrosshairMcpPage />} />
           <Route path="/crossio/changelog" element={<CrosshairChangelogPage />} />
           <Route path="/changelog" element={<LegacyRedirect to="/crossio/changelog" />} />
           <Route path="/changelog.html" element={<LegacyRedirect to="/crossio/changelog" />} />
