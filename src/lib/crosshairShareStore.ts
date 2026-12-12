@@ -3,12 +3,14 @@ import { getAuth, signInAnonymously, type User } from "firebase/auth";
 import { doc, getDoc, getFirestore, serverTimestamp, writeBatch } from "firebase/firestore/lite";
 
 // Public configuration for the same Firebase Web app used by Crossio.
-const app = initializeApp({
+export const CROSSIO_FIREBASE_WEB_CONFIG = {
   apiKey: "AIzaSyDlBgrIF1jpsKbdriZKAgyG_Dgu2p04IPI",
   appId: "1:890278450235:web:84f4c858a6e1e1e644f81e",
   authDomain: "crosshairvalo.firebaseapp.com",
   projectId: "crosshairvalo",
-}, "crossio-share");
+} as const;
+
+const app = initializeApp(CROSSIO_FIREBASE_WEB_CONFIG, "crossio-share");
 const auth = getAuth(app);
 const db = getFirestore(app);
 const collection = "crosshair_share_links";

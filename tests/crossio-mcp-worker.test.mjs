@@ -129,14 +129,14 @@ test("Security guards reject oversized bodies (413) and excessive layers (400)",
   );
   assert.equal(layerRes.status, 400);
 
-  const shortLinkRes = await handleWorkerRequest(
+  const badShortLinkRes = await handleWorkerRequest(
     new Request("https://mcp.flappsio.com/api/inspect-link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: "https://flappsio.com/crossio/editor?s=Ezt2BPvxsOfA" }),
+      body: JSON.stringify({ url: "https://flappsio.com/crossio/editor?s=bad!" }),
     }),
   );
-  assert.equal(shortLinkRes.status, 400);
-  const shortLinkBody = await shortLinkRes.json();
-  assert.ok(shortLinkBody.error.includes("Short links"));
+  assert.equal(badShortLinkRes.status, 400);
+  const badShortLinkBody = await badShortLinkRes.json();
+  assert.ok(badShortLinkBody.error.includes("Invalid Crossio short link code"));
 });

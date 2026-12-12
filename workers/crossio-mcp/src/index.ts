@@ -64,7 +64,7 @@ const MCP_TOOLS = [
   {
     name: "inspect_crosshair_link",
     title: "Inspect Crossio Crosshair Link",
-    description: "Decodes an existing Crossio import or web editor URL (?d=... or ?z=...) into editable layers JSON so you can inspect or modify it.",
+    description: "Decodes an existing Crossio import or web editor URL (?s=..., ?d=..., or ?z=...) into editable layers JSON so you can inspect or modify it.",
     annotations: {
       title: "Inspect Crossio Crosshair Link",
       readOnlyHint: true,

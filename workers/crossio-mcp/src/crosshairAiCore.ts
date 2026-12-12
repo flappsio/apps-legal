@@ -1,10 +1,75 @@
 import { ANDROID_CROSSHAIR_SHAPES } from "../../../src/lib/androidCrosshairShapes.ts";
 import { buildCrossioAppLink, buildCrossioWebShareLink, CROSSIO_APP_IMPORT_URL, CROSSIO_WEB_EDITOR_URL, parseCrossioImportUrl } from "../../../src/lib/crosshairAppLink.ts";
 import { CROSSHAIR_GRADIENT_IDS } from "../../../src/lib/crosshairGradients.ts";
+import { CROSSIO_FIREBASE_WEB_CONFIG } from "../../../src/lib/crosshairShareStore.ts";
 import { createLayer, isColor, parseProject, PROJECT_SIZE, uid, type CrosshairLayer, type CrosshairProject, type ElementType } from "../../../src/lib/crosshairEditor.ts";
 
 export const MAX_AI_LAYERS = 25;
 export const MAX_REQUEST_BYTES = 16 * 1024;
+const MCP_REFERER = "https://mcp.flappsio.com/";
+const SHARE_CODE_PATTERN = /^[A-Za-z0-9_-]{8,24}$/;
+
+let cachedAnonToken: { token: string; expiresAt: number } | undefined;
+
+async function getAnonymousIdToken(): Promise<string> {
+  const now = Date.now();
+  if (cachedAnonToken && cachedAnonToken.expiresAt > now + 60_000) {
+    return cachedAnonToken.token;
+  }
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(CROSSIO_FIREBASE_WEB_CONFIG.apiKey)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Referer: MCP_REFERER,
+      },
+      body: JSON.stringify({ returnSecureToken: true }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`Unable to authenticate short-link lookup (${res.status}).`);
+  }
+  const data = (await res.json()) as { idToken?: string; expiresIn?: string };
+  if (!data.idToken) {
+    throw new Error("Short-link lookup authentication returned no token.");
+  }
+  const expiresSec = Math.max(300, Number(data.expiresIn ?? "3600") - 300);
+  cachedAnonToken = { token: data.idToken, expiresAt: now + expiresSec * 1000 };
+  return data.idToken;
+}
+
+async function resolveShortLinkUrl(code: string): Promise<string> {
+  if (!SHARE_CODE_PATTERN.test(code)) {
+    throw new Error("Invalid Crossio short link code.");
+  }
+  const token = await getAnonymousIdToken();
+  const docUrl = `https://firestore.googleapis.com/v1/projects/${CROSSIO_FIREBASE_WEB_CONFIG.projectId}/databases/(default)/documents/crosshair_share_links/${encodeURIComponent(code)}`;
+  const res = await fetch(docUrl, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Referer: MCP_REFERER,
+    },
+  });
+  if (res.status === 404) {
+    throw new Error("Crossio short link not found.");
+  }
+  if (!res.ok) {
+    throw new Error(`Unable to resolve Crossio short link (${res.status}).`);
+  }
+  const doc = (await res.json()) as {
+    fields?: {
+      encoding?: { stringValue?: string };
+      payload?: { stringValue?: string };
+    };
+  };
+  const encoding = doc.fields?.encoding?.stringValue;
+  const payload = doc.fields?.payload?.stringValue;
+  if ((encoding !== "z" && encoding !== "d") || !payload) {
+    throw new Error("Crossio short link payload is invalid or unavailable.");
+  }
+  return `${CROSSIO_APP_IMPORT_URL}?v=1&${encoding}=${encodeURIComponent(payload)}`;
+}
 
 const BASE_SHAPES = [
   { type: "cross", fields: ["length", "thickness", "gap", "cap"], description: "Classic 4-arm FPS crosshair with center gap." },
@@ -151,10 +216,19 @@ export async function inspectCrosshairLink(input: unknown) {
     throw new Error("Provide a Crossio import or web editor URL in 'url'.");
   }
   const parsedUrl = new URL(url.trim());
-  if (parsedUrl.searchParams.has("s") && !parsedUrl.searchParams.has("d") && !parsedUrl.searchParams.has("z")) {
-    throw new Error("Short links (?s=...) cannot be resolved directly by the stateless MCP server. Open the link in flappsio.com/crossio/editor and pass the full ?d= or ?z= URL instead.");
+  const allowedOrigin = parsedUrl.origin === "https://flappsio.com" || parsedUrl.origin === "https://www.flappsio.com";
+  const pathname = parsedUrl.pathname.replace(/\/$/, "");
+  if (!allowedOrigin || parsedUrl.username || parsedUrl.password || !["/crossio/import", "/crossio/editor"].includes(pathname)) {
+    throw new Error("Invalid Crossio import URL");
   }
-  const project = await parseCrossioImportUrl(url, "https://flappsio.com");
+
+  let targetUrl = url.trim();
+  const shortCode = parsedUrl.searchParams.get("s");
+  if (shortCode && !parsedUrl.searchParams.has("d") && !parsedUrl.searchParams.has("z")) {
+    targetUrl = await resolveShortLinkUrl(shortCode);
+  }
+
+  const project = await parseCrossioImportUrl(targetUrl, "https://flappsio.com");
   return {
     name: project.name,
     layerCount: project.layers.length,
