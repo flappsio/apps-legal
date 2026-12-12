@@ -150,6 +150,10 @@ export async function inspectCrosshairLink(input: unknown) {
   if (typeof url !== "string" || url.trim().length === 0) {
     throw new Error("Provide a Crossio import or web editor URL in 'url'.");
   }
+  const parsedUrl = new URL(url.trim());
+  if (parsedUrl.searchParams.has("s") && !parsedUrl.searchParams.has("d") && !parsedUrl.searchParams.has("z")) {
+    throw new Error("Short links (?s=...) cannot be resolved directly by the stateless MCP server. Open the link in flappsio.com/crossio/editor and pass the full ?d= or ?z= URL instead.");
+  }
   const project = await parseCrossioImportUrl(url, "https://flappsio.com");
   return {
     name: project.name,
