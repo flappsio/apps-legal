@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { usePageMotion } from "@/hooks/usePageMotion";
-import { Download, Sliders, ShieldCheck } from "lucide-react";
+import { Download, Play, Sliders, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { CrosshairPhone } from "./CrosshairPhone";
 import { CROSSIO_PLAY_URL, CROSSIO_PRESET_COUNT_LABEL } from "@/data/crossioProduct";
@@ -42,6 +42,12 @@ export function CrosshairHero() {
               </a>
             </Button>
             <Button asChild variant="outline" size="lg" className="min-h-11 gap-2 rounded-lg px-4">
+              <a href="#crossio-demo" onClick={() => trackEvent("crossio_demo_link_click", { placement: "crossio_hero", language })}>
+                <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {isTr ? "Uygulamayı dene" : "Try the app"}
+              </a>
+            </Button>
+            <Button asChild variant="ghost" size="lg" className="min-h-11 gap-2 rounded-lg px-4">
               <Link to={isTr ? "/crossio/editor" : "/crossio/editor?lang=en"}>
                 <Sliders className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {isTr ? "Editörde Tasarla" : "Open Editor"}
@@ -69,7 +75,7 @@ export function CrosshairHero() {
           </div>
         </div>
         <figure data-motion-intro className="mx-auto w-full max-w-[360px] text-center lg:max-w-[400px]">
-          <CrosshairPhone alt={t("hero.screenshotAlt")} />
+          <CrosshairPhone alt={t("hero.screenshotAlt")} isTr={isTr} />
           <figcaption className="mt-2 text-xs leading-relaxed text-muted-foreground">
             <a
               href="https://sketchfab.com/3d-models/samsung-galaxy-s24-plus-deda550f064141c3bf3b9e7190a2ac39"

@@ -5,6 +5,7 @@ import { SEOHead } from "@/components/seo/SEOHead";
 import { CROSSIO_APP_NAME, CROSSIO_PLAY_URL, CROSSIO_PRODUCT_CONTENT, CROSSIO_PUBLIC_VERSION } from "@/data/crossioProduct";
 import { CrossioProductFeatures } from "@/components/crossio/CrossioProductFeatures";
 import { CrosshairHero } from "@/components/crossio/CrosshairHero";
+import { CrossioAppDemo } from "@/components/crossio/CrossioAppDemo";
 import { CrosshairReviewsSection } from "@/components/crossio/CrosshairReviewsSection";
 
 // Load secondary sections after the introduction and live preview.
@@ -82,6 +83,7 @@ export const CrosshairLandingPage: React.FC = () => {
       />
 
       <CrosshairHero />
+      <CrossioAppDemo />
       <CrossioProductFeatures />
       <CrosshairReviewsSection />
 

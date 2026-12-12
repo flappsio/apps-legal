@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { Box3, BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader, Vector3, MathUtils } from "three";
+import { Box3, BufferAttribute, Group, Mesh, MeshBasicMaterial, SRGBColorSpace, TextureLoader, Vector3, MathUtils, VideoTexture } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type Props = {
   pointer: MutableRefObject<{ x: number; y: number }>;
   onReady: () => void;
   active: boolean;
+  video: HTMLVideoElement | null;
 };
 
-function Phone({ pointer, onReady }: Pick<Props, "pointer" | "onReady">) {
+function Phone({ pointer, onReady, video }: Pick<Props, "pointer" | "onReady" | "video">) {
   const { scene } = useLoader(GLTFLoader, "/assets/models/crossio-s24.glb");
   const screenshot = useLoader(TextureLoader, "/assets/images/crossio-s24-screen.webp");
   const pivot = useRef<Group>(null);
@@ -65,15 +66,30 @@ function Phone({ pointer, onReady }: Pick<Props, "pointer" | "onReady">) {
     };
   }, [model, onReady]);
 
+  useEffect(() => {
+    if (!video) return;
+    const texture = new VideoTexture(video);
+    texture.flipY = false;
+    texture.colorSpace = SRGBColorSpace;
+    model.screenMaterial.map = texture;
+    model.screenMaterial.needsUpdate = true;
+    return () => {
+      model.screenMaterial.map = model.texture;
+      model.screenMaterial.needsUpdate = true;
+      texture.dispose();
+    };
+  }, [model, video]);
+
   useFrame((_, delta) => {
     if (!pivot.current) return;
     time.current += Math.min(delta, 0.05);
     const phase = time.current;
     const { x, y } = pointer.current;
     const phone = pivot.current;
-    phone.rotation.x = MathUtils.damp(phone.rotation.x, -0.06 + y * 0.17, 6, delta);
-    phone.rotation.y = MathUtils.damp(phone.rotation.y, -0.22 + x * 0.33 + Math.sin(phase * 0.85) * 0.07, 6, delta);
-    phone.position.y = Math.sin(phase * 1.15) * 0.035;
+    phone.rotation.x = MathUtils.damp(phone.rotation.x, video ? 0 : -0.06 + y * 0.17, 6, delta);
+    phone.rotation.y = MathUtils.damp(phone.rotation.y, video ? 0 : -0.22 + x * 0.33 + Math.sin(phase * 0.85) * 0.07, 6, delta);
+    phone.rotation.z = MathUtils.damp(phone.rotation.z, video ? 0 : -0.1, 6, delta);
+    phone.position.y = MathUtils.damp(phone.position.y, video ? 0 : Math.sin(phase * 1.15) * 0.035, 6, delta);
   });
 
   return (
@@ -83,7 +99,7 @@ function Phone({ pointer, onReady }: Pick<Props, "pointer" | "onReady">) {
   );
 }
 
-export default function CrosshairPhoneScene({ pointer, onReady, active }: Props) {
+export default function CrosshairPhoneScene({ pointer, onReady, active, video }: Props) {
   return (
     <Canvas
       dpr={[1, 1.5]}
@@ -97,7 +113,7 @@ export default function CrosshairPhoneScene({ pointer, onReady, active }: Props)
       <hemisphereLight args={[0xffffff, 0x4c5161, 2.1]} />
       <directionalLight position={[-3, 4, 5]} intensity={2.4} />
       <directionalLight position={[4, 0, 2]} intensity={1.4} />
-      <Phone pointer={pointer} onReady={onReady} />
+      <Phone pointer={pointer} onReady={onReady} video={video} />
     </Canvas>
   );
 }

@@ -10,17 +10,19 @@ export const MobileStickyCTA: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      // Show sticky CTA after scrolling past 400px
       const footer = document.getElementById("cinematic-footer");
       const footerVisible = footer && footer.getBoundingClientRect().top < window.innerHeight;
-      if (window.scrollY > 400 && !footerVisible) {
-        setVisible(true);
-      } else {
-        setVisible(false);
-      }
+      const demo = document.getElementById("crossio-demo")?.getBoundingClientRect();
+      const demoVisible = demo && demo.top < window.innerHeight && demo.bottom > 0;
+      setVisible(window.scrollY > 400 && !footerVisible && !demoVisible);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   if (!visible) return null;
