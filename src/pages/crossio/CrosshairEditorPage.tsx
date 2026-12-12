@@ -8,6 +8,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Ci
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { SEOHead } from "@/components/seo/SEOHead";
+import { toast } from "@/components/ui/toaster";
 import { trackEvent } from "@/lib/analytics";
 import { buildCrossioAppLink, buildCrossioWebShareLink, copyCrossioShareLink, CROSSIO_APP_IMPORT_URL, parseCrossioShareLink } from "@/lib/crosshairAppLink";
 import { QuickCrosshairPanel } from "@/components/crossio/editor/QuickCrosshairPanel";
@@ -108,7 +109,6 @@ export default function CrosshairEditorPage() {
     return { scene: SCENES[(index + direction + SCENES.length) % SCENES.length].id, previousScene: scene };
   });
   const [size, setSize] = useState<256 | 512 | 1024>(512);
-  const [message, setMessage] = useState("");
   const [exporting, setExporting] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [confirmation, setConfirmation] = useState<{ title: string; action: () => void } | null>(null);
@@ -209,7 +209,7 @@ export default function CrosshairEditorPage() {
       return valid.length === ids.length ? ids : valid;
     });
   }, [project.layers]);
-  const failedSave = () => setMessage(tx("Yerel kayıt yapılamadı. Çalışmanız burada korunuyor; değiştirmeden önce proje dosyasını indirin.", "Local save failed. Your work remains here; download the project before replacing it."));
+  const failedSave = () => toast.error(tx("Yerel kayıt yapılamadı. Çalışmanız burada korunuyor; değiştirmeden önce proje dosyasını indirin.", "Local save failed. Your work remains here; download the project before replacing it."));
   const update = (patch: Parameters<typeof updateLayers>[2]) => {
     if (editableLayers.length) setProject(p => updateLayers(p, selectedIds, patch));
   };
@@ -217,7 +217,7 @@ export default function CrosshairEditorPage() {
     if (!replace(next)) { failedSave(); return false; }
     setSelectedIds([]);
     openPanel("elements");
-    setMessage(tx("Önceki çalışma kayıtlı tasarımlara eklendi.", "Previous work was preserved in saved designs."));
+    toast.info(tx("Önceki çalışma kayıtlı tasarımlara eklendi.", "Previous work was preserved in saved designs."));
     return true;
   };
 
@@ -362,7 +362,7 @@ export default function CrosshairEditorPage() {
       if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave();
+        if (saveNamed()) toast.success(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave();
         return;
       }
       if (e.key === "Escape") { setSelectedIds([]); return; }
@@ -399,7 +399,7 @@ export default function CrosshairEditorPage() {
     if (location.state?.editorProject) {
       seenIncoming.current = true;
       try { setIncoming({ project: parseProject(location.state.editorProject), source: "demo" }); }
-      catch { setMessage(isTr ? "Demo tasarımı açılamadı." : "Could not open demo design."); }
+      catch { toast.error(isTr ? "Demo tasarımı açılamadı." : "Could not open demo design."); }
       navigate(location.pathname + location.search, { replace: true, state: null });
       return;
     }
@@ -417,7 +417,7 @@ export default function CrosshairEditorPage() {
         const cleanSearch = params.toString();
         navigate(location.pathname + (cleanSearch ? `?${cleanSearch}` : "") + location.hash, { replace: true });
       } catch {
-        setMessage(isTr ? "Paylaşılan tasarım açılamadı. Bağlantıyı kontrol edip tekrar deneyin." : "Could not open the shared design. Check the link and try again.");
+        toast.error(isTr ? "Paylaşılan tasarım açılamadı. Bağlantıyı kontrol edip tekrar deneyin." : "Could not open the shared design. Check the link and try again.");
       }
     })();
   }, [ready, location, navigate, isTr]);
@@ -425,7 +425,7 @@ export default function CrosshairEditorPage() {
   const handleShareLink = async (): Promise<boolean> => {
     if (sharing) return false;
     if (!project.layers.some(l => l.visible)) {
-      setMessage(tx("Paylaşmak için en az bir görünür şekil ekleyin.", "Add at least one visible shape to share."));
+      toast.error(tx("Paylaşmak için en az bir görünür şekil ekleyin.", "Add at least one visible shape to share."));
       return false;
     }
     setSharing(true);
@@ -433,12 +433,12 @@ export default function CrosshairEditorPage() {
       const url = await copyCrossioShareLink(buildCrossioWebShareLink(project));
       const shortened = new URL(url).searchParams.has("s");
       trackEvent("editor_copy_web_share_link", { layer_count: project.layers.filter(l => l.visible).length, shortened });
-      setMessage(shortened
+      toast.success(shortened
         ? tx("Kısa paylaşım linki kopyalandı.", "Short share link copied.")
         : tx("Uzun paylaşım linki kopyalandı.", "Long share link copied."));
       return true;
     } catch {
-      setMessage(tx("Paylaşım linki oluşturulamadı.", "Could not copy share link."));
+      toast.error(tx("Paylaşım linki oluşturulamadı.", "Could not copy share link."));
       return false;
     } finally {
       setSharing(false);
@@ -466,7 +466,7 @@ export default function CrosshairEditorPage() {
     }),
   ];
   const add = (layers: CrosshairLayer[]) => {
-    if (project.layers.length + layers.length > MAX_LAYERS) { setMessage(tx("En fazla 100 katman ekleyebilirsiniz.", "You can add up to 100 layers.")); return; }
+    if (project.layers.length + layers.length > MAX_LAYERS) { toast.error(tx("En fazla 100 katman ekleyebilirsiniz.", "You can add up to 100 layers.")); return; }
     setProject(p => ({ ...p, layers: [...p.layers, ...layers] }));
     setSelectedId(layers[0]?.id ?? null);
     setInspectorSection("edit");
@@ -518,10 +518,10 @@ export default function CrosshairEditorPage() {
       await exportProjectPng(project, size);
       trackEvent("editor_export_png", { size_px: size, layer_count: project.layers.length });
       setShowExport(false);
-      setMessage(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded."));
+      toast.success(tx("Şeffaf PNG indirildi.", "Transparent PNG downloaded."));
     } catch {
       setShowExport(false);
-      setMessage(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again."));
+      toast.error(tx("PNG oluşturulamadı. Tekrar deneyin.", "PNG export failed. Please try again."));
     } finally {
       setExporting(false);
     }
@@ -553,7 +553,7 @@ export default function CrosshairEditorPage() {
       { id: "open", icon: <FolderOpen size={16} />, label: tx("Proje dosyası aç", "Open project file"), run: () => fileRef.current?.click() },
     ],
     [
-      { id: "save", icon: <Save size={16} />, label: tx("Tasarımlarıma kaydet", "Save to my designs"), shortcut: "⌘ / Ctrl S", run: () => { if (saveNamed()) setMessage(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); } },
+      { id: "save", icon: <Save size={16} />, label: tx("Tasarımlarıma kaydet", "Save to my designs"), shortcut: "⌘ / Ctrl S", run: () => { if (saveNamed()) toast.success(tx("Tasarım kaydedildi.", "Design saved.")); else failedSave(); } },
       { id: "download", icon: <Download size={16} />, label: tx("Düzenlenebilir proje indir", "Download editable project"), run: () => downloadBlob(new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }), `${projectFilename(project)}.crossio.json`) },
       { id: "shortcuts", icon: <Keyboard size={16} />, label: tx("Klavye kısayolları", "Keyboard shortcuts"), run: () => setShowShortcuts(true) },
     ],
@@ -745,11 +745,11 @@ export default function CrosshairEditorPage() {
     <input ref={fileRef} type="file" accept=".json,.crossio.json,application/json" hidden onChange={async e => {
       const file = e.target.files?.[0]; e.target.value = "";
       if (!file) return;
-      if (!file.name.toLowerCase().endsWith(".json") || file.size > MAX_FILE_BYTES) { setMessage(tx("En fazla 1 MB boyutunda bir JSON proje dosyası seçin.", "Choose a JSON project file up to 1 MB.")); return; }
+      if (!file.name.toLowerCase().endsWith(".json") || file.size > MAX_FILE_BYTES) { toast.error(tx("En fazla 1 MB boyutunda bir JSON proje dosyası seçin.", "Choose a JSON project file up to 1 MB.")); return; }
       try { const next = parseProject(JSON.parse(await file.text())); setConfirmation({ title: tx("Proje açılsın mı? Mevcut çalışma saklanacak.", "Open this project? Current work will be preserved."), action: () => replaceWith({ ...next, id: uid() }) }); }
-      catch { setMessage(tx("Geçersiz veya desteklenmeyen proje dosyası. Çalışmanız değiştirilmedi.", "Invalid or unsupported project file. Your work was not changed.")); }
+      catch { toast.error(tx("Geçersiz veya desteklenmeyen proje dosyası. Çalışmanız değiştirilmedi.", "Invalid or unsupported project file. Your work was not changed.")); }
     }} />
-    {(message || status === "error") && <div className="editor-notice" role="status"><span>{message || tx("Yerel depolamaya erişilemiyor. Çalışmanızı proje dosyası olarak indirin; kayıtları korumak için tasarım değiştirme kapalı.", "Local storage is unavailable. Download your project file; design replacement is disabled to protect existing work.")}</span>{message && button(tx("Bildirimi kapat", "Dismiss notification"), <X size={16} />, () => setMessage(""))}</div>}
+    {status === "error" && <div className="editor-notice" role="alert"><span>{tx("Yerel depolamaya erişilemiyor. Çalışmanızı proje dosyası olarak indirin; kayıtları korumak için tasarım değiştirme kapalı.", "Local storage is unavailable. Download your project file; design replacement is disabled to protect existing work.")}</span></div>}
     {advanced && showAndroidBanner && (
       <div className="editor-android-banner" role="region" aria-label={tx("Crossio Android uygulaması önerisi", "Crossio Android app suggestion")}>
         <div className="editor-android-banner-copy">

@@ -112,7 +112,7 @@ export function Header({ logoSrc, homeLabel, productLinks, helpLinks, isTr }: He
         compact && "lg:pointer-events-auto lg:w-[calc(100%_-_3rem)] lg:max-w-5xl lg:translate-y-2 lg:rounded-2xl lg:border-border lg:bg-popover/95 lg:shadow-lg lg:backdrop-blur-lg lg:supports-[backdrop-filter]:bg-popover/85",
       )}>
         <div className="flex min-w-0 items-center gap-5">
-          <Link to="/" aria-label={homeLabel} className="flex h-11 w-28 shrink-0 items-center overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><img src={logoSrc} alt="flappsio" className="h-28 w-28 object-contain" /></Link>
+          <Link to="/" aria-label={homeLabel} className="flex h-11 shrink-0 items-center rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><img src={logoSrc} alt="flappsio" width={139} height={36} className="h-7 sm:h-8 w-auto object-contain" /></Link>
           <NavigationMenu value={desktopMenu} onValueChange={setDesktopMenu} className="relative hidden lg:block" aria-label={isTr ? "Ana menü" : "Main navigation"}>
             <NavigationMenuList className="flex items-center gap-1">
               <NavigationMenuItem>{item(crossioLink, true, true)}</NavigationMenuItem>

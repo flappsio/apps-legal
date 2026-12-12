@@ -29,7 +29,7 @@ export const APPS_DATA: LegalApp[] = [
     shortName: "Crossio",
     category: "Araçlar & Kişiselleştirme",
     description:
-      "Android için özelleştirilebilir, kullanıcı tarafından başlatılan pasif nişangah katmanı; hazır tasarımlar, yerel görsel içe aktarma ve görünüm editörü.",
+      "Android oyunlarında ekranın merkezinde dokunmaları engellemeyen özel nişangâh katmanı; 300+ hazır tasarım, kendi PNG’ni yükleme ve gelişmiş editör.",
     iconUrl: "/assets/images/playstore/icons/crosshair_playstore_512.png",
     badge: {
       text: "Aktif • Google Play",
@@ -44,9 +44,9 @@ export const APPS_DATA: LegalApp[] = [
       storeUrl: CROSSIO_PLAY_URL,
     },
     highlights: [
-      "Kişisel verileriniz satılmaz veya yetkisiz paylaşılmaz.",
-      "Özel crosshair görselleriniz cihazınızda yerel işlenir.",
-      "Katman dokunma veya tuş girdisi almaz ve uygulama otomasyon özelliği sunmaz.",
+      "Hesap veya üyelik gerektirmez; kurulum saniyeler sürer.",
+      "Özel PNG nişangâh görselleriniz cihazınızda yerel olarak işlenir.",
+      "Oyun dosyalarına müdahale etmez, root gerektirmez, dokunmaları engellemez.",
     ],
   },
 ];

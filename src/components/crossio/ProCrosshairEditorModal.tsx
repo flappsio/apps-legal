@@ -119,6 +119,51 @@ function SliderRow({ label, value, min, max, step, disabled, onChange }: SliderR
   );
 }
 
+function SectionSwitch({
+  checked,
+  label,
+  onLabel,
+  offLabel,
+  onChange,
+}: {
+  checked: boolean;
+  label: string;
+  onLabel: string;
+  offLabel: string;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className="group inline-flex items-center gap-2 rounded-full text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <span className={checked ? "text-foreground" : "text-muted-foreground"}>
+        {checked ? onLabel : offLabel}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`relative inline-flex h-[22px] w-[40px] shrink-0 items-center rounded-full border transition-colors ${
+          checked
+            ? "border-primary bg-primary"
+            : "border-border bg-muted group-hover:border-foreground/30"
+        }`}
+      >
+        <span
+          className={`pointer-events-none block h-[14px] w-[14px] rounded-full transition-transform ${
+            checked
+              ? "translate-x-[21px] bg-primary-foreground"
+              : "translate-x-[3px] bg-muted-foreground"
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
+
 interface ProCrosshairEditorModalProps {
   initialProfile: ProCrosshairProfile;
   sceneBgStyle: React.CSSProperties;
@@ -282,15 +327,13 @@ export const ProCrosshairEditorModal: React.FC<ProCrosshairEditorModalProps> = (
                 <legend className="text-xs font-bold uppercase tracking-wider text-foreground">
                   {isTr ? "Ana Dış Çizgi (Outline)" : "Outlines"}
                 </legend>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={draft.outline}
-                    onChange={(e) => setDraft((prev) => ({ ...prev, outline: e.target.checked }))}
-                    className="h-4 w-4 accent-primary"
-                  />
-                  <span>{draft.outline ? (isTr ? "Açık" : "On") : (isTr ? "Kapalı" : "Off")}</span>
-                </label>
+                <SectionSwitch
+                  checked={draft.outline}
+                  label={isTr ? "Ana Dış Çizgi (Outline)" : "Outlines"}
+                  onLabel={isTr ? "Açık" : "On"}
+                  offLabel={isTr ? "Kapalı" : "Off"}
+                  onChange={(checked) => setDraft((prev) => ({ ...prev, outline: checked }))}
+                />
               </div>
               <SliderRow
                 label={isTr ? "Saydamlık" : "Opacity"}
@@ -318,15 +361,13 @@ export const ProCrosshairEditorModal: React.FC<ProCrosshairEditorModalProps> = (
                 <legend className="text-xs font-bold uppercase tracking-wider text-foreground">
                   {isTr ? "Merkez Nokta" : "Center Dot"}
                 </legend>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={draft.centerDot}
-                    onChange={(e) => setDraft((prev) => ({ ...prev, centerDot: e.target.checked }))}
-                    className="h-4 w-4 accent-primary"
-                  />
-                  <span>{draft.centerDot ? (isTr ? "Açık" : "On") : (isTr ? "Kapalı" : "Off")}</span>
-                </label>
+                <SectionSwitch
+                  checked={draft.centerDot}
+                  label={isTr ? "Merkez Nokta" : "Center Dot"}
+                  onLabel={isTr ? "Açık" : "On"}
+                  offLabel={isTr ? "Kapalı" : "Off"}
+                  onChange={(checked) => setDraft((prev) => ({ ...prev, centerDot: checked }))}
+                />
               </div>
               <SliderRow
                 label={isTr ? "Saydamlık" : "Opacity"}
@@ -354,15 +395,13 @@ export const ProCrosshairEditorModal: React.FC<ProCrosshairEditorModalProps> = (
                 <legend className="text-xs font-bold uppercase tracking-wider text-foreground">
                   {isTr ? "İç Çizgiler" : "Inner Lines"}
                 </legend>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={draft.inner.show}
-                    onChange={(e) => updateInner({ show: e.target.checked })}
-                    className="h-4 w-4 accent-primary"
-                  />
-                  <span>{draft.inner.show ? (isTr ? "Açık" : "On") : (isTr ? "Kapalı" : "Off")}</span>
-                </label>
+                <SectionSwitch
+                  checked={draft.inner.show}
+                  label={isTr ? "İç Çizgiler" : "Inner Lines"}
+                  onLabel={isTr ? "Açık" : "On"}
+                  offLabel={isTr ? "Kapalı" : "Off"}
+                  onChange={(checked) => updateInner({ show: checked })}
+                />
               </div>
               <SliderRow label={isTr ? "Saydamlık" : "Opacity"} value={draft.inner.opacity} min={0} max={1} step={0.05} disabled={!draft.inner.show} onChange={(v) => updateInner({ opacity: v })} />
               <SliderRow label={isTr ? "Uzunluk" : "Length"} value={draft.inner.length} min={0} max={20} step={1} disabled={!draft.inner.show} onChange={(v) => updateInner({ length: v })} />
@@ -376,15 +415,13 @@ export const ProCrosshairEditorModal: React.FC<ProCrosshairEditorModalProps> = (
                 <legend className="text-xs font-bold uppercase tracking-wider text-foreground">
                   {isTr ? "Dış Çizgiler" : "Outer Lines"}
                 </legend>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={draft.outer.show}
-                    onChange={(e) => updateOuter({ show: e.target.checked })}
-                    className="h-4 w-4 accent-primary"
-                  />
-                  <span>{draft.outer.show ? (isTr ? "Açık" : "On") : (isTr ? "Kapalı" : "Off")}</span>
-                </label>
+                <SectionSwitch
+                  checked={draft.outer.show}
+                  label={isTr ? "Dış Çizgiler" : "Outer Lines"}
+                  onLabel={isTr ? "Açık" : "On"}
+                  offLabel={isTr ? "Kapalı" : "Off"}
+                  onChange={(checked) => updateOuter({ show: checked })}
+                />
               </div>
               <SliderRow label={isTr ? "Saydamlık" : "Opacity"} value={draft.outer.opacity} min={0} max={1} step={0.05} disabled={!draft.outer.show} onChange={(v) => updateOuter({ opacity: v })} />
               <SliderRow label={isTr ? "Uzunluk" : "Length"} value={draft.outer.length} min={0} max={10} step={1} disabled={!draft.outer.show} onChange={(v) => updateOuter({ length: v })} />

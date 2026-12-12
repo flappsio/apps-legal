@@ -30,13 +30,15 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-1 space-y-3.5">
             <Link
               to="/"
-              className="h-10 sm:h-12 max-h-12 overflow-hidden inline-flex items-center justify-start transition-opacity hover:opacity-85 group"
+              className="inline-flex items-center justify-start transition-opacity hover:opacity-85 group"
               aria-label={t("common.brandHome")}
             >
               <img
                 src={logoSrc}
                 alt="flappsio logo"
-                className="h-28 sm:h-32 w-auto max-w-[125px] sm:max-w-[145px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                width={154}
+                height={40}
+                className="h-9 sm:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               />
             </Link>
             <p className="text-xs text-muted-foreground leading-relaxed">

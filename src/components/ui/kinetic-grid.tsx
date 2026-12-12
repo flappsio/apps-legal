@@ -186,24 +186,24 @@ export default function KineticGrid({
               }
             : appTheme === "light"
               ? {
-                  bg: "#E7E6E5",
-                  dot: "rgba(26,27,35,0.04)",
-                  lineBase: { r: 26, g: 27, b: 35, a: 0.065 },
-                  lineActive: { r: 94, g: 23, b: 235, a: 0.5 },
-                  nodeBase: { r: 26, g: 27, b: 35, a: 0.11 },
-                  nodeActive: { r: 94, g: 23, b: 235, a: 0.72 },
-                  glow: "94,23,235",
-                  ripple: "94,23,235",
+                  bg: "#F6F7F9",
+                  dot: "rgba(24,24,27,0.04)",
+                  lineBase: { r: 24, g: 24, b: 27, a: 0.06 },
+                  lineActive: { r: 24, g: 24, b: 27, a: 0.34 },
+                  nodeBase: { r: 24, g: 24, b: 27, a: 0.11 },
+                  nodeActive: { r: 24, g: 24, b: 27, a: 0.55 },
+                  glow: "24,24,27",
+                  ripple: "24,24,27",
                 }
               : {
                   bg: "#12131A",
                   dot: "rgba(255,255,255,0.035)",
                   lineBase: { r: 255, g: 255, b: 255, a: 0.075 },
-                  lineActive: { r: 105, g: 240, b: 174, a: 0.58 },
+                  lineActive: { r: 244, g: 244, b: 245, a: 0.42 },
                   nodeBase: { r: 255, g: 255, b: 255, a: 0.13 },
-                  nodeActive: { r: 105, g: 240, b: 174, a: 0.85 },
-                  glow: "105,240,174",
-                  ripple: "105,240,174",
+                  nodeActive: { r: 244, g: 244, b: 245, a: 0.68 },
+                  glow: "244,244,245",
+                  ripple: "244,244,245",
                 };
 
       ctx.clearRect(0, 0, W, H);

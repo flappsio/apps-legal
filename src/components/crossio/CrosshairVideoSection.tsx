@@ -77,7 +77,7 @@ export const CrosshairVideoSection: React.FC = () => {
                 <div className="w-3 h-3 rounded-full bg-white shadow-[0_0_8px_#ffffff]" />
               )}
               {demoStep === 1 && (
-                <div className="w-3 h-3 rounded-full bg-[#69F0AE] shadow-[0_0_10px_#69F0AE]" />
+                <div className="w-3 h-3 rounded-full bg-primary" />
               )}
               {demoStep === 2 && (
                 <div className="relative flex items-center justify-center">

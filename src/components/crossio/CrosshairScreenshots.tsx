@@ -77,7 +77,7 @@ export const CrosshairScreenshots: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="p-3 rounded-2xl bg-secondary/60 border border-border/60 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors">
-                        <div className="w-2 h-2 rounded-full bg-[#69F0AE] shadow-[0_0_6px_#69F0AE]" />
+                        <div className="w-2 h-2 rounded-full bg-primary" />
                         <span className="text-[10px] font-bold text-foreground">Center Dot</span>
                       </div>
                       <div className="p-3 rounded-2xl bg-secondary/60 border border-border/60 flex flex-col items-center justify-center gap-2 hover:border-primary/50 transition-colors">
@@ -106,7 +106,7 @@ export const CrosshairScreenshots: React.FC = () => {
                   <div className="space-y-3 w-full">
                     <div className="flex justify-center py-2">
                       <div className="w-16 h-16 rounded-2xl bg-black/40 border border-border/60 flex items-center justify-center relative">
-                        <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#69F0AE]" />
+                        <div className="w-2 h-2 rounded-full bg-primary" />
                         <div className="absolute top-2 w-0.5 h-2 bg-primary" />
                         <div className="absolute bottom-2 w-0.5 h-2 bg-primary" />
                         <div className="absolute left-2 h-0.5 w-2 bg-primary" />

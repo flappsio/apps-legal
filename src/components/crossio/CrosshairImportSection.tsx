@@ -120,7 +120,7 @@ export const CrosshairImportSection: React.FC = () => {
                   <div className="w-24 h-24 rounded-full border border-white/10 absolute" />
 
                   {/* Imported Custom Crosshair Visual */}
-                  <div className="relative z-20 flex items-center justify-center p-3 rounded-2xl bg-primary/10 border border-primary/30 shadow-[0_0_20px_rgba(105,240,174,0.3)]">
+                  <div className="relative z-20 flex items-center justify-center p-3 rounded-2xl bg-primary/10 border border-primary/30 shadow-md">
                     <div className="relative w-8 h-8 flex items-center justify-center">
                       <div className="w-2 h-2 rounded-full bg-primary" />
                       <div className="w-8 h-8 rounded-full border border-primary/80 absolute" />

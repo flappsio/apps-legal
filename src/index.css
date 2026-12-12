@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Dark Theme (Default) */
+  /* Dark Theme (Default — Minimalist Monochrome + subtle emerald accent) */
   :root,
   [data-theme="dark"] {
     --background: 236 18% 9%; /* #12131A */
@@ -15,7 +15,7 @@
     --popover: 233 18% 12%; /* #1A1B23 */
     --popover-foreground: 40 6% 95%;
 
-    --primary: 150 81% 68%; /* #69F0AE */
+    --primary: 240 5% 96%; /* #F4F4F5 */
     --primary-foreground: 236 18% 9%; /* #12131A */
 
     --secondary: 234 15% 18%; /* #252836 */
@@ -24,7 +24,7 @@
     --muted: 233 10% 25%;
     --muted-foreground: 234 10% 65%; /* #9E9EAF */
 
-    --accent: 150 81% 68%;
+    --accent: 240 5% 96%; /* #F4F4F5 */
     --accent-foreground: 236 18% 9%;
 
     --destructive: 0 84% 60%;
@@ -32,50 +32,50 @@
 
     --border: 234 15% 20%;
     --input: 234 15% 20%;
-    --ring: 150 81% 68%;
+    --ring: 240 5% 96%; /* #F4F4F5 */
 
     --radius: 0.75rem;
 
-    --brand-glow: rgba(105, 240, 174, 0.25);
-    --bg-radial-1: rgba(105, 240, 174, 0.08);
+    --brand-glow: rgba(244, 244, 245, 0.16);
+    --bg-radial-1: rgba(255, 255, 255, 0.045);
     --bg-radial-2: rgba(18, 19, 26, 0.95);
   }
 
-  /* Light Theme (#5e17eb flappsio "io" purple branding) */
+  /* Light Theme (Minimalist Monochrome + subtle emerald accent) */
   [data-theme="light"] {
-    --background: 40 5% 91%; /* #E7E6E5 */
-    --foreground: 233 15% 12%; /* #1A1B23 */
+    --background: 220 20% 97%; /* #F6F7F9 */
+    --foreground: 240 10% 10%; /* #17171C */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 233 15% 12%;
+    --card-foreground: 240 10% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 233 15% 12%;
+    --popover-foreground: 240 10% 10%;
 
-    --primary: 260 84% 51%; /* #5E17EB */
+    --primary: 240 6% 10%; /* #18181B */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 6% 95%; /* #F2F1F0 */
-    --secondary-foreground: 233 15% 12%;
+    --secondary: 220 14% 93%; /* #EAEDF1 */
+    --secondary-foreground: 240 10% 10%;
 
-    --muted: 233 8% 88%;
-    --muted-foreground: 234 9% 45%;
+    --muted: 220 13% 91%;
+    --muted-foreground: 220 9% 42%;
 
-    --accent: 260 84% 51%; /* #5E17EB */
+    --accent: 240 6% 10%; /* #18181B */
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 233 10% 84%;
-    --input: 233 10% 84%;
-    --ring: 260 84% 51%; /* #5E17EB */
+    --border: 220 13% 86%;
+    --input: 220 13% 86%;
+    --ring: 240 6% 10%; /* #18181B */
 
     --radius: 0.75rem;
 
-    --brand-glow: rgba(94, 23, 235, 0.25);
-    --bg-radial-1: rgba(94, 23, 235, 0.08);
-    --bg-radial-2: rgba(242, 241, 240, 0.9);
+    --brand-glow: rgba(24, 24, 27, 0.14);
+    --bg-radial-1: rgba(24, 24, 27, 0.04);
+    --bg-radial-2: rgba(246, 247, 249, 0.92);
   }
 }
 

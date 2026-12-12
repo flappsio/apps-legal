@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { CinematicFooter } from "@/components/ui/motion-footer";
 import { Footer } from "@/components/layout/Footer";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
+import { Toaster } from "@/components/ui/toaster";
 import { HomePage } from "@/pages/HomePage";
 import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage";
 import { TermsOfUsePage } from "@/pages/TermsOfUsePage";
@@ -109,6 +110,7 @@ export const App: React.FC = () => {
       </main>
       {!isEditor && (location.pathname.replace(/\/$/, "") === "/crossio" ? <CinematicFooter /> : <Footer />)}
       <ConsentBanner />
+      <Toaster />
     </div>
   );
 };
