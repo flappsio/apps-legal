@@ -39,6 +39,23 @@ test("MCP initialize + tools/list + create_crosshair_link -> inspect_crosshair_l
     assert.equal(tool.annotations.idempotentHint, true);
   }
 
+  const capRes = await handleWorkerRequest(
+    new Request("https://mcp.flappsio.com/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 21,
+        method: "tools/call",
+        params: { name: "get_editor_capabilities", arguments: {} },
+      }),
+    }),
+  );
+  const capBody = await capRes.json();
+  assert.equal(capBody.result.isError, undefined);
+  assert.ok(capBody.result.structuredContent.supportedShapes.length >= 25);
+  assert.ok(capBody.result.structuredContent.commonLayerFields.gradient.includes("blue-cyan"));
+
   const createRes = await handleWorkerRequest(
     new Request("https://mcp.flappsio.com/mcp", {
       method: "POST",

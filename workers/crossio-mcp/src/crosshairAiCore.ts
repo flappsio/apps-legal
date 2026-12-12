@@ -1,6 +1,6 @@
 import { ANDROID_CROSSHAIR_SHAPES } from "../../../src/lib/androidCrosshairShapes.ts";
 import { buildCrossioAppLink, buildCrossioWebShareLink, CROSSIO_APP_IMPORT_URL, CROSSIO_WEB_EDITOR_URL, parseCrossioImportUrl } from "../../../src/lib/crosshairAppLink.ts";
-import { CROSSHAIR_GRADIENTS } from "../../../src/lib/crosshairGradients.ts";
+import { CROSSHAIR_GRADIENT_IDS } from "../../../src/lib/crosshairGradients.ts";
 import { createLayer, isColor, parseProject, PROJECT_SIZE, uid, type CrosshairLayer, type CrosshairProject, type ElementType } from "../../../src/lib/crosshairEditor.ts";
 
 export const MAX_AI_LAYERS = 25;
@@ -39,7 +39,7 @@ export function getEditorCapabilities() {
       y: "Vertical offset from center in px (default 0).",
       rotation: "Degrees clockwise (default 0).",
       color: "6-digit hex color like #00FF88 or #00F0FF (default #10b981).",
-      gradient: `Optional gradient preset ID: ${CROSSHAIR_GRADIENTS.map((g) => g.id).join(", ")}.`,
+      gradient: `Optional gradient preset ID: ${CROSSHAIR_GRADIENT_IDS.join(", ")}.`,
       opacity: "0.0 to 1.0 (default 1).",
       cap: "Stroke edge style for supported shapes: butt, round, or square.",
       outlineWidth: "Black/colored outline width in px (0 disables outline, recommended 1-2 for FPS visibility).",
