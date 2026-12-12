@@ -20,7 +20,15 @@ const MCP_INSTRUCTIONS = [
 const MCP_TOOLS = [
   {
     name: "get_editor_capabilities",
+    title: "Get Crossio Editor Capabilities",
     description: "Returns all 27 supported Crossio crosshair shapes, coordinate bounds, color/outline/effect fields, gradient presets, and guidelines for converting a crosshair screenshot into Crossio layers.",
+    annotations: {
+      title: "Get Crossio Editor Capabilities",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {},
@@ -29,7 +37,15 @@ const MCP_TOOLS = [
   },
   {
     name: "create_crosshair_link",
+    title: "Create Crossio Crosshair Links",
     description: "Validates a list of Crossio crosshair layers and generates clickable Android App Import (flappsio.com/crossio/import) and Web Editor (flappsio.com/crossio/editor) links.",
+    annotations: {
+      title: "Create Crossio Crosshair Links",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       required: ["layers"],
@@ -47,7 +63,15 @@ const MCP_TOOLS = [
   },
   {
     name: "inspect_crosshair_link",
+    title: "Inspect Crossio Crosshair Link",
     description: "Decodes an existing Crossio import or web editor URL (?d=... or ?z=...) into editable layers JSON so you can inspect or modify it.",
+    annotations: {
+      title: "Inspect Crossio Crosshair Link",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       required: ["url"],
@@ -110,7 +134,7 @@ async function handleMcpRpc(rpc: Record<string, unknown>): Promise<Response> {
         instructions: MCP_INSTRUCTIONS,
         serverInfo: {
           name: "crossio-mcp",
-          version: "1.0.0",
+          version: "1.0.1",
         },
       },
     });

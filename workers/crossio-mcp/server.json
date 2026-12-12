@@ -4,7 +4,19 @@
   "title": "Crossio Crosshair Designer",
   "description": "Design FPS crosshairs from text or images and create Crossio app & web editor links.",
   "websiteUrl": "https://flappsio.com/crossio",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "icons": [
+    {
+      "src": "https://flappsio.com/assets/images/playstore/icons/crosshair_playstore_512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/flappsio/apps-legal",
+    "source": "github",
+    "subfolder": "workers/crossio-mcp"
+  },
   "remotes": [
     {
       "type": "streamable-http",

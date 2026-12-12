@@ -33,6 +33,11 @@ test("MCP initialize + tools/list + create_crosshair_link -> inspect_crosshair_l
   );
   const listBody = await listRes.json();
   assert.equal(listBody.result.tools.length, 3);
+  for (const tool of listBody.result.tools) {
+    assert.equal(tool.annotations.readOnlyHint, true);
+    assert.equal(tool.annotations.destructiveHint, false);
+    assert.equal(tool.annotations.idempotentHint, true);
+  }
 
   const createRes = await handleWorkerRequest(
     new Request("https://mcp.flappsio.com/mcp", {
