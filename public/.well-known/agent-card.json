@@ -1,0 +1,85 @@
+{
+  "name": "Crossio Crosshair Designer",
+  "description": "Design FPS crosshairs from text or images, inspect existing Crossio links, and generate clickable Android app import and browser transparent PNG editor URLs.",
+  "url": "https://mcp.flappsio.com/mcp",
+  "version": "1.0.1",
+  "protocolVersion": "0.3.0",
+  "iconUrl": "https://flappsio.com/assets/images/playstore/icons/crosshair_playstore_512.png",
+  "documentationUrl": "https://flappsio.com/crossio/mcp?lang=en",
+  "provider": {
+    "organization": "flappsio",
+    "url": "https://flappsio.com"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "supportedInterfaces": [
+    {
+      "url": "https://mcp.flappsio.com/mcp",
+      "protocolBinding": "MCP",
+      "protocolVersion": "2025-03-26"
+    },
+    {
+      "url": "https://mcp.flappsio.com/openapi.json",
+      "protocolBinding": "HTTP+JSON",
+      "protocolVersion": "3.1.0"
+    }
+  ],
+  "skills": [
+    {
+      "id": "get_editor_capabilities",
+      "name": "Get Crossio Editor Capabilities",
+      "description": "Lists all 27 supported Crossio crosshair vector shapes, 256x256 centered canvas bounds, color/outline/effect fields, gradient presets, and image-to-crosshair guidelines.",
+      "tags": [
+        "crosshair",
+        "fps",
+        "editor",
+        "capabilities",
+        "schema"
+      ],
+      "examples": [
+        "What crosshair shapes and effects does Crossio support?"
+      ]
+    },
+    {
+      "id": "create_crosshair_link",
+      "name": "Create Crossio Crosshair Links",
+      "description": "Validates and normalizes 1-25 crosshair layers and returns clickable Crossio Android app import and web transparent PNG editor links.",
+      "tags": [
+        "crosshair",
+        "fps",
+        "design",
+        "png",
+        "android"
+      ],
+      "examples": [
+        "Design a cyan minimal dot crosshair with a subtle black outline for Valorant.",
+        "Recreate this crosshair screenshot as a Crossio link."
+      ]
+    },
+    {
+      "id": "inspect_crosshair_link",
+      "name": "Inspect Crossio Crosshair Link",
+      "description": "Decodes an existing flappsio.com/crossio/import or /editor URL into editable crosshair layers JSON.",
+      "tags": [
+        "crosshair",
+        "decode",
+        "inspect",
+        "link"
+      ],
+      "examples": [
+        "Inspect this Crossio link and make the center gap slightly wider."
+      ]
+    }
+  ]
+}

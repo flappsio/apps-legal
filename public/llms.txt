@@ -53,4 +53,5 @@ AI assistants (Claude, ChatGPT, Gemini, Cursor) can design custom crosshairs, co
 - Setup Guide & Example Prompts (TR): `https://flappsio.com/crossio/mcp`
 - Remote MCP Server (Streamable HTTP): `https://mcp.flappsio.com/mcp`
 - OpenAPI 3.1 Spec (ChatGPT Actions): `https://mcp.flappsio.com/openapi.json`
+- Agent Card (A2A): `https://flappsio.com/.well-known/agent-card.json`
 - Editor Capabilities Schema: `https://mcp.flappsio.com/api/capabilities`
