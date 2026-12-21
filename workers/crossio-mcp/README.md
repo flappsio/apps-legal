@@ -1,6 +1,6 @@
 # Crossio Crosshair Designer MCP
 
-[![mcptry](https://mcptry.com/badge/com.flappsio/crossio)](https://mcptry.com/servers/com.flappsio/crossio)
+[![mcptry](https://mcptry.com/badge/com.flappsio/crossio)](https://mcptry.com/servers/com.flappsio/crossio) [![How AI agents see flappsio.com](https://mareliberum.dev/check/flappsio.com/badge.svg)](https://mareliberum.dev/check/flappsio.com)
 
 <p align="center">
   <img src="https://flappsio.com/assets/images/playstore/icons/crosshair_playstore_512.png" alt="Crossio Logo" width="96" />
@@ -11,6 +11,7 @@ Remote, stateless **Model Context Protocol (MCP)** server and **OpenAPI 3.1** se
 - **Official MCP Registry:** `com.flappsio/crossio`
 - **Remote MCP Endpoint (Streamable HTTP):** `https://mcp.flappsio.com/mcp`
 - **OpenAPI 3.1 Spec (ChatGPT Actions):** `https://mcp.flappsio.com/openapi.json`
+- **Agent Card (A2A):** `https://flappsio.com/.well-known/agent-card.json`
 - **Free Online Transparent PNG Crosshair Maker:** [flappsio.com/crossio/editor](https://flappsio.com/crossio/editor?lang=en)
 - **Android App (Google Play):** [Crossio: Custom Crosshair](https://play.google.com/store/apps/details?id=com.hasan.apps.crosshair)
 

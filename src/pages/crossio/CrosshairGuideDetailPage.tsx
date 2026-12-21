@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { CrosshairGuideExamples } from "@/components/crossio/CrosshairGuideExamples";
+import { AndroidOverlayPermissionHelper } from "@/components/crossio/AndroidOverlayPermissionHelper";
 import { CrosshairDisclaimer } from "@/components/crossio/CrosshairDisclaimer";
 import { GUIDES_DATA } from "@/data/crosshairTranslations";
 import { Badge } from "@/components/ui/badge";
@@ -118,6 +119,7 @@ export const CrosshairGuideDetailPage: React.FC = () => {
 
         {guide.slug === "best-crosshair-color" && <CrosshairGuideExamples kind="color" />}
         {guide.slug === "crosshair-size-guide" && <CrosshairGuideExamples kind="size" />}
+        {guide.slug === "android-overlay-permission" && <AndroidOverlayPermissionHelper />}
 
         {/* Article Body Sections */}
         <div className="space-y-8 my-8 text-foreground/90 text-sm leading-relaxed">

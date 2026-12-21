@@ -39,6 +39,22 @@ Some games and competitive platforms may restrict visual overlays. Users must ch
 - [Crosshair size (TR)](https://flappsio.com/crossio/guides/crosshair-size-guide)
 - [Online nişangâh oluşturma aracı (TR)](https://flappsio.com/crossio/editor): tarayıcıda katmanlı nişangâh tasarlayın ve şeffaf PNG indirin.
 - [Online crosshair maker (EN)](https://flappsio.com/crossio/editor?lang=en): create a crosshair and export a transparent PNG locally in your browser.
+- [300+ Crosshair Gallery (EN)](https://flappsio.com/crossio/gallery?lang=en): browse ready-made crosshair designs and open them in the web editor or Android app.
+- [300+ Nişangâh Galerisi (TR)](https://flappsio.com/crossio/gallery)
+- [53 Pro FPS Crosshair Profiles (EN)](https://flappsio.com/crossio/pro-crosshairs?lang=en): pro-inspired FPS crosshair presets ready to preview, customize, and export.
+- [53 Pro FPS Nişangâh Profili (TR)](https://flappsio.com/crossio/pro-crosshairs)
+- [Crosshair overlay for Android (EN)](https://flappsio.com/crossio/crosshair-overlay-android?lang=en): passive click-through screen overlay overview for Android.
+- [Android ekran üstü nişangâh (TR)](https://flappsio.com/crossio/crosshair-overlay-android)
+- [Custom PNG crosshair import & export (EN)](https://flappsio.com/crossio/custom-png-crosshair?lang=en): import local transparent PNG crosshairs or export your own.
+- [Özel PNG nişangâh (TR)](https://flappsio.com/crossio/custom-png-crosshair)
+- [Crosshair keeps disappearing fix (EN)](https://flappsio.com/crossio/guides/crosshair-keeps-disappearing?lang=en): battery optimization and foreground service troubleshooting.
+- [Nişangâh kayboluyor çözümü (TR)](https://flappsio.com/crossio/guides/crosshair-keeps-disappearing)
+- [Is an Android crosshair overlay safe? (EN)](https://flappsio.com/crossio/guides/is-android-crosshair-safe?lang=en): passive visual overlay behavior and third-party game rules.
+- [Android nişangâh güvenli mi? (TR)](https://flappsio.com/crossio/guides/is-android-crosshair-safe)
+- [Best mobile FPS crosshair settings (EN)](https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings?lang=en): gap, thickness, opacity, and contrast tips for mobile screens.
+- [En iyi mobil FPS nişangâh ayarları (TR)](https://flappsio.com/crossio/guides/best-mobile-fps-crosshair-settings)
+- [Animated & outline crosshair on Android (EN)](https://flappsio.com/crossio/guides/animated-outline-crosshair-android?lang=en): animated effects, outlines, and visibility on busy backgrounds.
+- [Animasyonlu ve konturlu nişangâh (TR)](https://flappsio.com/crossio/guides/animated-outline-crosshair-android)
 - [How to use](https://flappsio.com/crossio/how-to-use)
 - [FAQ](https://flappsio.com/crossio/faq)
 - [Privacy Policy](https://flappsio.com/crossio/privacy-policy)

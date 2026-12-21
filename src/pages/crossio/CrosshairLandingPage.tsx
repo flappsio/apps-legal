@@ -73,6 +73,13 @@ export const CrosshairLandingPage: React.FC = () => {
           inLanguage: language,
           downloadUrl: CROSSIO_PLAY_URL,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "4.5",
+            ratingCount: 379,
+            bestRating: "5",
+            worstRating: "1",
+          },
           featureList: content.features.map(({ name }) => name),
           author: { "@id": "https://flappsio.com/#organization" },
         }}

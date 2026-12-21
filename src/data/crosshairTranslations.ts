@@ -127,77 +127,189 @@ export const FAQS_DATA: FAQItem[] = [
 export const GUIDES_DATA: GuideArticle[] = [
   {
     slug: "best-crosshair-color", readTime: "4 min read", publishedDate: "2026-09-24", category: "Visual Design",
-    title: { tr: "En İyi Crosshair Rengi Hangisi? (Mobil FPS)", en: "Best Crosshair Color for Mobile FPS" },
-    description: { tr: "Karanlık ve parlak haritalarda kaybolmayan en iyi crosshair renklerini (camgöbeği, beyaz, pembe, siyah) ve dış çizgi ayarını canlı örneklerle karşılaştırın.", en: "Compare cyan, white, magenta, and black crosshairs on light and dark maps. Find the highest-contrast mobile FPS reticle color and outline setup." },
-    summary: { tr: "Koyu zeminde beyaz veya camgöbeğiyle, açık zeminde siyah veya koyu pembeyle başlayın. Aydınlık ve karanlık alanlar arasında geçiş yapıyorsanız ince bir dış çizgi deneyin.", en: "Start with white or cyan on dark backgrounds and black or dark magenta on light backgrounds. In the examples below, white is harder to see on light backgrounds and black is harder to see on dark ones. Try a thin outline when the scene changes brightness." },
+    title: { tr: "En İyi Crosshair Rengi Hangisi? (HEX Kodları & Harita Rehberi)", en: "Best Crosshair Color for FPS (HEX Codes & Map Guide)" },
+    description: { tr: "Camgöbeği, neon yeşil, beyaz ve pembe crosshair renklerini HEX kodlarıyla karşılaştırın. Parlak ve karanlık haritalarda kaybolmayan en net renk + dış çizgi ayarları.", en: "Compare cyan, neon green, white, and magenta crosshair colors with HEX codes. Find the highest-contrast reticle color and outline for bright and dark maps." },
+    summary: { tr: "Çoğu haritada en güvenli başlangıç ince siyah dış çizgili camgöbeği (#00E5FF) veya neon yeşildir (#00FF66). Parlak çöl/kar haritalarında siyah dış çizgisiz beyaz kaybolur; koyu iç mekânlarda ise siyah nişangâh seçilemez.", en: "For most maps, cyan (#00E5FF) or neon green (#00FF66) with a thin black outline gives the highest contrast. White fades on bright snow or desert maps without an outline, while black disappears in dark corridors." },
     sections: [
       {
-        title: { tr: "Açık ve koyu zeminlerde rengi deneyin", en: "Test the color on light and dark backgrounds" },
-        content: { tr: "Aynı nişangâhı parlak bir gökyüzü ve karanlık bir koridor üzerinde kontrol edin. Haritada rengin benzer tonları sık görünüyorsa yukarıdaki örneklerden başka bir rengi deneyin.", en: "Check the same crosshair against a bright sky and a dark corridor. If your map often uses a similar hue, try a different color from the examples above." },
+        title: { tr: "Hangi renk hangi haritada en iyi görünür? (HEX kodları)", en: "Best crosshair colors by map lighting (with HEX codes)" },
+        content: { tr: "İnsan gözü yeşil ve camgöbeği dalga boylarını yüksek parlaklıkta algılar; bu renkler çoğu FPS haritasındaki kahverengi, gri ve kum tonlarından doğal olarak ayrışır.", en: "The human eye detects green and cyan tones quickly, and both stand out against the grays, browns, and sand textures common in FPS maps." },
+        bullets: {
+          tr: [
+            "Camgöbeği (#00E5FF): Çöl, şehir ve karanlık haritalarda en dengeli genel seçim.",
+            "Neon Yeşil (#00FF66): Koyu iç mekânlarda yüksek kontrast; orman/çim haritalarda karışabilir.",
+            "Beyaz (#FFFFFF) + 1 px Siyah Dış Çizgi: Tüm haritalarda tutarlı, göz yormayan klasik kombinasyon.",
+            "Parlak Pembe / Magenta (#FF2BD6): Yeşil ve mavi ağırlıklı haritalarda düşmandan kolayca ayrışır.",
+            "Sarı (#FFE600): Koyu zeminlerde çok parlaktır; ancak kum ve güneşli gökyüzünde kaybolur.",
+          ],
+          en: [
+            "Cyan (#00E5FF): Best all-round contrast across urban, desert, and dim indoor maps.",
+            "Neon Green (#00FF66): Sharpest visibility in dark areas, though it can blend into foliage.",
+            "White (#FFFFFF) + 1 px Black Outline: Clean, low-fatigue option that works on any background.",
+            "Bright Magenta (#FF2BD6): Stands out clearly on green, blue, and neutral maps.",
+            "Yellow (#FFE600): Very bright on dark walls, but fades on sand and sunlit skies.",
+          ],
+        },
+        tip: {
+          tr: "Tek bir renkte kalmak istiyorsanız camgöbeği (#00E5FF) + 1 px siyah dış çizgi, hem parlak gökyüzünde hem karanlık köşelerde kaybolmayan en güvenli ayardır.",
+          en: "If you want one color for every map, cyan (#00E5FF) with a 1 px black outline stays readable against both bright skies and dark corners.",
+        },
       },
       {
-        title: { tr: "Dış çizgiyle görünürlüğü artırın", en: "Use an outline for mixed backgrounds" },
-        content: { tr: "Beyaz veya camgöbeği açık zeminde kayboluyorsa ince siyah bir dış çizgi deneyin. Siyah nişangâh koyu zeminde kayboluyorsa açık bir dış çizgi kullanın. Sonucu telefonunuzun normal parlaklığında kontrol edin.", en: "Try a thin black outline when white or cyan fades into light areas. Add a light outline when black fades into shadows. Check the result at your usual screen brightness." },
+        title: { tr: "Dış çizgi (outline) ve opaklık nasıl ayarlanmalı?", en: "How to tune outline and opacity" },
+        content: { tr: "Dış çizgi, nişangâhın parlak zeminlerde erimesini engeller. Kalın dış çizgi ise küçük hedefleri örtebilir; bu yüzden ince tutmak gerekir.", en: "An outline keeps bright reticles from washing out on light surfaces. Keep it thin so it does not cover distant targets." },
+        bullets: {
+          tr: [
+            "Dış çizgi kalınlığı: 1 px (en fazla 1.5 px) siyah dış çizgi çoğu telefon ekranı için yeterlidir.",
+            "Opaklık: %85–%100 arası net takip sağlar; büyük nişangâhlarda %70–%80 hedefi kapatmayı azaltır.",
+            "Renk körlüğü (kırmızı-yeşil) için: Camgöbeği (#00E5FF) veya beyaz + siyah dış çizgi en net ayrımı verir.",
+          ],
+          en: [
+            "Outline thickness: 1 px (max 1.5 px) black outline is enough on most phone displays.",
+            "Opacity: 85%–100% keeps thin reticles crisp; 70%–80% helps larger reticles avoid blocking targets.",
+            "Color-blind friendly pick: Cyan (#00E5FF) or white with a black outline offers strong contrast for red-green color blindness.",
+          ],
+        },
       },
     ],
   },
   {
     slug: "crosshair-size-guide", readTime: "5 min read", publishedDate: "2026-09-24", category: "Optimization",
-    title: { tr: "Mobil FPS İçin En İyi Crosshair Boyutu", en: "Best Crosshair Size for Mobile FPS Games" },
-    description: { tr: "Telefon ve tabletler için ideal crosshair boyutu, çizgi kalınlığı ve merkez boşluğu örnekleri. Hedefi kapatmadan en net görünürlüğü yakalayın.", en: "Find the ideal mobile crosshair size, line thickness, and center gap for phones and tablets. Compare examples without blocking your target." },
-    summary: { tr: "İnce çizgiler ve küçük bir merkez boşluğuyla başlayın. Nişangâh zor seçiliyorsa önce kalınlığı, ortada kalan ayrıntılar kapanıyorsa boşluğu artırın.", en: "Start with thin lines and a small center gap. Thicker lines are easier to see in the examples below. A wider gap leaves more detail visible in the middle." },
+    title: { tr: "Crosshair Boyutu Kaç Olmalı? (Kalınlık, Boşluk & Hazır Ölçüler)", en: "Best Crosshair Size Guide (Thickness, Gap & Presets)" },
+    description: { tr: "Telefon ve tabletler için ideal crosshair kalınlığı (px), kol uzunluğu ve merkez boşluğu ölçüleri. Headshot, sprey ve yakın mesafe için hazır başlangıç ayarları.", en: "Ideal crosshair thickness (px), arm length, and center gap for phones and tablets. Ready-to-use starter presets for headshots, spraying, and close range." },
+    summary: { tr: "Çoğu 6.1–6.7 inç telefonda en net başlangıç: 2 px kalınlık, 6–8 px kol uzunluğu, 3–4 px merkez boşluğu ve 1 px siyah dış çizgidir. Hedef uzaksa boşluğu daraltın, nişangâh hedefi kapatıyorsa boşluğu açın.", en: "On most 6.1–6.7 inch phones, the cleanest starting point is 2 px thickness, 6–8 px arm length, 3–4 px center gap, and a 1 px black outline. Narrow the gap for distant headshots or widen it if the reticle covers the target." },
     sections: [
       {
-        title: { tr: "Her seferinde bir ayarı değiştirin", en: "Change one setting at a time" },
-        content: { tr: "Rengi ve çizgi uzunluğunu sabit tutarak önce kalınlığı karşılaştırın. Sonra aynı kalınlıkla merkez boşluğunu değiştirin. Böylece farkı hangi ayarın oluşturduğunu görebilirsiniz.", en: "Keep color and line length fixed while comparing thickness. Then use the same thickness to compare center gaps. This makes it easier to see which setting caused the difference." },
+        title: { tr: "Oyun tarzına göre 3 hazır başlangıç ölçüsü", en: "3 starter size presets by playstyle" },
+        content: { tr: "Tek bir 'en iyi' boyut yoktur; oynadığınız mesafeye ve silah türüne göre çizgi kalınlığı ve merkez boşluğu değişir.", en: "There is no single best size for every player. Match line thickness and center gap to your typical engagement range." },
+        bullets: {
+          tr: [
+            "Hassas Headshot / Uzak Mesafe: 2–3 px merkez nokta (veya 1.5–2 px çizgi, 4–5 px uzunluk, 2 px boşluk).",
+            "Dengeli Mobil FPS (Genel Kullanım): 2 px kalınlık, 6–8 px kol uzunluğu, 3–4 px merkez boşluğu, 1 px dış çizgi.",
+            "Yakın Mesafe / SMG & Pompalı: 2.5–3 px kalınlık, 8–10 px uzunluk, 5–6 px geniş merkez boşluğu (hedefi ortada açık bırakır).",
+          ],
+          en: [
+            "Precision / Long-Range Headshots: 2–3 px center dot (or 1.5–2 px thickness, 4–5 px length, 2 px gap).",
+            "Balanced Mobile FPS (All-Round): 2 px thickness, 6–8 px arm length, 3–4 px center gap, 1 px outline.",
+            "Close-Range / SMG & Shotgun: 2.5–3 px thickness, 8–10 px length, 5–6 px wider center gap to keep moving targets visible.",
+          ],
+        },
       },
       {
-        title: { tr: "Boyutu kendi ekranınızda kontrol edin", en: "Check the size on your own screen" },
-        content: { tr: "Aynı ayar telefonda ve tablette farklı görünebilir. Nişangâhı normal ekran parlaklığınız ve tutuş mesafenizle açık ve koyu zeminlerde kontrol edin.", en: "The same settings can look different on a phone and tablet. Check the crosshair on light and dark scenes at your normal viewing distance and screen brightness." },
+        title: { tr: "Telefon ve tablet ekranlarında doğru ölçekleme", en: "Scaling between phone and tablet screens" },
+        content: { tr: "Aynı piksel ayarı küçük telefonda ve büyük tablette farklı görünür. Ayar yaparken her seferinde tek bir değeri değiştirin.", en: "The same pixel values look different on a compact phone versus a tablet. Adjust only one parameter at a time while testing." },
+        bullets: {
+          tr: [
+            "Küçük/standart telefonlar: 1 px çizgiler hareket sırasında kaybolabilir; en az 2 px veya ince dış çizgi kullanın.",
+            "Tabletler: Ekran büyüdüğü için merkez boşluğunu 1–2 px artırmak uzak hedefleri kapatmayı önler.",
+            "Test kuralı: Rengi sabit tutup önce kalınlığı, sonra merkez boşluğunu normal oyun parlaklığında deneyin.",
+          ],
+          en: [
+            "Compact/standard phones: 1 px lines can blur during fast movement; use at least 2 px or a thin outline.",
+            "Tablets: Increase the center gap by 1–2 px so larger reticles do not cover distant targets.",
+            "Test rule: Keep color fixed, dial in thickness first, then adjust center gap at your normal screen brightness.",
+          ],
+        },
+        tip: {
+          tr: "Nişangâh hareket ederken gözünüzden kaçıyorsa kalınlığı 1 px artırın; uzak düşmanın kafasını kapatıyorsa uzunluğu kısaltıp merkez boşluğunu 1–2 px açın.",
+          en: "If you lose track of your reticle during fast pans, add 1 px of thickness. If it blocks distant heads, shorten the arms and widen the center gap by 1–2 px.",
+        },
       },
     ],
   },
   {
     slug: "android-overlay-permission", readTime: "4 min read", publishedDate: "2026-09-24", category: "Android Help",
-    title: { tr: "Diğer Uygulamaların Üzerinde Göster İzni", en: "Display Over Other Apps Permission: Meaning" },
-    description: { tr: "Android 'Diğer uygulamaların üzerinde göster' (Üstte görünme) izni nedir, güvenli midir, Samsung ve Xiaomi'de nasıl açılıp kapatılır? Adım adım rehber.", en: "What does 'Display over other apps' (Appear on top) mean on Android? Learn if it is safe and how to turn it on or off on Samsung, Xiaomi, and Pixel." },
-    summary: { tr: "Android’de “Diğer uygulamaların üzerinde göster” (SYSTEM_ALERT_WINDOW / Samsung’da Üstte görünme) izni, bir uygulamanın başka bir uygulama açıkken ekranın üstünde görsel katman çizmesini sağlar. Sohbet balonları, ekran kaydediciler ve Crossio nişangâhı bu izni kullanır.", en: "On Android, “Display over other apps” (SYSTEM_ALERT_WINDOW, called “Appear on top” on Samsung Galaxy) lets an app draw a visual layer over other apps you are using. Chat bubbles, floating timers, and the Crossio crosshair overlay rely on this permission." },
+    title: { tr: "Diğer Uygulamaların Üzerinde Göster İzni Nedir? Nasıl Açılır?", en: "Display Over Other Apps Permission: Meaning & How to Turn On/Off" },
+    description: { tr: "Android 'Diğer uygulamaların üzerinde göster' (Üstte görünme / SYSTEM_ALERT_WINDOW) ne demek, güvenli mi, Samsung, Xiaomi ve Oppo'da nasıl açılır/kapatılır?", en: "What does Display over other apps (Appear on top / SYSTEM_ALERT_WINDOW) mean on Android? Learn if it is safe and how to enable or disable it on Samsung, Xiaomi, Pixel, and Oppo." },
+    summary: { tr: "Android’de “Diğer uygulamaların üzerinde göster” (SYSTEM_ALERT_WINDOW / Samsung’da Üstte görünme) izni, bir uygulamanın başka bir uygulama açıkken ekranın üstünde görsel katman çizmesini sağlar. Sohbet balonları, ekran kaydediciler ve Crossio nişangâhı bu izni kullanır; oyun dosyalarına veya şifrelerinize erişmez.", en: "On Android, “Display over other apps” (SYSTEM_ALERT_WINDOW, called “Appear on top” on Samsung Galaxy) lets an app draw a floating visual layer over other apps. Chat bubbles, screen recorders, and the Crossio crosshair overlay use it; it does not read passwords or modify other apps." },
     sections: [
       {
-        title: { tr: "“Diğer uygulamaların üzerinde göster” güvenli midir?", en: "What does Display over other apps mean & is it safe?" },
-        content: { tr: "Bu izin tek başına bir uygulamanın oyun dosyalarını veya başka uygulamaların verilerini değiştirmesine izin vermez; yalnızca ekranın üstünde bir pencere katmanı göstermesini sağlar. Yine de yalnızca güvendiğiniz ve görsel katman özelliğini gerçekten kullandığınız uygulamalara izin vermelisiniz.", en: "Allowing Display over other apps does not let an app edit game files or read another app’s private data—it only lets the app render a floating visual window on top of your screen. It is safe when granted to trusted apps whose overlay feature you actively use, and you can revoke it anytime." },
+        title: { tr: "“Diğer uygulamaların üzerinde göster” güvenli midir?", en: "Is Display over other apps safe?" },
+        content: { tr: "Bu izin tek başına bir uygulamanın oyun dosyalarını veya başka uygulamaların verilerini değiştirmesine izin vermez; yalnızca ekranın üstünde bir pencere katmanı göstermesini sağlar. Yine de yalnızca güvendiğiniz ve görsel katman özelliğini gerçekten kullandığınız uygulamalara izin verin.", en: "Allowing Display over other apps does not let an app edit game files or read another app’s private data. It only lets the app render a floating visual window on top of your screen. Grant it only to trusted apps whose overlay feature you actively use, and revoke it anytime." },
       },
       {
-        title: { tr: "İzni açma veya kapatma", en: "How to turn Display over other apps on or off" },
-        content: { tr: "Ayarlar → Uygulamalar → Özel uygulama erişimi → Diğer uygulamaların üzerinde göster bölümünü açın. Uygulamayı seçip izni açın veya kapatın. Menü adları Android sürümüne göre değişebilir. Ayarlarda “üzerinde göster” diye arayabilirsiniz.", en: "Open Settings → Apps → Special app access → Display over other apps. Select the app and switch its permission on or off. Menu names vary by device and Android version. Search Settings for “Display over other apps” if you can’t find it." },
-      },
-      {
-        title: { tr: "Samsung Galaxy’de Üstte görünme ayarı", en: "Where to find Appear on top on Samsung Galaxy" },
-        content: { tr: "Ayarlar → Uygulamalar → üç nokta menüsü → Özel erişim → Üstte görünme yolunu izleyin. Listedeki uygulamanın anahtarını açın veya kapatın.", en: "Go to Settings → Apps → three-dot menu → Special access → Appear on top. Use the switch next to the app to allow or remove permission." },
+        title: { tr: "İzin anahtarı gri/kilitli veya “Ekran katmanı algılandı” uyarısı çıkıyorsa", en: "If the toggle is grayed out or “Screen overlay detected” appears" },
+        content: { tr: "Android, güvenlik gereği aktif bir ekran katmanı açıkken başka bir uygulamanın kritik izin onay penceresine dokunmanızı engelleyebilir.", en: "For security, Android blocks tapping sensitive permission dialogs while another floating overlay is active on screen." },
+        bullets: {
+          tr: [
+            "Ekran katmanı uyarısı: Önce aktif katmanı (ör. bildirim çubuğundan Crossio veya mavi ışık filtresi) durdurun, sonra diğer izni onaylayın.",
+            "Android 13, 14 ve 15'te anahtar kilitliyse: Ayarlar > Uygulamalar > ilgili uygulama > sağ üst (⋮) > Kısıtlı ayarlara izin ver seçeneğine dokunun.",
+            "İzni geri almak için: Yukarıdaki marka adımlarından aynı anahtarı kapatmanız yeterlidir; kalıcı bir sistem değişikliği bırakmaz.",
+          ],
+          en: [
+            "Screen overlay detected warning: Pause the active overlay first (for example from the persistent notification or blue-light filter), then approve the permission.",
+            "Grayed-out switch on Android 13–15: Open Settings > Apps > the app > three-dot menu (⋮) > Allow restricted settings.",
+            "How to turn it off: Flip the same switch off anytime—revoking it leaves no permanent system changes.",
+          ],
+        },
       },
       {
         title: { tr: "Bu izni ne zaman vermelisiniz?", en: "When should you allow an overlay?" },
-        content: { tr: "Ekran katmanı özelliğini kullanmak istediğiniz, güvendiğiniz uygulamalara izin verin. Bir katman, başka bir izin ekranını engelliyorsa önce katmanı durdurun veya iznini kapatın. Crossio bu izni seçtiğiniz nişangâhı göstermek için kullanır.", en: "Grant access to apps you trust when you want to use their overlay feature. If an overlay blocks another permission prompt, stop the overlay or turn off its permission first. Crossio uses this permission to show the crosshair you choose." },
+        content: { tr: "Sohbet balonu, yüzen zamanlayıcı veya Crossio gibi bir ekran üstü nişangâh kullanmak istediğiniz güvendiğiniz uygulamalara izin verin. Kullanmadığınız bir uygulama bu izni istiyorsa reddetmeniz en doğrusudur.", en: "Grant access to trusted apps when you actively want a floating feature such as chat heads, a timer, or the Crossio crosshair overlay. Deny it if an app has no clear reason to draw over other apps." },
       },
     ],
   },
   {
     slug: "crosshair-keeps-disappearing", readTime: "6 min read", publishedDate: "2026-09-24", category: "Troubleshooting",
-    title: { tr: "Oyuna Girince Crosshair Kapanma Çözümü", en: "Crosshair Disappearing in Game? Android Fix" },
-    description: { tr: "Xiaomi (MIUI/HyperOS), Samsung (One UI) ve Android cihazlarda oyuna girince kaybolan crosshair overlay sorununu pil ayarlarıyla kalıcı çözün.", en: "Fix your Android crosshair overlay disappearing in games. Step-by-step battery optimization settings for Xiaomi (MIUI/HyperOS) and Samsung (One UI)." },
-    summary: { tr: "Eğer Crossio'yu açıp bir oyuna girdiğinizde nişangah aniden kayboluyorsa, telefonunuzun 'Pil Tasarrufu' sistemi uygulamayı zorla kapatıyor demektir.", en: "If you open Crossio and enter a game only to have the crosshair suddenly disappear, your phone's 'Battery Saver' system is forcefully closing the app." },
+    title: { tr: "Oyuna Girince Crosshair Kayboluyor? 2 Dakikada Kalıcı Çözüm", en: "Crosshair Keeps Disappearing in Game? Android Fix (2026)" },
+    description: { tr: "Samsung, Xiaomi (HyperOS/MIUI), Oppo ve Android cihazlarda oyuna girince kaybolan crosshair overlay sorununu pil, Game Booster ve bildirim ayarlarıyla kalıcı çözün.", en: "Stop your Android crosshair overlay from disappearing in games. Exact battery, Game Booster, and notification fixes for Samsung, Xiaomi (HyperOS/MIUI), Oppo, and Pixel." },
+    summary: { tr: "Oyuna girdiğinizde nişangâh 10–30 saniye içinde kayboluyorsa, telefonunuzun pil tasarrufu veya Game Booster sistemi arka plan servisini zorla kapatıyor demektir. Aşağıdaki 3 ayarla sorun kalıcı olarak çözülür.", en: "If your crosshair vanishes 10–30 seconds after launching a game, Android's battery optimizer or Game Booster is killing the overlay service. Changing the three settings below fixes it permanently." },
     sections: [
       { 
-        title: { tr: "Xiaomi (MIUI / HyperOS) Çözümü", en: "Xiaomi (MIUI / HyperOS) Fix" }, 
-        content: { tr: "Ayarlar > Uygulamalar > Uygulamaları Yönet > Crossio yolunu izleyin. 'Otomatik Başlatma' (Auto-start) seçeneğini açın. Ardından 'Pil Tasarrufu' (Battery Saver) menüsüne girip 'Kısıtlama Yok' (No restrictions) seçeneğini işaretleyin.", en: "Go to Settings > Apps > Manage Apps > Crossio. Turn on 'Auto-start'. Then, go to the 'Battery Saver' menu and select 'No restrictions'." } 
+        title: { tr: "Xiaomi / Poco / Redmi (MIUI & HyperOS) Çözümü", en: "Xiaomi / Poco / Redmi (MIUI & HyperOS) Fix" }, 
+        content: { tr: "Xiaomi cihazlarda yalnızca pil izni yetmeyebilir; otomatik başlatma ve son uygulamalarda kilitleme adımlarını da yapın.", en: "On Xiaomi devices, disabling battery saver alone is often not enough—enable auto-start and lock the app in Recents." },
+        bullets: {
+          tr: [
+            "Ayarlar > Uygulamalar > Uygulamaları Yönet > Crossio > Otomatik Başlatma'yı açın.",
+            "Aynı ekranda Pil Tasarrufu > Kısıtlama Yok (No restrictions) seçin.",
+            "Son Uygulamalar ekranında Crossio kartına basılı tutup Kilit simgesine dokunun.",
+            "Game Turbo kullanıyorsanız Bellek İstisnaları (Memory exceptions) listesine Crossio'yu ekleyin.",
+          ],
+          en: [
+            "Settings > Apps > Manage Apps > Crossio > enable Auto-start.",
+            "In the same screen, open Battery Saver > select No restrictions.",
+            "Open Recents, long-press the Crossio card, and tap the Lock icon.",
+            "In Game Turbo settings, add Crossio to Memory exceptions so it is not cleared on launch.",
+          ],
+        },
       },
       {
-        title: { tr: "Samsung (One UI) Çözümü", en: "Samsung (One UI) Fix" },
-        content: { tr: "Ayarlar > Uygulamalar > Crossio yolunu izleyin. 'Pil' (Battery) menüsüne girip 'Kısıtlanmamış' (Unrestricted) seçeneğini işaretleyin.", en: "Go to Settings > Apps > Crossio. Enter the 'Battery' menu and select 'Unrestricted'." }
+        title: { tr: "Samsung Galaxy (One UI) Çözümü", en: "Samsung Galaxy (One UI) Fix" },
+        content: { tr: "Samsung'un 'Uyuyan Uygulamalar' özelliği, uzun süre dokunulmayan overlay servislerini arka planda durdurabilir.", en: "Samsung's Sleeping Apps list can terminate overlay services even after you grant overlay permission." },
+        bullets: {
+          tr: [
+            "Ayarlar > Uygulamalar > Crossio > Pil > Kısıtlanmamış (Unrestricted) seçin.",
+            "Ayarlar > Pil > Arka plan kullanım sınırları > Asla otomatik uyku moduna alınmayan uygulamalar listesine Crossio'yu ekleyin.",
+            "Ayarlar > Uygulamalar > Crossio > Bildirimler izninin açık olduğundan emin olun (ön plan servisini canlı tutar).",
+          ],
+          en: [
+            "Settings > Apps > Crossio > Battery > select Unrestricted.",
+            "Settings > Battery > Background usage limits > add Crossio to Never auto sleeping apps.",
+            "Ensure Settings > Apps > Crossio > Notifications is allowed so the foreground service stays active.",
+          ],
+        },
+      },
+      {
+        title: { tr: "Oppo, Realme, OnePlus & Android 13+ Bildirim Kontrolü", en: "Oppo, Realme, OnePlus & Android 13+ Notification Check" },
+        content: { tr: "ColorOS / OxygenOS cihazlarda ve Android 13+ sürümlerinde bildirim izni kapalıysa sistem ön plan katmanını daha agresif kapatır.", en: "On ColorOS / OxygenOS and Android 13+, blocking notifications makes Android far more likely to kill the foreground overlay service." },
+        bullets: {
+          tr: [
+            "Oppo / Realme / OnePlus: Uygulama Bilgileri > Pil Kullanımı > 'Arka plan etkinliğine izin ver' ve 'Otomatik başlatmaya izin ver' seçeneklerini açın.",
+            "Android 13, 14 ve 15: Crossio bildirim iznini açık tutun; kalıcı bildirim Android'e katmanın aktif kullanıldığını bildirir.",
+          ],
+          en: [
+            "Oppo / Realme / OnePlus: App Info > Battery Usage > enable Allow background activity and Allow auto-launch.",
+            "Android 13, 14, and 15: Keep Crossio notifications enabled so Android treats the overlay as an active foreground service.",
+          ],
+        },
       },
       {
         title: { tr: "Crossio Dahili Bekçi Servisi (Otomatik Kurtarma) ve Tanılama", en: "Built-In Overlay Watchdog & Smart Diagnostics" },
-        content: { tr: "Crossio v1.9.1 ve sonrası sürümlerde yer alan dahili Bekçi Servisi (OverlayWatchdogService), sistem veya pil tasarrufu nişangahı arka planda kapattığında bunu algılar ve tek dokunuşla yeniden sabitleme bildirimi sunar. Ayrıca uygulama simgesine uzun basıp 'Tanılama' (Diagnostics) ekranını açarak cihazınızdaki eksik pil/izin ayarlarını anında kontrol edebilirsiniz.", en: "Starting with Crossio v1.9.1, the built-in Overlay Watchdog detects when Android battery savers stop your crosshair and sends a one-tap recovery notification. You can also long-press the Crossio icon to open Smart Diagnostics and check missing battery or overlay settings." }
+        content: { tr: "Crossio v1.9.1 ve sonrası sürümlerde yer alan dahili Bekçi Servisi (OverlayWatchdogService), sistem veya pil tasarrufu nişangâhı arka planda kapattığında bunu algılar ve tek dokunuşla yeniden sabitleme bildirimi sunar. Ayrıca uygulama simgesine uzun basıp 'Tanılama' (Diagnostics) ekranını açarak cihazınızdaki eksik pil/izin ayarlarını anında kontrol edebilirsiniz.", en: "Starting with Crossio v1.9.1, the built-in Overlay Watchdog detects when Android battery savers stop your crosshair and sends a one-tap recovery notification. You can also long-press the Crossio icon to open Smart Diagnostics and check missing battery or overlay settings." },
+        tip: {
+          tr: "Hızlı kontrol: Pil ayarını değiştirdikten sonra oyunu tamamen kapatıp yeniden açın; çoğu cihaz yeni pil istisnasını bir sonraki açılışta uygular.",
+          en: "Quick check: Force-close and reopen your game after changing battery settings, as many devices apply the new exemption on the next launch.",
+        },
       }
     ],
   },
